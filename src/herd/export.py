@@ -1,0 +1,41 @@
+"""Export tidy CSVs for Power BI (star-schema style)."""
+from dataclasses import replace, asdict
+from pathlib import Path
+import pandas as pd
+from herd.model import run, SCENARIOS, BASE, ACHIEVABLE, annual_ch4_kg, ae, W
+OUT = Path(__file__).resolve().parents[2] / "data" / "processed"
+OUT.mkdir(parents=True, exist_ok=True)
+res = [run(s) for s in SCENARIOS]
+# fact_scenario
+pd.DataFrame([{k:v for k,v in r.items() if not k.startswith("_")} for r in res]).to_csv(OUT / "fact_scenario.csv", index=False)
+# fact_herd_class: scenario x class
+rows=[]
+for r in res:
+    for c,h in r["_heads"].items():
+        rows.append({"scenario":r["scenario"],"class":c,"head":round(h),"t_ch4":r["_ch4"][c],"t_co2e":r["_ch4"][c]*28})
+pd.DataFrame(rows).to_csv(OUT / "fact_herd_class.csv", index=False)
+# dim_class
+pd.DataFrame([{"class":c,"mean_lw_kg":sum(W[c])/4,"ae_per_head":ae(c),"kg_ch4_per_head_yr_lc0.7":annual_ch4_kg(c,0.7)} for c in W]).to_csv(OUT / "dim_class.csv", index=False)
+# dim_scenario: parameters
+pd.DataFrame([asdict(s) for s in SCENARIOS]).to_csv(OUT / "dim_scenario_parameters.csv", index=False)
+# fact_sensitivity: one-at-a-time on S3 vs S0
+tests = {"Steer price ($/kg)":("p_steer",[3.2,4.0,4.8]),"Cull cow price ratio":("cull_ratio",[0.5,0.6,0.7]),
+ "Direct cost ($/head)":("cost_per_head",[45,65,120]),"Youngstock mortality":("mort_youngstock",[0.01,0.03,0.06]),
+ "Cow cull age":("cull_age",[9,10,12]),"Steer sale weight (kg)":("w_steer",[300,330,360])}
+rows=[]
+for label,(p,vals) in tests.items():
+    for lvl,v in zip(["low","base","high"],vals):
+        b=run(replace(BASE,**{p:v})); s=run(replace(BASE,cull_empty=1.0,**ACHIEVABLE,**{p:v}))
+        rows.append({"parameter":label,"level":lvl,"value":v,"delta_gm":s["gross_margin"]-b["gross_margin"],
+                     "delta_gm_per_ae":(s["gross_margin"]-b["gross_margin"])/50000,
+                     "delta_intensity_pct":(s["intensity_kgco2e_per_kglw"]/b["intensity_kgco2e_per_kglw"]-1)*100,
+                     "baseline_gm_per_ae":b["gm_per_ae"]})
+pd.DataFrame(rows).to_csv(OUT / "fact_sensitivity.csv", index=False)
+# fact_carbon: ACCU price scenarios, illustrative intensity-based abatement S3 vs S0
+b,s = res[0],res[3]
+abate = (b["intensity_kgco2e_per_kglw"]-s["intensity_kgco2e_per_kglw"])*s["lw_produced_t"]  # t CO2e (kg/kg * t)
+rows=[{"accu_price":p,"absolute_change_t":s["t_co2e"]-b["t_co2e"],"intensity_based_abatement_t":abate,
+       "illustrative_value_intensity_basis":abate*p,"value_absolute_basis":max(0,b["t_co2e"]-s["t_co2e"])*p} for p in (0,25,37.75,50,87.72)]
+pd.DataFrame(rows).to_csv(OUT / "fact_carbon.csv", index=False)
+print((OUT / "fact_carbon.csv").read_text())
+for f in sorted(OUT.glob("*.csv")): print(f.name, len(pd.read_csv(f)))
