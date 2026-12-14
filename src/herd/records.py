@@ -118,16 +118,19 @@ def estimate_parameters(df):
     Calf loss (H04 to H06, by class at the test) is cows dry with no calf
     branded at the next year's branding muster, over cows pregnant at test. Cows
     with no observation there (culled for age, died, missing) are left out of
-    both, because whether they reared a calf is unknown.
+    both, because whether they reared a calf is unknown. The excluded column
+    counts them (lost to follow-up, H04 to H06 only). Tests in a year with no
+    later branding muster in the records are not yet due and are not counted.
     """
     records = _prepare(df).drop_duplicates(MUSTER_KEY)
     records = records[records["animal_class"].isin(COW_CLASSES)]
     out = []
 
-    def add(parameter, group, hits):
+    def add(parameter, group, hits, excluded=None):
         lower, upper = wilson_interval(hits.sum(), len(hits))
         out.append({"parameter": parameter, "group": group, "estimate": hits.mean(),
-                    "n": len(hits), "lower": lower, "upper": upper})
+                    "n": len(hits), "lower": lower, "upper": upper,
+                    "excluded": excluded})
 
     tested = records[(records["muster_type"] == "pregnancy_diagnosis")
                      & records["pd_result"].isin(["pregnant", "empty"])]
@@ -137,13 +140,17 @@ def estimate_parameters(df):
     branding = records[(records["muster_type"] == "branding_weaning")
                        & records["lactation_status"].notna() & records["calf_branded"].notna()]
     next_branding = branding.assign(year=branding["muster_date"].dt.year - 1)
-    followed = tested[tested["pd_result"] == "pregnant"].assign(
-        year=tested["muster_date"].dt.year,
-    ).merge(next_branding[["nlis_id", "year", "lactation_status", "calf_branded"]],
+    pregnant = tested[tested["pd_result"] == "pregnant"].assign(
+        year=tested["muster_date"].dt.year)
+    muster_years = records.loc[records["muster_type"] == "branding_weaning",
+                               "muster_date"].dt.year - 1
+    due = pregnant[pregnant["year"].isin(muster_years)]
+    followed = due.merge(next_branding[["nlis_id", "year", "lactation_status", "calf_branded"]],
             on=["nlis_id", "year"], suffixes=("_at_test", ""))
     lost_calf = (followed["lactation_status"] == "dry") & (followed["calf_branded"] == "no")
     for parameter, cls in zip(["H04", "H05", "H06"], COW_CLASSES):
-        add(parameter, cls, lost_calf[followed["animal_class"] == cls])
+        seen = followed["animal_class"] == cls
+        add(parameter, cls, lost_calf[seen], (due["animal_class"] == cls).sum() - seen.sum())
 
     cow_years = records.assign(
         year=records["muster_date"].dt.year,
@@ -157,4 +164,4 @@ def estimate_parameters(df):
     empties = tested[(tested["pd_result"] == "empty") & (tested["disposal_reason"] != "age")]
     for status in ["wet", "dry"]:
         add("M02", status, empties.loc[empties["lactation_status"] == status, "disposal"] == "culled")
-    return pd.DataFrame(out)
+    return pd.DataFrame(out).astype({"excluded": "Int64"})

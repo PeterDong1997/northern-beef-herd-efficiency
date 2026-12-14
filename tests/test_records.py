@@ -228,3 +228,18 @@ def test_a_sale_between_musters_is_not_counted_as_missing():
     df = pd.concat([df, pd.DataFrame([sale])], ignore_index=True)
     counts = reconcile_counts(df)
     assert counts.iloc[1][["sold", "missing"]].tolist() == [1, 0]
+
+
+def test_calf_loss_reports_pregnant_cows_lost_to_follow_up():
+    est = estimate_parameters(calf_history()).set_index(["parameter", "group"])
+    # E died and F has no record; A to D were seen again
+    assert est.loc[("H06", "mature_cow"), "excluded"] == 2
+    assert est.loc[("H04", "heifer"), "excluded"] == 0
+    assert pd.isna(est.loc[("H03", "mature_cow"), "excluded"])
+
+
+def test_test_with_no_later_branding_muster_is_not_lost_to_follow_up():
+    later = row(nlis_id="A", muster_date="2025-09-15")
+    df = pd.concat([calf_history(), pd.DataFrame([later])], ignore_index=True)
+    est = estimate_parameters(df).set_index(["parameter", "group"])
+    assert est.loc[("H06", "mature_cow"), ["n", "excluded"]].tolist() == [4, 2]

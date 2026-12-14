@@ -19,7 +19,15 @@ With seed 2026, mortality of cows aged 4 and over (H08) is estimated at 10.9%, w
 
 For a real station: one season of records can mislead, and even an interval can point the wrong way. Compare across seasons before changing management.
 
-Calf loss (H04 to H06) covers only cows seen again at the next branding muster. Cows culled for age, died or missing before then are left out, so it rests on one year of pregnancy tests (2024) and has small counts.
+Calf loss (H04 to H06) covers only cows seen again at the next branding muster. Cows culled for age, died or missing before then are left out and counted as excluded (lost to follow-up). It rests on one year of pregnancy tests (2024) and has small counts.
+
+Calf loss estimated from the SYNTHETIC records (seed 2026):
+
+| Parameter | Class at pregnancy test | Estimate | n (seen again) | Excluded (lost to follow-up) | 95% interval |
+|---|---|---|---|---|---|
+| H04 | heifer | 14.5% | 55 | 2 | 7.6% to 26.2% |
+| H05 | first_lactation_cow | 7.5% | 40 | 2 | 2.6% to 19.9% |
+| H06 | mature_cow | 5.3% | 75 | 9 | 2.1% to 12.9% |
 
 Do not edit the CSV by hand. To regenerate it:
 

@@ -44,6 +44,7 @@ Tier B matters because NT rules require an NLIS device only before cattle move o
 | `lactation_status` | category | wet, dry | Every cow muster | Empty cow split (M02) |
 | `pd_result` | category | pregnant, empty, not_tested | Pregnancy diagnosis | Pregnancy rates (H01 to H03) |
 | `foetal_age_months` | number | 0.5 to 9; blank unless pregnant | Pregnancy diagnosis | Expected calving month; calf loss window |
+| `calf_branded` | category | yes, no; blank unless the cow is seen at a branding or weaning muster | Branding or weaning muster | Calf loss (H04 to H06) |
 | `pd_operator_id` | text | Accredited operator ID | Pregnancy diagnosis | Audit trail |
 | `disposal` | category | none, sold, culled, died, missing | Any event | Mortality (H07, H08), culling (M02) |
 | `disposal_reason` | category | empty, age, temperament, injury, other | Culling | Culling policy analysis |
@@ -69,7 +70,7 @@ Notes on two fields:
 | Model parameter | Estimate from records | Tier needed |
 |---|---|---|
 | Pregnancy rates by class (H01 to H03) | Pregnant ÷ tested, by `animal_class`, at pregnancy diagnosis | A (by mob, if mobs are class-based) or B |
-| Calf loss, pregnancy test to weaning (H04 to H06) | Cows pregnant at test that are dry and without a calf at the next branding muster ÷ cows pregnant at test | B |
+| Calf loss, pregnancy test to weaning (H04 to H06) | Cows pregnant at test that are dry with `calf_branded` = no at the next branding muster ÷ cows pregnant at test **and seen again at that muster**. Cows sold, culled, dead or missing before then are excluded and reported as a separate count, because counting them as "no loss" would bias the rate downwards | B |
 | Cow mortality by age (H07, H08) | (Died + missing) ÷ opening head, by age class | B (A gives herd average only) |
 | Culling of empty cows (M02) | Empties culled ÷ empties, **split by lactation status** | B |
 | Cull age (M03), sale weights (M07), prices (F01 to F03) | From disposal and sale records | A |
