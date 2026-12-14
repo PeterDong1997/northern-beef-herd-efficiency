@@ -23,8 +23,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 
 - `src/herd/` model, CSV export, sensitivity
 - `data/processed/` generated CSVs (do not edit by hand)
-- `docs/` assumptions register and prototype findings
+- `docs/` assumptions register and model development notes
 - `tests/` pytest
-- `model/` Excel model (to come)
 - `powerbi/` dashboard
 - `private/` never committed

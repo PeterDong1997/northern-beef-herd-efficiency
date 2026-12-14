@@ -1,6 +1,6 @@
-"""Prototype steady-state herd model: Barkly breeding enterprise.
+"""Steady-state herd model with DCCEEW enteric methane.
 
-Purpose: test model logic and surface problems early. Not the final build.
+Represents a representative Barkly breeding station; all outputs are modelled data.
 Every parameter has an ID that maps to the assumptions register.
 """
 from dataclasses import dataclass, field, replace
