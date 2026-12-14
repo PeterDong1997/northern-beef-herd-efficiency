@@ -28,7 +28,7 @@ Scale matters too. In the 2010 NT pastoral survey, the 13 Barkly properties surv
 | Model lever (ID) | When it is applied | What the station needs | Practical constraints | Implication for the model |
 |---|---|---|---|---|
 | Culling empty cows (M02) | Pregnancy diagnosis at the second round | Pregnancy testing labour (often a contracted vet), yards, lactation status recorded per cow, trucks before the wet | In one NT research herd, breeders were culled if barren, defined as empty **and** not lactating [R1]. An empty cow that is still lactating may be kept for another year | The model culls empties regardless of lactation status. S1 and S3 (cull all empties) may overstate what stations would actually cull. A future refinement could split empties into lactating and dry |
-| Better breeding performance (S2) | Spread across the year | Separate paddocks and water for first and second-calf heifers; wet season phosphorus; early weaning at the first round; vaccination | Segregation needs extra paddocks first [R11]. Phosphorus must be delivered in the wet, when access is hardest. Results show up only at the next pregnancy diagnosis, so gains take several years | S2 is a multi-year programme, not a switch. The model compares end states and does not show the transition cost or time |
+| Better breeding performance (S2) | Spread across the year | Separate paddocks and water for first and second-calf heifers; wet season phosphorus; early weaning at the first round; vaccination | Segregation needs extra paddocks first [R11]. Phosphorus must be delivered in the wet, when access is hardest. Results show up only at the next pregnancy diagnosis, so gains take several years | S2 is a multi-year program, not a switch. The model compares end states and does not show the transition cost or time |
 | Cull age (M03 = 10) | Second round | Age recorded per cow (brand year) | None beyond records | Consistent with the culling age used in the NT research herd above [R1] |
 | Bull ratio (M04 = 3%) | All year (continuous mating) | Bull paddocks, bull testing | Controlled mating is very difficult to implement on most northern properties [R1] | The NT research herd above was mated at 4% [R1]. At 4%, the S0 to S3 emissions intensity reduction moves from 13.0% to 13.2% and the gross margin gain barely changes |
 | Fixed carrying capacity (M06) | Reset at the first round | Forage budget after the wet | In a failed wet, stations destock heavily, as in the 2019 Barkly drought [R12] | The model holds 50,000 AE constant. Real stocking moves with the season |
@@ -37,7 +37,7 @@ Scale matters too. In the 2010 NT pastoral survey, the 13 Barkly properties surv
 ## What this means for the decision memo
 
 1. **Data quality comes first.** Records are captured only twice a year, often by new seasonal staff. A standard capture sheet at each muster (NLIS ID, weight, body condition, pregnancy result, lactation status) matters more than any model refinement.
-2. **The breeding performance gain is a programme, not a decision.** It depends on paddocks, water and supplement logistics that must be planned before the wet season.
+2. **The breeding performance gain is a program, not a decision.** It depends on paddocks, water and supplement logistics that must be planned before the wet season.
 3. **The culling lever is narrower than the model suggests**, because stations often keep empty lactating cows.
 
 ## Sources
@@ -51,6 +51,6 @@ Scale matters too. In the 2010 NT pastoral survey, the 13 Barkly properties surv
 - [R7] NT Department of Primary Industry. *Best-bet practices for managing grazing lands in the Barkly* (TB350). https://daf.nt.gov.au/publications/publications-search/publications-database/tech_bull/tb350.pdf
 - [R8] NT Department of Primary Industry and Resources (2018, March). *Barkly Beef* newsletter. https://daf.nt.gov.au/__data/assets/pdf_file/0007/490885/2018-03-BB.pdf
 - [R9] Nason, J. (2026, April 30). NT cattle start to move as wet season loosens grip. *Beef Central*. https://dev.beefcentral.com/?p=247783
-- [R10] Reproductive performance of northern Australia beef herds. 5. Factors influencing risk of non-pregnancy. *Animal Production Science*. https://www.publish.csiro.au/an/Fulltext/AN17503
+- [R10] Reproductive performance of northern Australia beef herds. 5. Factors influencing risk of non-pregnancy. *Animal Production Science*. https://doi.org/10.1071/AN17503
 - [R11] Considerations when managing northern breeder herds in the dry season (2024, July 5). *Beef Central*. https://www.beefcentral.com/production/considerations-when-managing-northern-breeder-herds-in-the-dry-season/
 - [R12] Condon, J. (2019, June 4). Barkly drought destock operations might top 750,000 head. *Beef Central*. https://www.beefcentral.com/?p=159655
