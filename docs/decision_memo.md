@@ -7,7 +7,7 @@
 
 ## Recommendation
 
-Pursue improved breeder performance on productivity grounds. Treat carbon as potential upside and not as the business case. Monitor the new livestock method. As the first step, calibrate the model with station herd records before committing to a program.
+Approve a two-step assessment before committing to a breeder performance program. First, calibrate the model with station herd records. Second, cost the interventions needed to reach achievable performance. If the calibrated net return is positive, pursue the program on productivity grounds. Treat carbon as potential upside, not the business case, and monitor the new livestock method.
 
 ## Background
 
@@ -22,7 +22,7 @@ The comparison is between the baseline (S0: median breeding performance, half of
 | Liveweight produced per AE (kg) | 110 | 128 | +16% |
 | Emissions intensity (kg CO2e per kg liveweight) | 15.4 | 13.4 | -13% |
 | Total enteric methane emissions (t CO2e) | 84,761 | 85,287 | +0.6% |
-| Gross margin per AE | Baseline | +$65 | +$65 |
+| Gross margin per AE, change from S0 | n/a | +$65 | +$65 |
 
 Total emissions stay almost flat because the station remains stocked to the same carrying capacity, so feed intake and methane change very little. Intensity falls because the same carrying capacity produces more liveweight, with higher weaning rates and fewer breeder deaths.
 
@@ -48,7 +48,7 @@ On an absolute basis, the modelled carbon abatement is zero because total emissi
 ## Recommended next steps
 
 1. **Calibrate with station records.** Collect pregnancy test, mortality and weaning records by age class, preferably for several years. An analyst can rerun the model once station staff have compiled and checked them.
-2. **Cost the interventions.** Obtain supplier quotes and station estimates for pregnancy testing, supplementation, culling and genetics, including labour. Use these to estimate net return and payback.
+2. **Cost the interventions.** Obtain supplier quotes and station estimates for pregnancy testing, supplementation, culling and genetics needed to reach achievable performance, including labour. Use these with the calibrated model to estimate net return and payback.
 3. **Track the livestock method.** Assign one person to monitor government and MLA updates, then rerun the carbon estimate when the rules are published.
 4. **Build a transition model if a program is approved.** This needs the calibrated herd data, intervention costs, expected timing of improvements and seasonal scenarios, and is a larger modelling task than the steps above.
 
