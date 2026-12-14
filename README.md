@@ -6,6 +6,10 @@ All figures are modelled data for a representative breeding station on the Barkl
 
 For the short business view, read the [decision memo](docs/decision_memo.md).
 
+How each scenario lever fits the station's operating year: [docs/operations_calendar.md](docs/operations_calendar.md)
+
+What to record at each muster to calibrate the model: [docs/data_capture_plan.md](docs/data_capture_plan.md)
+
 ## The question
 
 The beef cattle herd management ACCU (Australian Carbon Credit Unit) method expired on 30 September 2025. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia, to replace it. The expired method credited reductions in emissions intensity achieved through herd management, and the new one is to build on it ([joint ministerial media release](https://minister.agriculture.gov.au/collins/media-releases/carbon-credits-livestock-farmers); [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management)). The Emissions Reduction Assurance Committee found that the expired method did not comply with the conservative or the measurable and verifiable offsets integrity standards, and new applications were suspended from 17 December 2024. Is reducing unproductive breeders still worth it without that method? This model estimates what it does to gross margin, liveweight output and emissions intensity when the land carries the same number of adult equivalents (AE).
@@ -71,9 +75,13 @@ These checks compare model output with published benchmarks that are not model i
 
 The "before improvement" check is for plausibility only, because its target comes from a single property. Both weaning rates sit below their published figures.
 
+## Calibrating with station records
+
+`src/herd/records.py` checks muster records against the seven validation rules in the [data capture plan](docs/data_capture_plan.md) and estimates pregnancy rates, cow mortality and the culling of empty cows, each with its count. It has only been run on **synthetic** records ([data/synthetic/](data/synthetic/README.md)), generated from the S0 inputs with a few planted errors. These records are not from any real property. With about 300 cows the estimates are noisy, so read each one with its count.
+
 ## Sensitivity
 
-Steer price, cull cow price, direct cost, young stock mortality, cull age and steer sale weight were each varied one at a time. Comparing S3 with S0:
+Steer price, cull cow price, direct cost, young stock mortality, cull age, steer sale weight and bull ratio (3% vs 4%) were each varied one at a time. Comparing S3 with S0:
 
 - the gross margin gain ranges from $52 to $78 per AE ($2.6 million to $3.9 million)
 - the reduction in emissions intensity ranges from 12.8% to 13.4%
@@ -96,8 +104,10 @@ The conclusions are about **differences between scenarios**. Absolute profit is 
 
 ```
 src/herd/        model, CSV export, sensitivity
+scripts/         synthetic muster record generator
 tests/           pytest checks
 data/processed/  generated CSVs of modelled data
+data/synthetic/  synthetic muster records
 docs/            assumptions register, model development notes, diagrams
 powerbi/         Power BI dashboard
 ```

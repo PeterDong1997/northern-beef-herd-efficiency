@@ -49,7 +49,7 @@ On an absolute basis, the modelled carbon abatement is zero because total emissi
 - **Steady state:** the model shows no transition years, seasonal variability or drought, so it does not indicate how quickly gains would arrive.
 - **Representative, not calibrated:** results do not describe any real business's performance.
 - **Dated cost benchmark:** direct costs come from a case study of unknown year, when cattle prices were much lower. Freight is not deducted.
-- **Carbon illustrative:** the new method's rules are not yet known. With its expected emphasis on direct, verifiable methane abatement, its baseline and crediting approach may value herd efficiency differently or not at all.
+- **Carbon illustrative:** the new method's rules are not yet known.
 
 ## Recommended next steps
 
@@ -57,6 +57,8 @@ On an absolute basis, the modelled carbon abatement is zero because total emissi
 2. **Cost the interventions.** Obtain supplier quotes and station estimates, including labour, then estimate net return and payback.
 3. **Track the livestock method.** Assign one person to monitor government and MLA updates, then rerun the carbon estimate when the rules are published.
 4. **Build a transition model if a program is approved,** adding timing of improvements and seasonal scenarios.
+
+See [docs/operations_calendar.md](operations_calendar.md) for when each lever is applied in the station year, and [docs/data_capture_plan.md](data_capture_plan.md) for what to record.
 
 ---
 
