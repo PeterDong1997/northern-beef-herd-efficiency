@@ -35,7 +35,7 @@ pd.DataFrame(rows).to_csv(OUT / "fact_sensitivity.csv", index=False)
 b,s = res[0],res[3]
 abate = (b["intensity_kgco2e_per_kglw"]-s["intensity_kgco2e_per_kglw"])*s["lw_produced_t"]  # t CO2e (kg/kg * t)
 rows=[{"accu_price":p,"absolute_change_t":s["t_co2e"]-b["t_co2e"],"intensity_based_abatement_t":abate,
-       "illustrative_value_intensity_basis":abate*p,"value_absolute_basis":max(0,b["t_co2e"]-s["t_co2e"])*p} for p in (0,25,37.75,50,87.72)]
+       "illustrative_value_intensity_basis":abate*p,"value_absolute_basis":max(0,b["t_co2e"]-s["t_co2e"])*p} for p in (0,25,37.75,50,87.72)]  # C02
 pd.DataFrame(rows).to_csv(OUT / "fact_carbon.csv", index=False)
 print((OUT / "fact_carbon.csv").read_text())
 for f in sorted(OUT.glob("*.csv")): print(f.name, len(pd.read_csv(f)))
