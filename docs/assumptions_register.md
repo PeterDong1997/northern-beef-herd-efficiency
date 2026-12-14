@@ -31,7 +31,7 @@ Northern Forest sensitivity scenario (NF) uses the Northern Forest medians from 
 | M01 | `mort_youngstock` | Annual mortality, weaners and yearlings | 0.03 | No direct source yet. Sensitivity tested at 0.01 and 0.06 | Assumption |
 | M02 | `cull_empty` | Share of non-pregnant cows culled at pregnancy test | 0.5 (S0, S2); 1.0 (S1, S3); 0.0 (NF) | Scenario lever. NF set to 0.0 because the herd is not self-replacing at 0.5 | Assumption |
 | M03 | `cull_age` | Age (years) after which all remaining cows are sold | 10 | Sensitivity tested at 9 and 12 | Assumption |
-| M04 | `bull_ratio` | Bulls per cow joined | 0.03 | Common northern practice; no direct source yet | Assumption |
+| M04 | `bull_ratio` | Bulls per cow joined | 0.03 | Common northern practice; no direct source yet. NT research herd mated at 4% (TB325). Sensitivity tested at 0.04 | Assumption |
 | M05 | `bull_replace` | Share of bulls replaced each year | 0.2 | No direct source yet | Assumption |
 | M06 | `total_ae` | Fixed carrying capacity of the representative station | 50,000 AE | Chosen to represent a large Barkly breeding station. All scenarios hold this constant | Assumption |
 | M07 | `w_steer`, `w_heifer`, `w_cull`, `w_bull_buy` | Sale or purchase liveweight (kg): steers 330, surplus heifers 310, cull cows 450, purchased bulls 650 | see left | Rounded from NT Barkly default liveweights [S2] Table A.1.2.2, p.11: steers 1 to 2 years (spring) 334; cows 1 to 2 years (spring) 319; cows over 3 years 430 to 452; bulls over 1 year 620 to 670. Steer weight sensitivity tested at 300 and 360 | Derived |

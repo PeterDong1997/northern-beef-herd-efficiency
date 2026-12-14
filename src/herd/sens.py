@@ -13,6 +13,7 @@ tests = {
  "Youngstock mortality 1% / 6%": [dict(mort_youngstock=0.01), dict(mort_youngstock=0.06)],
  "Cull age 9 / 12": [dict(cull_age=9), dict(cull_age=12)],
  "Steer sale weight 300 / 360": [dict(w_steer=300), dict(w_steer=360)],
+ "Bull ratio 0.03 / 0.04": [dict(bull_ratio=0.03), dict(bull_ratio=0.04)],
 }
 rows=[]
 for k,(lo,hi) in tests.items():
