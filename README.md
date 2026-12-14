@@ -8,7 +8,7 @@ For the short business view, read the [decision memo](docs/decision_memo.md).
 
 ## The question
 
-The beef cattle herd management ACCU (Australian Carbon Credit Unit) method closed to new projects on 30 September 2025. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia, to replace it. The expired method credited reductions in emissions intensity achieved through herd management, and the new one is to build on it ([joint ministerial media release](https://minister.agriculture.gov.au/collins/media-releases/carbon-credits-livestock-farmers); [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management)). Is reducing unproductive breeders still worth it without that method? This model estimates what it does to gross margin, liveweight output and emissions intensity when the land carries the same number of adult equivalents (AE).
+The beef cattle herd management ACCU (Australian Carbon Credit Unit) method closed to new projects on 30 September 2025. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia, to replace it. The expired method credited reductions in emissions intensity achieved through herd management, and the new one is to build on it ([joint ministerial media release](https://minister.agriculture.gov.au/collins/media-releases/carbon-credits-livestock-farmers); [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management)). The Emissions Reduction Assurance Committee found that the expired method did not comply with the conservative or the measurable and verifiable offsets integrity standards, and new applications were suspended from 17 December 2024. Is reducing unproductive breeders still worth it without that method? This model estimates what it does to gross margin, liveweight output and emissions intensity when the land carries the same number of adult equivalents (AE).
 
 ## Key findings
 
@@ -16,7 +16,7 @@ Baseline (S0) compared with achievable breeding performance plus culling all emp
 
 - **Productivity and margin:** liveweight produced per AE rises 16% (110 to 128 kg), emissions intensity falls 13% (15.4 to 13.4 kg CO2e per kg liveweight) and gross margin rises by $65 per AE.
 - **Total emissions barely change:** they rise 0.6%, because the property stays fully stocked.
-- **Carbon value is small:** on an illustrative intensity basis, about 12,700 t CO2e, worth about $0.48 million at $37.75 per ACCU, against a $3.2 million gain in gross margin. On an absolute basis it is zero. Herd management has no ACCU method open today. The expired method credited intensity reductions, so the intensity-basis figure is the one to revisit if the new livestock method is made.
+- **Carbon value is small:** on an illustrative intensity basis, about 12,700 t CO2e, worth about $0.48 million at $37.75 per ACCU, against a $3.2 million gain in gross margin. On an absolute basis it is zero. Herd management has no ACCU method open today. The intensity-basis figure follows the logic of the expired method, but the new method is expected to emphasise direct, verifiable methane abatement, so herd efficiency may be credited differently or not at all.
 
 ![How model inputs flow to liveweight, emissions, gross margin and emissions intensity](docs/diagrams/01-parameter-flow.png)
 
@@ -84,6 +84,7 @@ The conclusions are about **differences between scenarios**. Absolute profit is 
 - **Simplified AE:** there is no extra feed demand for lactation in the carrying capacity calculation.
 - **Emissions boundary:** enteric methane only.
 - **Carbon value:** illustrative only.
+- **Emissions module not yet cross-checked:** a next step is to validate it against the official Beef Cattle Herd Management Calculator (XLSX, updated 7 November 2024) published on the [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management).
 
 ## Repository structure and how to run
 

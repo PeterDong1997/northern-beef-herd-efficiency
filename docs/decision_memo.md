@@ -36,14 +36,14 @@ The modelled gross margin gain is about $65 per AE, or about $3.2 million a year
 
 ## Carbon
 
-On an absolute basis, the modelled carbon abatement is zero because total emissions do not fall. On an illustrative intensity basis, it is about 12,700 t CO2e a year, worth about $0.48 million at $37.75 per ACCU. This is not eligible revenue under any current method. It is the figure to revisit if the new livestock method is made.
+On an absolute basis, the modelled carbon abatement is zero because total emissions do not fall. On an illustrative intensity basis, it is about 12,700 t CO2e a year, worth about $0.48 million at $37.75 per ACCU. This is not eligible revenue under any current method. The intensity-basis figure follows the logic of the expired method, but the new method is expected to emphasise direct, verifiable methane abatement, so herd efficiency may be credited differently or not at all.
 
 ## Key risks and limitations
 
 - **Steady state:** the model shows no transition years, seasonal variability or drought, so it does not indicate how quickly gains would arrive.
 - **Representative, not calibrated:** results do not describe any real business's performance.
 - **Dated cost benchmark:** direct costs come from a case study of unknown year, when cattle prices were much lower. Freight is not deducted.
-- **Carbon illustrative:** the rules of the new method are not known, and its baseline and crediting approach may give a different result.
+- **Carbon illustrative:** the new method's rules are not yet known. With its expected emphasis on direct, verifiable methane abatement, its baseline and crediting approach may value herd efficiency differently or not at all.
 
 ## Recommended next steps
 
