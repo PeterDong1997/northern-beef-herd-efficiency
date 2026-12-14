@@ -1,6 +1,6 @@
 # Model development notes (2026-12-14)
 
-Prototype: `model.py` (steady-state herd model plus DCCEEW enteric methane), `sens.py`, `export.py`.
+Code: `model.py` (steady-state herd model plus DCCEEW enteric methane), `sens.py`, `export.py`.
 Representative enterprise: Barkly Tableland breeding station, fixed carrying capacity of 50,000 AE.
 
 ## 1. Validation against independent sources

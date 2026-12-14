@@ -1,6 +1,6 @@
 """Steady-state herd model with DCCEEW enteric methane.
 
-Represents a representative Barkly breeding station; all outputs are modelled data.
+Models a representative Barkly breeding station; all outputs are modelled data.
 Every parameter has an ID that maps to the assumptions register.
 """
 from dataclasses import dataclass, field, replace
