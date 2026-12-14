@@ -4,6 +4,8 @@
 
 All figures are modelled data for a representative breeding station on the Barkly Tableland. They do not describe any real business's performance.
 
+For the short business view, read the [decision memo](docs/decision_memo.md).
+
 ## The question
 
 The beef cattle herd management ACCU (Australian Carbon Credit Unit) method closed to new projects on 30 September 2025. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia, to replace it. The expired method credited reductions in emissions intensity achieved through herd management, and the new one is to build on it ([joint ministerial media release](https://minister.agriculture.gov.au/collins/media-releases/carbon-credits-livestock-farmers); [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management)). Is reducing unproductive breeders still worth it without that method? This model estimates what it does to gross margin, liveweight output and emissions intensity when the land carries the same number of adult equivalents (AE).
@@ -42,7 +44,7 @@ Culling empty cows adds no calves on its own. It changes which cows stay for nex
 
 "Achievable" means the level reached by the better quarter of producers in the Cash Cow study of northern breeding herds. NF represents a harsher region, so it is a contrast rather than a management option.
 
-Once breeding performance is at the achievable level, culling every empty cow adds little: S3's gross margin is within $2 per AE of S2, though its emissions intensity is slightly lower.
+Once breeding performance is at the achievable level, culling every empty cow adds little: S3's gross margin is about $1 per AE below S2, though its emissions intensity is slightly lower.
 
 ## Data and assumptions
 

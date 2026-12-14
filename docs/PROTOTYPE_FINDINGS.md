@@ -9,7 +9,7 @@ Representative enterprise: Barkly Tableland breeding station, fixed carrying cap
 |---|---|---|---|
 | Methane equation, mature cow W=440, LWG=0.1 | 7.348 kg DM/day | Hand calculation (register E08) | Pass |
 | Baseline weaning rate (Northern Downs median inputs) | 70% | MLA B.GBP.0055: Cash Cow weaning rates 72 to 77% in Southern Forest, Central Forest, Northern Downs | Close (model 2 to 7 points low) |
-| Northern Forest weaning rate | 47% (prototype value; the current model gives 48.2% after NF was set to cull no empty cows) | Same review: 53% in the harsher region | Close (6 points low) |
+| Northern Forest weaning rate | 47% (prototype value; the current model gives 48.2% after NF was set to cull no empty cows) | Same review: 53% in the harsher region | Close (about 5 points low) |
 | Liveweight produced per AE, improved scenario | 128 kg | Walsh (NT DPIF), Barkly property 2013: 128 kg per AE | Very close |
 
 Weaning rates run slightly low. Likely cause: Cash Cow "pregnant cow mortality" is applied to all breeders and calf loss is stacked on top. Acceptable for comparing scenarios; documented as a limitation.
