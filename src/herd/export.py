@@ -22,10 +22,13 @@ pd.DataFrame([asdict(s) for s in SCENARIOS]).to_csv(OUT / "dim_scenario_paramete
 # fact_sensitivity: one-at-a-time on S3 vs S0
 tests = {"Steer price ($/kg)":("p_steer",[3.2,BASE.p_steer,4.8]),"Cull cow price ratio":("cull_ratio",[0.5,BASE.cull_ratio,0.7]),
  "Direct cost ($/head)":("cost_per_head",[45,BASE.cost_per_head,120]),"Youngstock mortality":("mort_youngstock",[0.01,BASE.mort_youngstock,0.06]),
- "Cow cull age":("cull_age",[9,BASE.cull_age,12]),"Steer sale weight (kg)":("w_steer",[300,BASE.w_steer,360])}
+ "Cow cull age":("cull_age",[9,BASE.cull_age,12]),"Steer sale weight (kg)":("w_steer",[300,BASE.w_steer,360]),
+ "Bull ratio":("bull_ratio",[None,BASE.bull_ratio,0.04])}  # no lower value tested
 rows=[]
 for label,(p,vals) in tests.items():
     for lvl,v in zip(["low","base","high"],vals):
+        if v is None:
+            continue
         b=run(replace(BASE,**{p:v})); s=run(replace(BASE,cull_empty=SCENARIOS[3].cull_empty,**ACHIEVABLE,**{p:v}))
         rows.append({"parameter":label,"level":lvl,"value":v,"delta_gm":s["gross_margin"]-b["gross_margin"],
                      "delta_gm_per_ae":(s["gross_margin"]-b["gross_margin"])/BASE.total_ae,

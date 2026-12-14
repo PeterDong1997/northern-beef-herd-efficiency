@@ -60,7 +60,7 @@ Almost all of the gain comes from better breeding performance (reproduction and 
 
 ![Data lineage from published sources to the report](docs/diagrams/03-data-lineage.png)
 
-Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md). Of 31 register entries, 29 are model inputs (shown in the first diagram) and 2 are carbon price settings. Across all 31: 11 **Sourced**, 11 **Derived**, 9 **Assumptions**.
+Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md). Of 31 parameter entries (excluding the test case and benchmarks), 29 are model inputs (shown in the first diagram) and 2 are carbon price settings. Across all 31: 11 **Sourced**, 11 **Derived**, 9 **Assumptions**.
 
 ## Validation
 
@@ -77,7 +77,7 @@ The "before improvement" check is for plausibility only, because its target come
 
 ## Calibrating with station records
 
-`src/herd/records.py` checks muster records against the seven validation rules in the [data capture plan](docs/data_capture_plan.md) and estimates pregnancy rates, cow mortality and the culling of empty cows, each with its count. It has only been run on **synthetic** records ([data/synthetic/](data/synthetic/README.md)), generated from the S0 inputs with a few planted errors. These records are not from any real property. With about 300 cows the estimates are noisy, so read each one with its count.
+`src/herd/records.py` checks muster records against the seven validation rules in the [data capture plan](docs/data_capture_plan.md) and estimates pregnancy rates, calf loss, cow mortality and the culling of empty cows, each with its count and a 95% confidence interval. It has only been run on **synthetic** records ([data/synthetic/](data/synthetic/README.md)), generated from the S0 inputs with a few planted errors. These records are not from any real property. With about 300 cows the estimates are noisy, so read each one with its count.
 
 ## Sensitivity
 
@@ -95,6 +95,7 @@ The conclusions are about **differences between scenarios**. Absolute profit is 
 - **Dated cost benchmark:** direct costs come from a case study of unknown year, with much lower cattle prices. Freight is not deducted.
 - **Mortality measure:** Cash Cow reports pregnant cows that died or went missing. The model applies that rate to all cows.
 - **Assumption parameters:** some have no direct source, and not all are sensitivity tested.
+- **Empty cows:** they are not split by lactation status, so culling all empties may overstate what a station would cull.
 - **Simplified AE:** there is no extra feed demand for lactation in the carrying capacity calculation.
 - **Emissions boundary:** enteric methane only.
 - **Carbon value:** illustrative only.
@@ -108,23 +109,30 @@ scripts/         synthetic muster record generator
 tests/           pytest checks
 data/processed/  generated CSVs of modelled data
 data/synthetic/  synthetic muster records
-docs/            assumptions register, model development notes, diagrams
+docs/            decision memo, operations calendar, data capture plan,
+                 assumptions register, model development notes, diagrams
 powerbi/         Power BI dashboard
 ```
 
 Requires Python 3.10 or later.
 
 ```bash
+git clone https://github.com/PeterDong1997/northern-beef-herd-efficiency.git
+cd northern-beef-herd-efficiency
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/pytest -q
-.venv/bin/python -m herd.export
+.venv/bin/python -m herd.export                      # regenerates data/processed/
+.venv/bin/python scripts/make_synthetic_records.py   # regenerates the synthetic records
+.venv/bin/python -m herd.sens                        # sensitivity table, console only
 ```
 
 Then open `powerbi/northern_beef_herd_efficiency.pbix` in Power BI Desktop. The CSV file paths may need updating in Power Query.
 
+The dashboard's sensitivity page shows the original set; bull ratio is in the CSV only, until the next dashboard refresh.
+
 ## How this was built
 
-Designed and validated by Peter (Jhe-Wu) Dong. Code written with AI-assisted development; every parameter is traceable in the assumptions register.
+Designed and validated by Peter (Jhe-Wu) Dong. Model built in Python with AI-assisted coding; every parameter is traceable in the assumptions register.
 
 ## Author
 

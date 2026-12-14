@@ -49,6 +49,7 @@ On an absolute basis, the modelled carbon abatement is zero because total emissi
 - **Steady state:** the model shows no transition years, seasonal variability or drought, so it does not indicate how quickly gains would arrive.
 - **Representative, not calibrated:** results do not describe any real business's performance.
 - **Dated cost benchmark:** direct costs come from a case study of unknown year, when cattle prices were much lower. Freight is not deducted.
+- **Empty cows:** they are not split by lactation status, so culling all empties may overstate what a station would cull.
 - **Carbon illustrative:** the new method's rules are not yet known.
 
 ## Recommended next steps

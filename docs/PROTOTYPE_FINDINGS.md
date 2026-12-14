@@ -27,7 +27,7 @@ Weaning rates run slightly low. Likely cause: Cash Cow "pregnant cow mortality" 
 
 ## 3. The main insight
 
-Under a fixed carrying capacity, herd efficiency **does not reduce absolute emissions** (+0.6%), because the pasture is still fully stocked; it shifts the herd from unproductive breeders to growing cattle. It **does reduce emissions intensity** (-13%), which is the red meat industry's current target since dropping CN30.
+Under a fixed carrying capacity, herd efficiency **does not reduce absolute emissions** (+0.6%), because the pasture is still fully stocked; it shifts the herd from unproductive breeders to growing cattle. It **does reduce emissions intensity** (-13%), which is the red meat industry's current target since dropping CN30 ([S12] in the [assumptions register](assumptions_register.md)).
 
 Consequences for carbon revenue:
 - On an absolute-emissions basis, the carbon value is zero.
