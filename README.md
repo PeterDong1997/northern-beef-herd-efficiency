@@ -1,0 +1,110 @@
+# Northern beef herd efficiency: productivity, emissions intensity and carbon value
+
+**With carrying capacity fixed, better breeder performance lifts liveweight output and cuts emissions intensity, while total emissions barely change.**
+
+All figures are modelled data for a representative breeding station on the Barkly Tableland. They do not describe any real business's performance.
+
+## The question
+
+The beef cattle herd management ACCU (Australian Carbon Credit Unit) method closed to new projects on 30 September 2025. Is reducing unproductive breeders still worth it without that method? This model estimates what it does to gross margin, liveweight output and emissions intensity when the land carries the same number of adult equivalents (AE).
+
+## Key findings
+
+Baseline (S0) compared with achievable breeding performance plus culling all empty cows (S3):
+
+- **Productivity and margin:** liveweight produced per AE rises 16% (110 to 128 kg), emissions intensity falls 13% (15.4 to 13.4 kg CO2e per kg liveweight) and gross margin rises by $65 per AE.
+- **Total emissions barely change:** they rise 0.6%, because the property stays fully stocked.
+- **Carbon value is small:** on an illustrative intensity basis, about 12,700 t CO2e, worth about $0.48 million at $37.75 per ACCU, against a $3.2 million gain in gross margin. On an absolute basis it is zero. This is not eligible revenue under any current ACCU method.
+
+![How model inputs flow to liveweight, emissions, gross margin and emissions intensity](docs/diagrams/01-parameter-flow.png)
+
+## How the model works
+
+1. **Cohort:** follow a group of 2-year-old heifers to age 10, applying pregnancy, calf loss, mortality and culling each year.
+2. **Self-replacing herd:** female calves supply the replacement heifers, and the surplus is sold. The model stops with an error if there are too few.
+3. **Scale:** size the herd to a fixed 50,000 AE.
+4. **Methane:** estimate enteric methane with the DCCEEW (Department of Climate Change, Energy, the Environment and Water) equations and Northern Territory Barkly defaults.
+5. **Gross margin:** cattle sales less direct cattle costs and bull purchases.
+
+![One year for 100 mature cows in S0 and S3](docs/diagrams/02-hundred-cows.png)
+
+Culling empty cows adds no calves on its own. It changes which cows stay for next year. In S1, where it is the only change, the weaning rate does not improve.
+
+## Scenarios
+
+| Scenario | Definition | Liveweight per AE (kg) | Emissions intensity (kg CO2e per kg liveweight) | Total emissions (t CO2e) | Gross margin change per AE from S0 |
+|---|---|---|---|---|---|
+| S0 | Northern Downs median performance, half of empty cows culled | 110 | 15.4 | 84,761 | Baseline |
+| S1 | S0 with all empty cows culled | 115 | 14.7 | 84,814 | -$3 |
+| S2 | Achievable performance, half of empty cows culled | 126 | 13.6 | 85,268 | +$66 |
+| S3 | Achievable performance, all empty cows culled | 128 | 13.4 | 85,287 | +$65 |
+| NF | Northern Forest median performance, no empty cows culled | 73 | 23.0 | 83,628 | -$120 |
+
+"Achievable" means the level reached by the better quarter of producers in the Cash Cow study of northern breeding herds. NF represents a harsher region, so it is a contrast rather than a management option.
+
+## Data and assumptions
+
+![Data lineage from published sources to the report](docs/diagrams/03-data-lineage.png)
+
+Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md). Of 31 parameters, 11 are **Sourced**, 11 are **Derived** from a source and 9 are **Assumptions**.
+
+## Validation
+
+These checks compare model output with published benchmarks that are not model inputs. They run in pytest.
+
+| Check | Target | Model | Tolerance | Result |
+|---|---|---|---|---|
+| S0 weaning rate | 72 to 77% | 70.0% | 5 percentage points either side of the range | Pass |
+| NF weaning rate | 53% | 48.2% | 5 percentage points | Pass |
+| Liveweight per AE before improvement (NF) | 75 kg | 72.7 kg | 10% | Pass |
+| Liveweight per AE after improvement (S3) | 128 kg | 127.5 kg | 5% | Pass |
+
+The "before improvement" check is for plausibility only, because its target comes from a single property. Both weaning rates sit below their published figures.
+
+## Sensitivity
+
+Steer price, cull cow price, direct cost, young stock mortality, cull age and steer sale weight were each varied one at a time. Comparing S3 with S0:
+
+- the gross margin gain ranges from $52 to $78 per AE ($2.6 million to $3.9 million)
+- the reduction in emissions intensity ranges from 12.8% to 13.4%
+
+The conclusions are about **differences between scenarios**. Absolute profit is much more sensitive to price and cost inputs and should not be quoted.
+
+## Limitations
+
+- **Steady state:** it shows no transition years, seasonal variability or drought.
+- **Representative enterprise:** it is not calibrated to any property.
+- **Dated cost benchmark:** direct costs come from a case study of unknown year, with much lower cattle prices. Freight is not deducted.
+- **Mortality measure:** Cash Cow reports pregnant cows that died or went missing. The model applies that rate to all cows.
+- **Assumption parameters:** some have no direct source, and not all are sensitivity tested.
+- **Simplified AE:** there is no extra feed demand for lactation in the carrying capacity calculation.
+- **Emissions boundary:** enteric methane only.
+- **Carbon value:** illustrative only.
+
+## Repository structure and how to run
+
+```
+src/herd/        model, CSV export, sensitivity
+tests/           pytest checks
+data/processed/  generated CSVs of modelled data
+docs/            assumptions register, prototype findings, diagrams
+powerbi/         Power BI dashboard
+```
+
+Requires Python 3.10 or later.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
+.venv/bin/pytest -q
+.venv/bin/python -m herd.export
+```
+
+Then open `powerbi/northern_beef_herd_efficiency.pbix` in Power BI Desktop. The CSV file paths may need updating in Power Query.
+
+## How this was built
+
+Designed and validated by Peter (Jhe-Wu) Dong. Code written with AI-assisted development; every parameter is traceable in the assumptions register.
+
+## Author
+
+Peter (Jhe-Wu) Dong: [LinkedIn](https://www.linkedin.com/in/jhe-wu-dong/)
