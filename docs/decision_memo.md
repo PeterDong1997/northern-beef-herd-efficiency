@@ -11,7 +11,7 @@ Approve a two-step assessment before committing to a breeder performance program
 
 ## Background
 
-The beef cattle herd management ACCU (Australian Carbon Credit Unit) method closed to new projects on 30 September 2025. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia (MLA), which is to build on the old approach of crediting reductions in emissions intensity. This analysis models a representative breeding station on the Barkly Tableland at a fixed carrying capacity of 50,000 adult equivalents (AE).
+The beef cattle herd management ACCU (Australian Carbon Credit Unit) method expired on 30 September 2025. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia (MLA), which is to build on the old approach of crediting reductions in emissions intensity. This analysis models a representative breeding station on the Barkly Tableland at a fixed carrying capacity of 50,000 adult equivalents (AE).
 
 ## What the model shows
 
