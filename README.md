@@ -44,7 +44,13 @@ Culling empty cows adds no calves on its own. It changes which cows stay for nex
 
 "Achievable" means the level reached by the better quarter of producers in the Cash Cow study of northern breeding herds. NF represents a harsher region, so it is a contrast rather than a management option.
 
-Once breeding performance is at the achievable level, culling every empty cow adds little: S3's gross margin is about $1 per AE below S2, though its emissions intensity is slightly lower.
+| Modelled change | Breeding performance effect (reproduction and breeder survival), S0 to S2 | Culling effect, S2 to S3 | Total, S0 to S3 |
+|---|---|---|---|
+| Gross margin per AE | +$66 | -$1 | +$65 |
+| Liveweight produced per AE (kg) | +15 | +2 | +17 |
+| Emissions intensity (kg CO2e per kg liveweight) | -1.8 | -0.2 | -2.0 |
+
+Almost all of the gain comes from better breeding performance (reproduction and breeder survival): about 90% of the liveweight and emissions intensity gains, and all of the gross margin gain (culling all empties slightly reduces it). Culling policy matters less as fertility improves: culling all empty cows adds 5 kg of liveweight per AE at median performance but 2 kg at achievable performance, because there are about half as many empty cows.
 
 ## Data and assumptions
 

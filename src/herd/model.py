@@ -91,6 +91,7 @@ class Scenario:
 def run(sc: Scenario) -> dict:
     # Cow cohort per 1 heifer joined at age 2
     n, weaners, cull_sales, deaths, joined, lact = {}, 0.0, 0.0, 0.0, 0.0, {}
+    empty_tested, empty_culled = 0.0, 0.0  # excludes cows leaving at cull_age
     n[2] = 1.0
     for a in range(2, sc.cull_age + 1):
         p = sc.preg_heifer if a == 2 else sc.preg_first if a == 3 else sc.preg_mature
@@ -108,6 +109,8 @@ def run(sc: Scenario) -> dict:
         else:
             culled = empties * sc.cull_empty
             cull_sales += culled
+            empty_tested += empties
+            empty_culled += culled
             n[a + 1] = alive - culled
 
     ys = (1 - sc.mort_youngstock)
@@ -178,6 +181,8 @@ def run(sc: Scenario) -> dict:
         "direct_costs": costs,
         "gross_margin": gm,
         "gm_per_ae": gm / sc.total_ae,
+        "empty_cows_tested": round(empty_tested * k),
+        "empty_cows_culled": round(empty_culled * k),
         "_heads": {c: h * k for c, h in heads.items()},
         "_ch4": ch4,
     }

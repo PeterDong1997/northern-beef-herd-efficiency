@@ -2,6 +2,7 @@
 from dataclasses import replace, asdict
 from pathlib import Path
 import pandas as pd
+from herd.decompose import decompose
 from herd.model import run, SCENARIOS, BASE, ACHIEVABLE, GWP_CH4, annual_ch4_kg, ae, W
 OUT = Path(__file__).resolve().parents[2] / "data" / "processed"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -37,5 +38,7 @@ abate = (b["intensity_kgco2e_per_kglw"]-s["intensity_kgco2e_per_kglw"])*s["lw_pr
 rows=[{"accu_price":p,"absolute_change_t":s["t_co2e"]-b["t_co2e"],"intensity_based_abatement_t":abate,
        "illustrative_value_intensity_basis":abate*p,"value_absolute_basis":max(0,b["t_co2e"]-s["t_co2e"])*p} for p in (0,25,BASE.accu_price,50,87.72)]  # C02
 pd.DataFrame(rows).to_csv(OUT / "fact_carbon.csv", index=False)
+# fact_waterfall: S0 to S3 split into reproduction and culling effects
+pd.DataFrame(decompose()).to_csv(OUT / "fact_waterfall.csv", index=False)
 print((OUT / "fact_carbon.csv").read_text())
 for f in sorted(OUT.glob("*.csv")): print(f.name, len(pd.read_csv(f)))
