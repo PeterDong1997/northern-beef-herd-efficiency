@@ -6,7 +6,7 @@ All figures are modelled data for a representative breeding station on the Barkl
 
 ## The question
 
-The beef cattle herd management ACCU (Australian Carbon Credit Unit) method closed to new projects on 30 September 2025. Is reducing unproductive breeders still worth it without that method? This model estimates what it does to gross margin, liveweight output and emissions intensity when the land carries the same number of adult equivalents (AE).
+The beef cattle herd management ACCU (Australian Carbon Credit Unit) method closed to new projects on 30 September 2025. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia, to replace it. The expired method credited reductions in emissions intensity achieved through herd management, and the new one is to build on it ([joint ministerial media release](https://minister.agriculture.gov.au/collins/media-releases/carbon-credits-livestock-farmers); [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management)). Is reducing unproductive breeders still worth it without that method? This model estimates what it does to gross margin, liveweight output and emissions intensity when the land carries the same number of adult equivalents (AE).
 
 ## Key findings
 
@@ -14,7 +14,7 @@ Baseline (S0) compared with achievable breeding performance plus culling all emp
 
 - **Productivity and margin:** liveweight produced per AE rises 16% (110 to 128 kg), emissions intensity falls 13% (15.4 to 13.4 kg CO2e per kg liveweight) and gross margin rises by $65 per AE.
 - **Total emissions barely change:** they rise 0.6%, because the property stays fully stocked.
-- **Carbon value is small:** on an illustrative intensity basis, about 12,700 t CO2e, worth about $0.48 million at $37.75 per ACCU, against a $3.2 million gain in gross margin. On an absolute basis it is zero. This is not eligible revenue under any current ACCU method.
+- **Carbon value is small:** on an illustrative intensity basis, about 12,700 t CO2e, worth about $0.48 million at $37.75 per ACCU, against a $3.2 million gain in gross margin. On an absolute basis it is zero. Herd management has no ACCU method open today. The expired method credited intensity reductions, so the intensity-basis figure is the one to revisit if the new livestock method is made.
 
 ![How model inputs flow to liveweight, emissions, gross margin and emissions intensity](docs/diagrams/01-parameter-flow.png)
 
@@ -42,11 +42,13 @@ Culling empty cows adds no calves on its own. It changes which cows stay for nex
 
 "Achievable" means the level reached by the better quarter of producers in the Cash Cow study of northern breeding herds. NF represents a harsher region, so it is a contrast rather than a management option.
 
+Once breeding performance is at the achievable level, culling every empty cow adds little: S3's gross margin is within $2 per AE of S2, though its emissions intensity is slightly lower.
+
 ## Data and assumptions
 
 ![Data lineage from published sources to the report](docs/diagrams/03-data-lineage.png)
 
-Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md). Of 31 parameters, 11 are **Sourced**, 11 are **Derived** from a source and 9 are **Assumptions**.
+Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md). Of 31 register entries, 29 are model inputs (shown in the first diagram) and 2 are carbon price settings. Across all 31: 11 **Sourced**, 11 **Derived**, 9 **Assumptions**.
 
 ## Validation
 
