@@ -80,6 +80,17 @@ Source for E01 to E06: DCCEEW Methodological Guidance, Release V1.2, effective 3
 | V02 | Weaning rate in the harsher Northern Forest region | 53% | [S5] |
 | V03 | Liveweight turned off per AE on an improved Barkly property | 128 kg (up from 75 kg) | Walsh, NT Department of Primary Industry and Fisheries [S11] |
 
+### Benchmark tolerances
+
+Tested in `tests/test_benchmarks.py`.
+
+| Check | Model output | Tolerance | Rationale |
+|---|---|---|---|
+| V01 | S0 weaning rate | ±5 percentage points of the 72 to 77% range (67 to 82%) | Same rule as V02 |
+| V02 | NF weaning rate | ±5 percentage points of 53% (48 to 58%) | Same rule as V01 |
+| V03, before improvement | NF liveweight per AE | ±10% of 75 kg | Plausibility check only: the 75 kg figure comes from one Barkly property, not Northern Forest herds |
+| V03, improved | S3 liveweight per AE | ±5% of 128 kg | Modeller's choice |
+
 ## Sources
 
 - [S1] Meat & Livestock Australia. *Technical synopsis: CashCow findings. Insights into the productivity and performance of northern breeding herds.* https://futurebeef.com.au/wp-content/uploads/2020/05/11-10804.pdf
