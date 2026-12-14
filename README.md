@@ -92,7 +92,7 @@ The conclusions are about **differences between scenarios**. Absolute profit is 
 src/herd/        model, CSV export, sensitivity
 tests/           pytest checks
 data/processed/  generated CSVs of modelled data
-docs/            assumptions register, prototype findings, diagrams
+docs/            assumptions register, model development notes, diagrams
 powerbi/         Power BI dashboard
 ```
 
