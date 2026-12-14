@@ -3,7 +3,7 @@ from herd.model import run, SCENARIOS, BASE, ACHIEVABLE
 import pandas as pd
 
 def delta(**kw):
-    b = run(replace(BASE, **kw)); s = run(replace(BASE, cull_empty=1.0, **ACHIEVABLE, **kw))
+    b = run(replace(BASE, **kw)); s = run(replace(BASE, cull_empty=SCENARIOS[3].cull_empty, **ACHIEVABLE, **kw))
     return s["gross_margin"]-b["gross_margin"], (s["intensity_kgco2e_per_kglw"]/b["intensity_kgco2e_per_kglw"]-1)*100, b["gm_per_ae"]
 base_dgm, base_di, base_gm = delta()
 tests = {
@@ -22,7 +22,7 @@ print("Base: dGM $M", round(base_dgm/1e6,2), " d-intensity %", round(base_di,1),
 print(pd.DataFrame(rows, columns=["test","dGM_lo $M","dGM_hi $M","dInt_lo %","dInt_hi %","GM/AE lo","GM/AE hi"]).to_string(index=False))
 # NF fix check
 nf = SCENARIOS[4]
-for ce in (0.5, 0.0):
+for ce in (BASE.cull_empty, nf.cull_empty):
     try:
         r = run(replace(nf, cull_empty=ce)); print("NF cull_empty", ce, "self_replacing:", r["self_replacing"])
     except ValueError as err:
