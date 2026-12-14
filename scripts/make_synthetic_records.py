@@ -1,7 +1,7 @@
 """Write SYNTHETIC Tier B muster records to data/synthetic/muster_records.csv.
 
-Not real records. Pregnancy, mortality and culling chances are the S0 values in
-herd.model. Run: .venv/bin/python scripts/make_synthetic_records.py
+Not real records. Pregnancy, calf loss, mortality and culling chances are the S0
+values in herd.model. Run: .venv/bin/python scripts/make_synthetic_records.py
 """
 import random
 from pathlib import Path
@@ -20,7 +20,7 @@ MISSING_SHARE = 0.5       # share of losses recorded as missing, not died
 MOBS = 3
 COLUMNS = [
     "data_label", "nlis_id", "pic", "mob_id", "paddock_id", "muster_date", "muster_type",
-    "animal_class", "birth_year", "weight_kg", "bcs", "lactation_status", "pd_result",
+    "animal_class", "birth_year", "weight_kg", "bcs", "lactation_status", "calf_branded", "pd_result",
     "foetal_age_months", "pd_operator_id", "disposal", "disposal_reason",
     "sale_weight_kg", "price_c_per_kg",
 ]
@@ -29,6 +29,7 @@ COLUMNS = [
 def make_records(seed=SEED):
     """Clean synthetic records: they pass every validation rule."""
     rng = random.Random(seed)
+    calf_rng = random.Random(f"calf-{seed}")  # own stream: leaves the other draws as they were
     cows, rows = [], []
 
     def join(age, year):
@@ -52,6 +53,11 @@ def make_records(seed=SEED):
             lost_at = rng.choice(["April", "September"]) if rng.random() < mortality else None
             lost_as = "missing" if rng.random() < MISSING_SHARE else "died"
             lactation = "wet" if age > 2 and rng.random() < WET_SHARE else "dry"
+            if year > YEARS[0]:  # follows last year's pregnancy test
+                loss = cow.get("loss_chance")  # None if she was not pregnant
+                reared = loss is not None and calf_rng.random() >= loss
+                lactation = "wet" if reared else "dry"
+            calf = "yes" if lactation == "wet" else "no"
 
             def record(date, muster_type, season, **extra):
                 weight_class = "cow_2_3" if age <= 3 else "cow_gt3"
@@ -65,6 +71,8 @@ def make_records(seed=SEED):
                     base["weight_kg"] = round(W[weight_class][season] + rng.gauss(0, 25))
                     base["bcs"] = rng.choice([2.0, 2.5, 3.0, 3.0, 3.5, 4.0])
                     base["lactation_status"] = lactation
+                    if muster_type == "branding_weaning":
+                        base["calf_branded"] = calf
                 rows.append({**base, **extra})
 
             if lost_at == "April":
@@ -78,6 +86,8 @@ def make_records(seed=SEED):
                 continue
 
             pregnant = rng.random() < preg
+            by_age = {2: BASE.loss_first, 3: BASE.loss_second}
+            cow["loss_chance"] = by_age.get(age, BASE.loss_mature) if pregnant else None
             result = {"pd_result": "pregnant" if pregnant else "empty",
                       "pd_operator_id": "SYN-OP-1"}
             if pregnant:

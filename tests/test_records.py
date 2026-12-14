@@ -14,14 +14,30 @@ spec = importlib.util.spec_from_file_location(
 synth = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(synth)
 
-# Absolute tolerance on each proportion, about 2 to 3 sampling standard errors at
-# this herd size (mortality: 3 x 0.015; the dry and wet M02 groups are smallest).
-TOLERANCE = {"H01": 0.08, "H02": 0.08, "H03": 0.06, "H07": 0.045, "H08": 0.045, "M02": 0.17}
+TRUTH = {
+    ("H01", "heifer"): BASE.preg_heifer,
+    ("H02", "first_lactation_cow"): BASE.preg_first,
+    ("H03", "mature_cow"): BASE.preg_mature,
+    ("H04", "heifer"): BASE.loss_first,
+    ("H05", "first_lactation_cow"): BASE.loss_second,
+    ("H06", "mature_cow"): BASE.loss_mature,
+    ("H07", "age 2 to 3"): BASE.mort_young_cow,
+    ("H08", "age 4 and over"): BASE.mort_mature,
+    ("M02", "wet"): BASE.cull_empty,
+    ("M02", "dry"): BASE.cull_empty,
+}
+SEEDS = range(200)
 
 
 @pytest.fixture(scope="module")
 def clean():
     return synth.make_records()
+
+
+@pytest.fixture(scope="module")
+def many_seeds():
+    """Estimates from SEEDS independent synthetic datasets, stacked."""
+    return pd.concat([estimate_parameters(synth.make_records(seed)) for seed in SEEDS])
 
 
 def row(**kw):
@@ -30,7 +46,7 @@ def row(**kw):
         nlis_id="SYN1", mob_id="M1", muster_date="2025-09-15",
         muster_type="pregnancy_diagnosis", animal_class="mature_cow",
         birth_year=2020, weight_kg=450, bcs=3.0, lactation_status="wet",
-        pd_result="pregnant", foetal_age_months=4.0, disposal="none",
+        pd_result="pregnant", foetal_age_months=4.0, calf_branded=None, disposal="none",
         disposal_reason=None,
     )
     return {**base, **kw}
@@ -107,16 +123,85 @@ def test_committed_csv_matches_the_generator(clean):
     assert len(validate(committed)) == len(planted)
 
 
-def test_estimates_recover_the_s0_inputs(clean):
-    est = estimate_parameters(clean)
-    truth = {"H01": BASE.preg_heifer, "H02": BASE.preg_first, "H03": BASE.preg_mature,
-             "H07": BASE.mort_young_cow, "H08": BASE.mort_mature, "M02": BASE.cull_empty}
-    assert sorted(zip(est["parameter"], est["group"])) == [
-        ("H01", "heifer"), ("H02", "first_lactation_cow"), ("H03", "mature_cow"),
-        ("H07", "age 2 to 3"), ("H08", "age 4 and over"), ("M02", "dry"), ("M02", "wet")]
-    for r in est.itertuples():
-        assert r.n > 30
-        assert abs(r.estimate - truth[r.parameter]) <= TOLERANCE[r.parameter], r.parameter
+def test_every_parameter_is_estimated_with_an_interval(clean):
+    est = estimate_parameters(clean).set_index(["parameter", "group"])
+    assert sorted(est.index) == sorted(TRUTH)
+    assert (est["n"] > 20).all()
+    assert ((0 <= est["lower"]) & (est["lower"] <= est["estimate"])
+            & (est["estimate"] <= est["upper"]) & (est["upper"] <= 1)).all()
+
+
+def test_interval_is_the_95_percent_wilson_interval():
+    est = estimate_parameters(pd.DataFrame(
+        [row(nlis_id=f"SYN{i}") for i in range(8)]
+        + [row(nlis_id=f"SYN{i}", pd_result="empty", foetal_age_months=None)
+           for i in range(8, 10)])).set_index(["parameter", "group"])
+    # Published value for 8 successes in 10 trials: 0.4902 to 0.9433
+    assert est.loc[("H03", "mature_cow"), ["lower", "upper"]].tolist() == pytest.approx(
+        [0.4902, 0.9433], abs=1e-4)
+
+
+def test_intervals_cover_the_s0_inputs_about_95_percent_of_the_time(many_seeds):
+    for key, truth in TRUTH.items():
+        rows = many_seeds[(many_seeds["parameter"] == key[0]) & (many_seeds["group"] == key[1])]
+        covered = ((rows["lower"] <= truth) & (truth <= rows["upper"])).mean()
+        assert 0.90 <= covered <= 0.99, (key, covered)
+
+
+def test_mean_estimate_over_many_seeds_shows_no_bias(many_seeds):
+    mean = many_seeds.groupby(["parameter", "group"])["estimate"].mean()
+    for key, truth in TRUTH.items():
+        assert mean[key] == pytest.approx(truth, abs=0.01), key
+
+
+def calf_history():
+    """Six cows pregnant in 2024 and what the 2025 branding muster shows."""
+    tested = [row(nlis_id=i, muster_date="2024-09-15") for i in "ABCDEF"]
+
+    def branding(nlis_id, **kw):
+        return row(nlis_id=nlis_id, muster_date="2025-04-15", muster_type="branding_weaning",
+                   pd_result=None, foetal_age_months=None, **kw)
+
+    return pd.DataFrame(tested + [
+        branding("A", lactation_status="dry", calf_branded="no"),   # lost
+        branding("B", lactation_status="wet", calf_branded="yes"),  # reared
+        branding("C", lactation_status="dry", calf_branded="yes"),  # weaned early
+        branding("D", lactation_status="wet", calf_branded="no"),   # still milking
+        branding("E", disposal="died", lactation_status=None),      # cow not seen
+    ])                                                              # F: no record
+
+
+def test_calf_loss_is_dry_and_no_calf_among_pregnant_cows_seen_again():
+    est = estimate_parameters(calf_history()).set_index(["parameter", "group"])
+    assert est.loc[("H06", "mature_cow"), ["estimate", "n"]].tolist() == [0.25, 4]
+    assert est.loc[("H04", "heifer"), "n"] == 0
+
+
+def test_calf_loss_follows_the_class_at_pregnancy_test():
+    df = calf_history()
+    df.loc[df["muster_type"] == "pregnancy_diagnosis", "animal_class"] = "heifer"
+    est = estimate_parameters(df).set_index(["parameter", "group"])
+    assert est.loc[("H04", "heifer"), "n"] == 4
+    assert est.loc[("H06", "mature_cow"), "n"] == 0
+
+
+def test_synthetic_calves_link_to_the_previous_pregnancy_test(clean):
+    tested = clean[(clean["muster_date"] == "2024-09-15") & (clean["pd_result"] == "pregnant")]
+    branding = clean[(clean["muster_date"] == "2025-04-15") & (clean["disposal"] == "none")]
+    calved = branding[branding["calf_branded"] == "yes"]
+    assert set(calved["nlis_id"]) <= set(tested["nlis_id"])
+    assert set(calved["lactation_status"]) == {"wet"}
+    assert set(branding.loc[branding["calf_branded"] == "no", "lactation_status"]) == {"dry"}
+
+
+def test_completeness_is_reported_as_information_not_violations():
+    df = pd.DataFrame([row(), row(nlis_id="SYN2", bcs=None, weight_kg=None),
+                       row(nlis_id="SYN3", bcs=None), row(nlis_id="SYN4", disposal=None)])
+    result = validate(df)
+    assert len(result) == 0
+    blanks = result.attrs["completeness"]
+    assert list(blanks.index) == list(df.columns)
+    assert blanks[["bcs", "weight_kg", "disposal", "nlis_id"]].tolist() == [0.5, 0.25, 0.25, 0.0]
 
 
 def test_estimate_arithmetic_and_counts():

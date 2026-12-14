@@ -18,6 +18,7 @@ AGE_RANGE = {  # muster year minus birth year (assumption)
 COW_CLASSES = ["heifer", "first_lactation_cow", "mature_cow"]
 MISSING_THRESHOLD = 5  # head per mob per muster; each station sets its own
 MUSTER_KEY = ["nlis_id", "muster_date", "muster_type"]
+Z_95 = 1.959964  # standard normal quantile for a 95% interval
 
 
 def _prepare(df):
@@ -60,6 +61,10 @@ def validate(df, missing_threshold=MISSING_THRESHOLD):
 
     DQ1 to DQ7 follow the numbering of the rules in the data capture plan.
     DQ7 applies to a mob, so it has no row. Blank bcs and weight_kg pass.
+
+    result.attrs["completeness"] is the share of all rows that are blank, per
+    field. It is information, not a violation: many fields are blank by design
+    (pd_result at a branding muster, for example).
     """
     records = _prepare(df)
     age = records["muster_date"].dt.year - records["birth_year"]
@@ -88,28 +93,57 @@ def validate(df, missing_threshold=MISSING_THRESHOLD):
         if c.missing > missing_threshold:
             found.append({"rule": "DQ7", "row": None, "message":
                           f"{c.mob_id} {c.muster_date:%Y-%m-%d}: {c.missing} head unaccounted for"})
-    return pd.DataFrame(found, columns=["rule", "row", "message"])
+    result = pd.DataFrame(found, columns=["rule", "row", "message"])
+    result.attrs["completeness"] = df.isna().mean()
+    return result
+
+
+def wilson_interval(successes, n):
+    """95% Wilson score interval (lower, upper) for a proportion; NaN if n is 0."""
+    if n == 0:
+        return float("nan"), float("nan")
+    p, z2 = successes / n, Z_95 ** 2
+    centre = p + z2 / (2 * n)
+    half = Z_95 * ((p * (1 - p) + z2 / (4 * n)) / n) ** 0.5
+    return (centre - half) / (1 + z2 / n), (centre + half) / (1 + z2 / n)
 
 
 def estimate_parameters(df):
-    """Estimates of H01 to H03, H07, H08 and M02, each with its count n.
+    """Estimates of H01 to H08 and M02, with count n and 95% Wilson interval.
 
     A record year is a calendar year. Mortality is died plus missing over the
     cows recorded in that year, matching the model's annual step. Only animals
     with a row count: run validate() first to find unrecorded ones.
+
+    Calf loss (H04 to H06, by class at the test) is cows dry with no calf
+    branded at the next year's branding muster, over cows pregnant at test. Cows
+    with no observation there (culled for age, died, missing) are left out of
+    both, because whether they reared a calf is unknown.
     """
     records = _prepare(df).drop_duplicates(MUSTER_KEY)
     records = records[records["animal_class"].isin(COW_CLASSES)]
     out = []
 
     def add(parameter, group, hits):
-        out.append({"parameter": parameter, "group": group,
-                    "estimate": hits.mean(), "n": len(hits)})
+        lower, upper = wilson_interval(hits.sum(), len(hits))
+        out.append({"parameter": parameter, "group": group, "estimate": hits.mean(),
+                    "n": len(hits), "lower": lower, "upper": upper})
 
     tested = records[(records["muster_type"] == "pregnancy_diagnosis")
                      & records["pd_result"].isin(["pregnant", "empty"])]
     for parameter, cls in zip(["H01", "H02", "H03"], COW_CLASSES):
         add(parameter, cls, tested.loc[tested["animal_class"] == cls, "pd_result"] == "pregnant")
+
+    branding = records[(records["muster_type"] == "branding_weaning")
+                       & records["lactation_status"].notna() & records["calf_branded"].notna()]
+    next_branding = branding.assign(year=branding["muster_date"].dt.year - 1)
+    followed = tested[tested["pd_result"] == "pregnant"].assign(
+        year=tested["muster_date"].dt.year,
+    ).merge(next_branding[["nlis_id", "year", "lactation_status", "calf_branded"]],
+            on=["nlis_id", "year"], suffixes=("_at_test", ""))
+    lost_calf = (followed["lactation_status"] == "dry") & (followed["calf_branded"] == "no")
+    for parameter, cls in zip(["H04", "H05", "H06"], COW_CLASSES):
+        add(parameter, cls, lost_calf[followed["animal_class"] == cls])
 
     cow_years = records.assign(
         year=records["muster_date"].dt.year,
