@@ -32,7 +32,7 @@ Total emissions stay almost flat because the station remains fully stocked. Inte
 | Liveweight produced per AE (kg) | +15 | +2 | +17 |
 | Emissions intensity (kg CO2e per kg liveweight) | -1.8 | -0.2 | -2.0 |
 
-Almost all of the gain comes from the breeding performance effect (reproduction and breeder survival): about 90% of the liveweight and emissions intensity gains, and all of the gross margin gain (culling all empties slightly reduces it). Culling policy matters less as fertility improves: culling all empty cows adds 5 kg of liveweight per AE at median performance but 2 kg at achievable performance, because there are about half as many empty cows.
+Almost all the gain comes from breeding performance (reproduction and breeder survival): about 90% of the liveweight and emissions intensity gains, and all of the gross margin gain (culling all empties slightly reduces it). Culling policy matters less as fertility improves: culling all empty cows adds 5 kg of liveweight per AE at median performance but 2 kg at achievable performance, because there are about half as many empty cows.
 
 ## Business case
 
@@ -53,7 +53,7 @@ On an absolute basis, the modelled carbon abatement is zero because total emissi
 
 ## Recommended next steps
 
-1. **Calibrate with station records.** Collect several years of pregnancy test, mortality and weaning records by age class, then rerun the model.
+1. **Calibrate with station records.** Station staff first compile and check several years of pregnancy test, mortality and weaning records by age class; then rerun the model.
 2. **Cost the interventions.** Obtain supplier quotes and station estimates, including labour, then estimate net return and payback.
 3. **Track the livestock method.** Assign one person to monitor government and MLA updates, then rerun the carbon estimate when the rules are published.
 4. **Build a transition model if a program is approved,** adding timing of improvements and seasonal scenarios.
