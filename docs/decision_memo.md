@@ -3,7 +3,7 @@
 **To:** General Manager, Natural Capital  
 **From:** Peter (Jhe-Wu) Dong, Analyst  
 **Date:** 14 December 2026  
-**Subject:** Is improving breeder performance still worth it now the herd management ACCU method has closed?
+**Subject:** Is improving breeder performance still worth it now the herd management ACCU method is closed to new projects?
 
 ## Recommendation
 
@@ -11,7 +11,7 @@ Approve a two-step assessment before committing to a breeder performance program
 
 ## Background
 
-The beef cattle herd management ACCU (Australian Carbon Credit Unit) method expired on 30 September 2025. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia (MLA), which is to build on the old approach of crediting reductions in emissions intensity. This analysis models a representative breeding station on the Barkly Tableland at a fixed carrying capacity of 50,000 adult equivalents (AE).
+The beef cattle herd management ACCU (Australian Carbon Credit Unit) method expired on 30 September 2025, so it is closed to new projects. Projects already registered under it can still earn credits during their crediting period. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia (MLA), which is to build on the closed method's approach of crediting reductions in emissions intensity. This analysis models a representative breeding station on the Barkly Tableland at a fixed carrying capacity of 50,000 adult equivalents (AE).
 
 ## What the model shows
 
@@ -38,16 +38,18 @@ Almost all the gain comes from breeding performance (reproduction and breeder su
 
 The modelled gross margin gain is about $65 per AE, or about $3.2 million a year on 50,000 AE. Across one-at-a-time sensitivity tests of prices, direct cost, young stock mortality, cull age and steer sale weight, the gain ranges from $2.6 million to $3.9 million a year.
 
-**These figures are before the cost of achieving the improvement** (pregnancy testing, supplementation, culling and genetics). The gain is the ceiling a program must pay back against, not a net return.
+**These figures are before the cost of achieving the improvement** (pregnancy testing, supplementation, culling and genetics). The gain is the ceiling a program must pay back against, not a net return. The Excel workbook (`model/herd_efficiency_model.xlsx`, Costs sheet) takes your own costs and returns net benefit and the break-even cost; its Stress test sheet repeats the comparison at a lower cattle price and in a poor season.
 
 ## Carbon
 
-On an absolute basis, the modelled carbon abatement is zero because total emissions do not fall. On an illustrative intensity basis, it is about 12,700 t CO2e a year, worth about $0.48 million at $37.75 per ACCU. This is not eligible revenue under any current method. The intensity-basis figure follows the logic of the expired method, but the new method is expected to emphasise direct, verifiable methane abatement, so herd efficiency may be credited differently or not at all.
+On an absolute basis, the modelled carbon abatement is zero because total emissions do not fall. On an illustrative intensity basis, it is about 12,700 t CO2e a year, worth about $0.48 million at $37.75 per ACCU. This is not eligible revenue for a new project under any open method (projects already registered under the closed herd management method can still earn credits during their crediting period). The intensity-basis figure follows the logic of the closed method, but the new method is expected to emphasise direct, verifiable methane abatement, so herd efficiency may be credited differently or not at all.
 
 ## Key risks and limitations
 
 - **Steady state:** the model shows no transition years, seasonal variability or drought, so it does not indicate how quickly gains would arrive.
 - **Representative, not calibrated:** results do not describe any real business's performance.
+- **Proxy regional values:** the Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values.
+- **Enteric methane only:** the model is not a complete greenhouse gas inventory or a natural capital assessment.
 - **Dated cost benchmark:** direct costs come from a case study of unknown year, when cattle prices were much lower. Freight is not deducted.
 - **Empty cows:** they are not split by lactation status, so culling all empties may overstate what a station would cull.
 - **Carbon illustrative:** the new method's rules are not yet known.
