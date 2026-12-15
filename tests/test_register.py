@@ -14,7 +14,7 @@ NOT_PARAMETERS = {"SEASONS", "BASE", "ACHIEVABLE", "SCENARIOS"}
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTER = ROOT / "docs" / "assumptions_register.md"
-ID = r"\b([HMFCE])(\d{2})\b"
+ID = r"\b([HMFCETKX])(\d{2})\b"
 
 
 def comments_and_docstrings(path):
@@ -30,7 +30,7 @@ def comments_and_docstrings(path):
 def ids_in(text):
     """IDs in the text, with ranges such as H01-H08 expanded."""
     found = {a + b for a, b in re.findall(ID, text)}
-    for prefix, first, last in re.findall(r"\b([HMFCE])(\d{2})-\1(\d{2})\b", text):
+    for prefix, first, last in re.findall(r"\b([HMFCETKX])(\d{2})-\1(\d{2})\b", text):
         found |= {f"{prefix}{n:02d}" for n in range(int(first), int(last) + 1)}
     return found
 
@@ -43,7 +43,7 @@ def test_every_id_in_code_has_exactly_one_register_row():
     assert code_ids, "no parameter IDs found in src/herd/"
 
     rows = Counter(
-        re.findall(r"^\|\s*([HMFCE]\d{2})\s*\|", REGISTER.read_text(encoding="utf-8"), re.M)
+        re.findall(r"^\|\s*([HMFCETKX]\d{2})\s*\|", REGISTER.read_text(encoding="utf-8"), re.M)
     )
     wrong = {i: rows[i] for i in sorted(code_ids) if rows[i] != 1}
     assert not wrong, f"register row count per code ID should be 1: {wrong}"

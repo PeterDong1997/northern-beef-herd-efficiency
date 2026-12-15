@@ -1,6 +1,6 @@
 # Assumptions register
 
-Version 1.0, 14 December 2026.
+Version 1.1, 16 December 2026 (adds T, K and X entries for the Excel workbook).
 
 Rule: every parameter used in `src/herd/` has exactly one row here, with the same ID as in the code.
 Status: **Sourced** (value taken directly from the cited source), **Derived** (calculated from a cited source; method stated), **Assumption** (modeller's choice, no direct source; tested in sensitivity analysis where marked).
@@ -71,6 +71,36 @@ Source for E01 to E06: DCCEEW Methodological Guidance, Release V1.2, effective 3
 | E06 | `FA_CALVING`, `FA_AFTER` | Lactation feed adjustment, Northern Brahman cross | 1.3 (calving season); 1.1 (season after) | [S2] Table A.1.2.7, p.15 | Sourced |
 | E07 | `GWP_CH4` | Global warming potential of methane (100-year) | 28 | IPCC AR5 value used in Australian reporting since 2020–21 [S4] | Sourced |
 | E08 | (test) | Check case: W = 440, LWG = 0.1, MA = 1 gives 7.348 kg DM/day, 152.1 g CH4/day, about 1.55 t CO2e/year | 7.348 | Hand calculation from E01 to E03 | Test anchor |
+
+## Stress test conditions (T), Excel workbook only
+
+Used on the Stress test sheet of `model/herd_efficiency_model.xlsx` (`src/herd/stress.py`). Each condition is applied to S0 and to the chosen scenario together. These are test levels, not forecasts. The test is static: it reruns the steady-state herd with changed inputs, so it shows no destocking or recovery after a drought.
+
+| ID | Code field | Description | Value | Source or rationale | Status |
+|---|---|---|---|---|---|
+| T01 | `LOW_PRICE_STEER` | Low cattle price: steer price, $/kg liveweight (cull cow and heifer prices follow through F02 and F03) | 3.20 | Equals the low value already tested for F01 in the sensitivity range (20% below 4.00) | Assumption |
+| T02 | `POOR_PREG_CUT` | Poor season: cut in every pregnancy rate (H01 to H03), as a fraction | 0.10 | Modeller's test level. No source: the Cash Cow synopsis [S1] gives no season-by-season values | Assumption |
+| T03 | `POOR_MORT_ADD` | Poor season: added to breeder mortality (H07 and H08), as a fraction | 0.03 | Modeller's test level. No source | Assumption |
+| T04 | `POOR_MORT_YOUNGSTOCK` | Poor season: youngstock mortality (replaces M01), per year | 0.06 | Equals the high value already tested for M01 in the sensitivity range | Assumption |
+
+## Cost items (K), Excel workbook only
+
+Entered on the Costs sheet. **No values are supplied, by design.** The unit cost, number of units and years between payments are left blank for the user to enter their own from quotes or station records. Annual cost = unit cost x number of units / years between payments; a blank years cell counts as 1.
+
+| ID | Cost item | Value | Source or rationale | Status |
+|---|---|---|---|---|
+| K01 | Pregnancy testing | blank | Enter your own | Assumption (blank by design) |
+| K02 | Heifer management | blank | Enter your own | Assumption (blank by design) |
+| K03 | Supplementation | blank | Enter your own | Assumption (blank by design) |
+| K04 | Genetics | blank | Enter your own | Assumption (blank by design) |
+| K05 | Extra labour | blank | Enter your own | Assumption (blank by design) |
+| K06 | Record keeping | blank | Enter your own | Assumption (blank by design) |
+
+## Workbook checks (X), Excel workbook only
+
+| ID | Code field | Description | Value | Source or rationale | Status |
+|---|---|---|---|---|---|
+| X01 | `TOLERANCE` | Largest relative difference allowed between Excel and Python results on the Checks sheet and in `tests/test_workbook.py`. Counts rounded by Python get an extra 0.5 head | 0.001 (0.1%) | Set in the brief for the workbook | Assumption |
 
 ## Validation benchmarks (V), not model inputs
 
