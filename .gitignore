@@ -9,3 +9,6 @@ private/
 *.pbix.bak
 *.pbix~
 *backup*.pbix
+
+# Private study notes
+excel_practice_zh.md
