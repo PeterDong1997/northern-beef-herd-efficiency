@@ -4,7 +4,7 @@
 
 All figures are modelled data for a representative breeding station on the Barkly Tableland. They do not describe any real business's performance.
 
-**Scope:** the model covers enteric methane only. It is not a complete greenhouse gas inventory or a natural capital assessment. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values.
+**Scope:** the model covers enteric methane only and is steady state (no drought or transition years). It is not calibrated to any property, and it is not a complete greenhouse gas inventory or a natural capital assessment. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values.
 
 An Excel version with a cost and net benefit calculator is in [model/herd_efficiency_model.xlsx](model/herd_efficiency_model.xlsx); see the [workbook walkthrough](docs/excel_walkthrough.md).
 
@@ -17,6 +17,8 @@ What to record at each muster to calibrate the model: [docs/data_capture_plan.md
 ## The question
 
 The beef cattle herd management ACCU (Australian Carbon Credit Unit) method expired on 30 September 2025, so it is closed to new projects. Projects already registered under it can still earn credits during their crediting period. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia, to replace it. The closed method credited reductions in emissions intensity achieved through herd management, and the new one is to build on it ([joint ministerial media release](https://minister.agriculture.gov.au/collins/media-releases/carbon-credits-livestock-farmers); [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management)). The Emissions Reduction Assurance Committee found that the method did not comply with the conservative or the measurable and verifiable offsets integrity standards, and new applications were suspended from 17 December 2024. Is reducing unproductive breeders still worth it when a new project cannot start under that method? This model estimates what it does to gross margin, liveweight output and emissions intensity when the land carries the same number of adult equivalents (AE).
+
+As at December 2026, the replacement method is still in development and no start date has been set; MLA has estimated 18 to 24 months.
 
 ## Key findings
 
@@ -40,6 +42,19 @@ Baseline (S0) compared with achievable breeding performance plus culling all emp
 
 Culling empty cows adds no calves on its own. It changes which cows stay for next year. In S1, where it is the only change, the weaning rate does not improve.
 
+## The station year
+
+Breeders are handled in only two mustering rounds a year, so every record and every herd decision has to fit into these windows.
+
+| Months | Season | Muster | Recorded |
+|---|---|---|---|
+| Nov to Mar | Wet | None, little or no handling | Supplement intake, rainfall |
+| Apr to Jun | End of the wet to early dry | First round: brand, wean, draft | Weights, body condition, lactation status, calf counts |
+| Jul | Mid dry | None, sales and live export | Sale weights and prices |
+| Aug to Oct | Late dry to the start of the wet | Second round: pregnancy test, cull, select heifers | Pregnancy status, body condition, weights |
+
+Timing varies by property and season. Full detail: [operations calendar](docs/operations_calendar.md) and [data capture plan](docs/data_capture_plan.md).
+
 ## Scenarios
 
 | Scenario | Definition | Liveweight per AE (kg) | Emissions intensity (kg CO2e per kg liveweight) | Total emissions (t CO2e) | Gross margin change per AE from S0 |
@@ -57,6 +72,8 @@ Culling empty cows adds no calves on its own. It changes which cows stay for nex
 | Gross margin per AE | +$66 | -$1 | +$65 |
 | Liveweight produced per AE (kg) | +15 | +2 | +17 |
 | Emissions intensity (kg CO2e per kg liveweight) | -1.8 | -0.2 | -2.0 |
+
+Figures are rounded, so the parts may not add exactly to the totals in Key findings.
 
 Almost all of the gain comes from better breeding performance (reproduction and breeder survival): about 90% of the liveweight and emissions intensity gains, and all of the gross margin gain (culling all empties slightly reduces it). Culling policy matters less as fertility improves: culling all empty cows adds 5 kg of liveweight per AE at median performance but 2 kg at achievable performance, because there are about half as many empty cows.
 
