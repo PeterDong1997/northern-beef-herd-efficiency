@@ -2,7 +2,7 @@
 
 **With carrying capacity fixed, better breeder performance lifts liveweight output and cuts emissions intensity, while total emissions barely change.**
 
-All figures are modelled data for a representative breeding station on the Barkly Tableland. They do not describe any real business's performance.
+All figures are modelled data for a representative breeding station on the Barkly Tableland. They do not describe any real business's performance. The model is steady state (no drought or transition years), counts enteric methane only and is not calibrated to any property. See Limitations for the full list.
 
 For the short business view, read the [decision memo](docs/decision_memo.md).
 
@@ -12,7 +12,8 @@ What to record at each muster to calibrate the model: [docs/data_capture_plan.md
 
 ## The question
 
-The beef cattle herd management ACCU (Australian Carbon Credit Unit) method expired on 30 September 2025. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia, to replace it. The expired method credited reductions in emissions intensity achieved through herd management, and the new one is to build on it ([joint ministerial media release](https://minister.agriculture.gov.au/collins/media-releases/carbon-credits-livestock-farmers); [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management)). The Emissions Reduction Assurance Committee found that the expired method did not comply with the conservative or the measurable and verifiable offsets integrity standards, and new applications were suspended from 17 December 2024. Is reducing unproductive breeders still worth it without that method? This model estimates what it does to gross margin, liveweight output and emissions intensity when the land carries the same number of adult equivalents (AE).
+The beef cattle herd management ACCU (Australian Carbon Credit Unit) method expired on 30 September 2025. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia, to replace it. The expired method credited reductions in emissions intensity achieved through herd management, and the new one is to build on it ([joint ministerial media release](https://minister.agriculture.gov.au/collins/media-releases/carbon-credits-livestock-farmers); [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management)). The Emissions Reduction Assurance Committee found that the expired method did not comply with the conservative or the measurable and verifiable offsets integrity standards, and new applications were suspended from 17 December 2024. Is reducing unproductive breeders still worth it without that method? This model estimates what it does to gross margin, liveweight output and emissions intensity when the land carries the same number of adult equivalents (AE). 
+As at December 2026, the replacement method is still in development and no start date has been set; MLA has estimated 18 to 24 months.
 
 ## Key findings
 
