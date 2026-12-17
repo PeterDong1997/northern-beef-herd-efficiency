@@ -3,8 +3,11 @@
 Run: .venv/bin/python -m herd.workbook
 
 All figures are modelled data for a representative enterprise. Every result in
-the workbook is an Excel formula. The only static numbers outside Inputs are the
-Python reference values on the Checks sheet, which exist to be compared with.
+the workbook is an Excel formula, with two exceptions that are labelled as such:
+the Python reference values on the Checks sheet, which exist to be compared with,
+and the Year by year sheet, which holds values written by the year-by-year engine
+(src/herd/dynamic.py) because a 30-year cohort projection is not practical as
+live formulas.
 Register IDs used here: M, H, F, E (model), T01 to T04 (stress test),
 K01 to K06 (cost items) and X01 (check tolerance).
 """
@@ -12,13 +15,13 @@ import re
 from pathlib import Path
 
 from openpyxl import Workbook
-from openpyxl.chart import BarChart, Reference
+from openpyxl.chart import BarChart, LineChart, Reference
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter as L
 from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from herd import econ, practice, stress
+from herd import dynamic, econ, practice, stress
 from herd import emissions as em
 from herd.decompose import decompose
 from herd.model import ACHIEVABLE, BASE, LWG, SCENARIOS, W, run
@@ -36,8 +39,8 @@ CLASS_LABEL = {
     "cow_gt3": "Cows over 3 years", "steer_lt1": "Male weaners (under 1)",
     "steer_1_2": "Steers 1 to 2 years",
 }
-SHEET_ORDER = ["Summary", "Inputs", "Model", "Scenarios", "Emissions", "Economics", "Costs", "Stress test", "Checks",
-               "Practice data"]
+SHEET_ORDER = ["Summary", "Inputs", "Model", "Scenarios", "Emissions", "Economics", "Year by year", "Costs",
+               "Stress test", "Checks", "Practice data"]
 MAX_AGE = 12        # cohort rows run from age 2 to 12; cull age is limited to 3 to 12
 
 # ---------------------------------------------------------------- styles
@@ -908,6 +911,113 @@ def build_economics(wb, R):
     return X
 
 
+# ---------------------------------------------------------------- Year by year (values from herd.dynamic)
+YBY_NOTE = ("VALUES, NOT FORMULAS: written by the year-by-year engine (src/herd/dynamic.py, register Y01 to Y06) "
+            "when the workbook is built. Inputs on this workbook do not change them; rebuild after changing the model.")
+YBY_CODES = ("S1", "S2", "S3")
+YBY_PATH = [("ae", "AE"), ("breeders_joined", "breeders joined"), ("weaners", "weaners"),
+            ("delta_net_cash", "change in net cash ($)"), ("cumulative_with_interest", "cumulative with 5% interest ($)")]
+
+
+def build_year_by_year(wb):
+    """Static values: the 30-year transition for S1 to S3 and the Northern Gulf reproduction."""
+    ws = wb.create_sheet("Year by year")
+    last = 2 + 3 * len(YBY_PATH) + 3
+    banner(ws, "Year by year: the herd in transition, and a published case reproduced", None, last)
+    put(ws, "A3", YBY_NOTE, F_BANNER, fill=FILL_BANNER)
+    for c in range(2, last + 1):
+        ws.cell(row=3, column=c).fill = FILL_BANNER
+    widths(ws, {"A": 46, "B": 14, **{L(3 + i): 14 for i in range(last)}})
+    rows, paths = dynamic.barkly_rows()
+    by_code = {r["scenario"]: r for r in rows}
+
+    # A. Summary per scenario
+    section(ws, 5, "A. Change from S0 over 30 years: year-by-year engine against the stage 1 ramp (Economics sheet)", 8)
+    header(ws, 6, ["Measure", "Unit", *YBY_CODES])
+    summary = [
+        ("Annualised NPV, stage 1 ramp", "$ per year", lambda r: r["stage1_annualised_npv"], NUM0),
+        ("Annualised NPV, year-by-year engine", "$ per year", lambda r: r["dynamic_annualised_excl_closing_herd"], NUM0),
+        ("Engine as share of the stage 1 ramp", "", lambda r: r["dynamic_share_of_stage1"], PCT),
+        ("Annualised NPV, engine incl. change in year-30 herd value", "$ per year", lambda r: r["dynamic_annualised_npv"], NUM0),
+        ("Break-even cost per breeder per year, engine", "$",
+         lambda r: r["dynamic_annualised_excl_closing_herd"] / econ.evaluate(r["scenario"])["breeders_s0"], MONEY),
+        ("Lowest AE in the 30 years", "AE", lambda r: r["min_ae"], NUM0),
+        ("Years short of replacement heifers", "years", lambda r: r["years_short_of_heifers"], "0"),
+    ]
+    for i, (label, unit, fn, fmt) in enumerate(summary):
+        rr = 7 + i
+        put(ws, f"A{rr}", label, F_BOLD if "engine" in label and "Annualised" in label and "incl" not in label else F_BASE)
+        put(ws, f"B{rr}", unit, F_NOTE)
+        for j, code in enumerate(YBY_CODES):
+            put(ws, f"{L(3 + j)}{rr}", fn(by_code[code]), fmt=fmt)
+    rr = 7 + len(summary)
+    put(ws, f"A{rr}", "Engine values leave out the change in year-30 herd value unless the row says otherwise. Carrying capacity is "
+        "50,000 AE; the herd runs under it while replacement heifers come through.", F_NOTE)
+
+    # B. Northern Gulf reproduction
+    r0 = rr + 2
+    section(ws, r0, "B. Reproducing a published case: Northern Gulf section 5 base herd, 1,500 AE, 2019 prices "
+            "(register G01 to G20, V07, V08)", 8)
+    header(ws, r0 + 1, ["Case", "Source", "Report NPV ($)", "Engine NPV ($)", "Report annualised ($)",
+                        "Engine annualised ($)", "Gap, annualised ($)", "Same sign"])
+    ws.row_dimensions[r0 + 1].height = 30
+    case_label = {
+        "calf_loss_$5/female/yr": "Halve calf loss, $5 per female a year",
+        "calf_loss_$7.50/female/yr": "Halve calf loss, $7.50 per female a year",
+        "calf_loss_$10/female/yr": "Halve calf loss, $10 per female a year",
+        "calf_loss_$50k_capital": "Halve calf loss, $50,000 once",
+        "calf_loss_$75k_capital": "Halve calf loss, $75,000 once",
+        "calf_loss_$100k_capital": "Halve calf loss, $100,000 once",
+        "first_calf_heifer_feeding": "Feed first-calf heifers",
+    }
+    repro = dynamic.reproduction_rows()
+    for i, r in enumerate(repro):
+        rr = r0 + 2 + i
+        put(ws, f"A{rr}", case_label[r["case"]])
+        put(ws, f"B{rr}", r["source"].replace("[S17] ", ""), F_NOTE)
+        for col, key in zip("CDEFG", ("published_npv", "model_npv", "published_annualised_npv", "model_annualised_npv",
+                                      "annualised_gap")):
+            put(ws, f"{col}{rr}", r[key], fmt=NUM0)
+        put(ws, f"H{rr}", "yes" if r["same_sign"] else "no")
+    rr = r0 + 2 + len(repro)
+    put(ws, f"A{rr}", "Report values: Tables 80 and 82 of the Northern Gulf report [S17]. The calf loss benefit is about $1,000 a "
+        "year high in every column, mostly timing (Y05); see the README.", F_NOTE)
+
+    # C. 30-year path
+    t0 = rr + 3
+    section(ws, t0 - 1, "C. Year by year (S0 is the same baseline for every scenario)", last)
+    labels = ["Year", "S0 AE", "S0 breeders joined", "S0 weaners"]
+    for code in YBY_CODES:
+        labels += [f"{code} {lab}" for _, lab in YBY_PATH]
+    header(ws, t0, labels)
+    ws.row_dimensions[t0].height = 42
+    path = {(p["scenario"], p["year"]): p for p in paths}
+    years = sorted({p["year"] for p in paths})
+    for i, y in enumerate(years):
+        rr = t0 + 1 + i
+        base = path[("S1", y)]
+        put(ws, f"A{rr}", y, fmt="0")
+        for col, key in zip("BCD", ("ae_s0", "breeders_joined_s0", "weaners_s0")):
+            put(ws, f"{col}{rr}", base[key], fmt=NUM0)
+        for j, code in enumerate(YBY_CODES):
+            for k, (key, _lab) in enumerate(YBY_PATH):
+                put(ws, f"{L(5 + j * len(YBY_PATH) + k)}{rr}", path[(code, y)][key], fmt=NUM0)
+    t_last = t0 + len(years)
+    ws.freeze_panes = f"B{t0 + 1}"
+
+    chart = LineChart()
+    chart.title = "Cumulative change in net cash from S0, with 5% interest"
+    chart.y_axis.title = "$"
+    chart.x_axis.title = "Year"
+    for j, code in enumerate(YBY_CODES):
+        col = 5 + j * len(YBY_PATH) + len(YBY_PATH) - 1
+        chart.add_data(Reference(ws, min_col=col, min_row=t0, max_row=t_last), titles_from_data=True)
+    chart.set_categories(Reference(ws, min_col=1, min_row=t0 + 1, max_row=t_last))
+    chart.height, chart.width = 9, 18
+    ws.add_chart(chart, f"J{5}")
+    return {"summary_first": 7, "repro_first": r0 + 2, "path_header": t0, "years": len(years)}
+
+
 def stage1_reference():
     """Python values for the stage 1 rows on the Checks sheet (AR5, default phase-in)."""
     ref = {}
@@ -1378,6 +1488,7 @@ def build(path=OUT):
     S = build_scenarios(wb, R)
     EM = build_emissions(wb, R, refs)
     X = build_economics(wb, R)
+    build_year_by_year(wb)
     C = build_costs(wb, R, S)
     ST = build_stress(wb, R, C)
     build_checks(wb, R, S, EM, X)

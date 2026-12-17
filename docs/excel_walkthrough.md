@@ -2,7 +2,7 @@
 
 `model/herd_efficiency_model.xlsx` is the herd model as live Excel formulas, with a cost and net benefit calculator. Rebuild it with `.venv/bin/python -m herd.workbook`. All figures are modelled data for a representative breeding station, not a real business's performance.
 
-**Colours:** yellow cells with blue text are inputs; everything else is a formula. Inputs refuse impossible values (a rate above 100%, for example).
+**Colours:** yellow cells with blue text are inputs; everything else is a formula, except the Year by year sheet and the Python reference values on Checks, which are labelled as values. Inputs refuse impossible values (a rate above 100%, for example).
 
 ## The three questions
 
@@ -19,7 +19,8 @@
 | Model | One column per case, read down: parameters, class tables, cohort by age, herd structure, emissions, gross margin, results. Same order as `src/herd/model.py`. | Steady state. Cull age is limited to 3 to 12 years. |
 | Scenarios | S0, S1, S2, S3 and NF side by side, changes from S0, and the two-step split: breeding and survival (S0 to S2) then culling (S2 to S3). | The split depends on the order of the steps. NF is a contrast, not a management option. |
 | Emissions | Manure methane, nitrous oxide and diesel added to enteric methane, for every scenario. Choose the GWP set (AR5, AR4 or AR2) on Inputs section H. Shows intensity with and without live export steers, and the carrying capacity that holds total emissions at S0. | Supplement, purchased inputs, land use and soil carbon are not counted. The Checks sheet compares with Python at AR5. |
-| Economics | 30-year cash flow of each change from S0, phased in by the years on Inputs section I, with NPV, annualised value and the break-even cost per breeder per year. | Steady-state gains ramped in; herd numbers in the transition years are not modelled. Implementation costs are not entered here. |
+| Economics | 30-year cash flow of each change from S0, phased in by the years on Inputs section I, with NPV, annualised value and the break-even cost per breeder per year. | Steady-state gains ramped in; for herd numbers in the transition years, see Year by year. Implementation costs are not entered here. |
+| Year by year | Values from the year-by-year engine (`src/herd/dynamic.py`): S1 to S3 against the stage 1 ramp, the Northern Gulf published case reproduced (Tables 80 and 82), and a 30-year table of AE, breeders joined, weaners and the change in net cash, with a chart of the cumulative change. | Values, not formulas: Inputs on the workbook do not change them. Rebuild the workbook after changing the model. |
 | Costs | Six cost items (pregnancy testing, heifer management, supplementation, genetics, extra labour, record keeping). Unit costs are blank: enter your own. Gives annual cost per AE, net benefit per AE, break-even cost and total annual net benefit. | Benefits of single measures cannot be added together; each scenario is a package. Costs are not matched to benefits line by line. |
 | Stress test | S0 and the chosen scenario under normal, low price and poor season conditions, using the same conditions for both. | A static test of a steady-state model: it does not show destocking or recovery after a drought. Poor season levels (T02, T03) are assumptions. |
 | Checks | Excel results against Python `run()` for every scenario and condition, plus the Emissions and Economics sheets at their default settings, with the difference, tolerance (0.1%) and pass or fail. | Python values are written when the workbook is built; rebuild after changing `model.py`. |

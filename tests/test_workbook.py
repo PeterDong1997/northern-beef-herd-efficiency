@@ -17,14 +17,14 @@ from herd import workbook
 from herd.model import SCENARIOS
 from herd.practice import make_practice_records
 from herd.workbook import RESULTS, TOLERANCE
-from herd import econ, stress
+from herd import dynamic, econ, stress
 from herd import emissions as em
 from herd.model import run
 
 ROOT = workbook.OUT.parents[1]
 REGISTER = ROOT / "docs" / "assumptions_register.md"
-SHEETS = ["Summary", "Inputs", "Model", "Scenarios", "Emissions", "Economics", "Costs", "Stress test", "Checks",
-          "Practice data"]
+SHEETS = ["Summary", "Inputs", "Model", "Scenarios", "Emissions", "Economics", "Year by year", "Costs", "Stress test",
+          "Checks", "Practice data"]
 # Functions that exist in both Excel 365 and LibreOffice without a prefix.
 ALLOWED_FUNCTIONS = {"ABS", "AND", "AVERAGE", "COUNTIF", "EXP", "IF", "INDEX", "ISNUMBER", "MATCH", "MAX", "MIN",
                      "OR", "SUM", "SUMPRODUCT", "TEXT"}
@@ -159,6 +159,27 @@ def test_practice_data_is_labelled_synthetic_and_matches_generator(built):
     assert {ws.cell(row=r, column=1).value for r in range(6, ws.max_row + 1)} == {"SYNTHETIC"}
     assert len({ws.cell(row=r, column=4).value for r in range(6, ws.max_row + 1)}) >= 4      # paddocks
     assert len({ws.cell(row=r, column=3).value for r in range(6, ws.max_row + 1)}) >= 3      # years
+
+
+def test_year_by_year_is_labelled_values_and_matches_engine(built):
+    ws = load_workbook(built)["Year by year"]
+    assert "SIMULATED" in ws["A1"].value and ws["A3"].value.startswith("VALUES, NOT FORMULAS")
+    assert not any(isinstance(c.value, str) and c.value.startswith("=") for row in ws.iter_rows() for c in row)
+    cells = {ws.cell(row=r, column=1).value: r for r in range(1, ws.max_row + 1)}
+    rows, paths = dynamic.barkly_rows()
+    r = cells["Annualised NPV, year-by-year engine"]
+    assert [ws.cell(row=r, column=3 + j).value for j in range(3)] == pytest.approx(
+        [x["dynamic_annualised_excl_closing_herd"] for x in rows])
+    for rec in dynamic.reproduction_rows():
+        hits = [row for row in ws.iter_rows(min_col=1, max_col=8, values_only=True)
+                if row[3] is not None and row[3] == pytest.approx(rec["model_npv"])]
+        assert len(hits) == 1 and hits[0][2] == rec["published_npv"]
+    header = next(rr for rr in range(1, ws.max_row + 1) if ws.cell(row=rr, column=1).value == "Year")
+    years = [ws.cell(row=rr, column=1).value for rr in range(header + 1, ws.max_row + 1)]
+    assert years == list(range(1, econ.YEARS + 1))
+    s3_cum = {p["year"]: p["cumulative_with_interest"] for p in paths if p["scenario"] == "S3"}
+    last_col = 4 + 3 * len(workbook.YBY_PATH)
+    assert ws.cell(row=header + econ.YEARS, column=last_col).value == pytest.approx(s3_cum[econ.YEARS])
 
 
 # ---------------------------------------------------------------- recalculated with LibreOffice
