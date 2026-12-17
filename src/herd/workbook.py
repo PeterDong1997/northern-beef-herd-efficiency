@@ -18,7 +18,8 @@ from openpyxl.utils import get_column_letter as L
 from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from herd import practice, stress
+from herd import econ, practice, stress
+from herd import emissions as em
 from herd.decompose import decompose
 from herd.model import ACHIEVABLE, BASE, LWG, SCENARIOS, W, run
 
@@ -35,6 +36,8 @@ CLASS_LABEL = {
     "cow_gt3": "Cows over 3 years", "steer_lt1": "Male weaners (under 1)",
     "steer_1_2": "Steers 1 to 2 years",
 }
+SHEET_ORDER = ["Summary", "Inputs", "Model", "Scenarios", "Emissions", "Economics", "Costs", "Stress test", "Checks",
+               "Practice data"]
 MAX_AGE = 12        # cohort rows run from age 2 to 12; cull age is limited to 3 to 12
 
 # ---------------------------------------------------------------- styles
@@ -278,6 +281,7 @@ def build_inputs(wb):
         put(ws, f"I{rr}", "Sourced (unit ambiguity noted)")
     refs["lwg_first"] = r + 2
     validate(ws, f"D{r + 2}:G{r + 8}", "decimal", -3, 3, "Enter a gain from -3 to 3 kg per day.")
+    refs.update(build_inputs_stage1(wb, ws, r + 10))
     ws.freeze_panes = "C5"
     return refs
 
@@ -584,6 +588,341 @@ def build_model(wb, inp_refs):
     return R
 
 
+# ---------------------------------------------------------------- Stage 1: inputs for emissions and economics
+STAGE1_SINGLE = [
+    # (key, name, ID, label, unit, value, fmt, (kind, lo, hi, message), source, status)
+    ("b0", "Manure_B0", "N01", "Manure methane: emissions potential B0", "m3 CH4 per kg volatile solids", em.B0, NUM3, ("decimal", 0, 1, "Enter a value from 0 to 1."), "DCCEEW Chapter 4 [S13] eq. 4.2.1.1(2), p.27", "Sourced"),
+    ("rho", "Methane_Density", "N01", "Methane density", "kg per m3", em.RHO, "0.0000", ("decimal", 0.1, 2, "Enter a value from 0.1 to 2."), "As above", "Sourced"),
+    ("ash", "Feed_Ash", "N01", "Ash content of intake", "fraction", em.ASH, NUM2, ("decimal", 0, 0.5, "Enter a fraction from 0 to 0.5."), "[S13] eq. 4.2.1.1(3), p.27", "Sourced"),
+    ("mms", "MMS_Pasture", "N03", "Share of manure deposited on pasture, Barkly", "fraction", em.MMS_PASTURE, "0.00000", ("decimal", 0, 1, "Enter a fraction from 0 to 1."), "DCCEEW Appendix A [S2] Table A.1.2.9, p.16", "Sourced"),
+    ("mcf", "MCF_Pasture", "N04", "Methane conversion factor, pasture", "fraction", em.MCF_PASTURE, "0.0000", ("decimal", 0, 1, "Enter a fraction from 0 to 1."), "[S2] Table A.1.2.10, p.17 (one merged pasture cell for all states)", "Sourced"),
+    ("srw_cow", "SRW_Cow", "N06", "Standard reference weight, cows", "kg", em.SRW["cow"], NUM0, ("decimal", 100, 1500, "Enter a weight from 100 to 1,500 kg."), "[S2] Table A.1.2.8, p.15", "Sourced"),
+    ("srw_steer", "SRW_Steer", "N06", "Standard reference weight, steers", "kg", em.SRW["steer"], NUM0, ("decimal", 100, 1500, "Enter a weight from 100 to 1,500 kg."), "As above", "Sourced"),
+    ("srw_bull", "SRW_Bull", "N06", "Standard reference weight, bulls", "kg", em.SRW["bull"], NUM0, ("decimal", 100, 1500, "Enter a weight from 100 to 1,500 kg."), "As above", "Sourced"),
+    ("milk_c", "Milk_Calving", "N12", "Milk per lactating cow, and per calf, calving season", "kg per day", em.MILK[1], NUM1, ("decimal", 0, 30, "Enter 0 to 30 kg per day."), "[S2] Table A.1.2.7, p.15", "Sourced"),
+    ("milk_a", "Milk_After", "N12", "Milk per lactating cow, and per calf, season after calving", "kg per day", em.MILK[2], NUM1, ("decimal", 0, 30, "Enter 0 to 30 kg per day."), "As above", "Sourced"),
+    ("ef_prp", "EF_PRP", "N07", "Direct nitrous oxide from urine and dung on pasture", "kg N2O-N per kg N", em.EF_PRP, "0.0000", ("decimal", 0, 0.1, "Enter a factor from 0 to 0.1."), "[S2] Table A.2.2.2, p.43; dry tropical zone (Barkly about 480 mm). Test 0.006", "Derived"),
+    ("n2o_n", "N2O_Per_N", "N08", "Nitrogen to nitrous oxide (44/28)", "factor", em.N2O_PER_N, NUM2, ("decimal", 1, 2, "Enter a factor from 1 to 2."), "[S13]", "Sourced"),
+    ("gasm", "Frac_GASM", "N09", "Share of excreted nitrogen volatilised", "fraction", em.FRAC_GASM, NUM2, ("decimal", 0, 1, "Enter a fraction from 0 to 1."), "[S13] p.29", "Sourced"),
+    ("ef_vol", "EF_Vol", "N09", "Nitrous oxide factor for volatilised nitrogen, non-irrigated pasture", "kg N2O-N per kg N", em.EF_VOL, "0.0000", ("decimal", 0, 0.1, "Enter a factor from 0 to 0.1."), "[S2] Table A.2.2.1, p.43", "Sourced"),
+    ("frac_wet", "Frac_Wet", "N10", "Share of area where leaching occurs", "fraction", em.FRAC_WET, NUM2, ("decimal", 0, 1, "Enter a fraction from 0 to 1."), "Barkly is not a leaching zone. Test 1", "Derived"),
+    ("frac_leach", "Frac_Leach", "N10", "Share of nitrogen leached where leaching occurs", "fraction", em.FRAC_LEACH, NUM2, ("decimal", 0, 1, "Enter a fraction from 0 to 1."), "[S13] pp.29 to 30", "Derived"),
+    ("ef_leach", "EF_Leach", "N10", "Nitrous oxide factor for leached nitrogen", "kg N2O-N per kg N", em.EF_LEACH, "0.0000", ("decimal", 0, 0.1, "Enter a factor from 0 to 0.1."), "[S13] pp.29 to 30", "Derived"),
+    ("gj_kl", "Diesel_GJ_kL", "D01", "Diesel energy content", "GJ per kL", em.DIESEL_GJ_PER_KL, NUM1, ("decimal", 1, 100, "Enter 1 to 100 GJ per kL."), "[S2] Table A.4.2.1, p.54", "Sourced"),
+    ("d_co2", "Diesel_CO2", "D01", "Diesel factor, carbon dioxide", "kg CO2e per GJ", em.DIESEL_KG_PER_GJ["co2"], NUM1, ("decimal", 0, 200, "Enter 0 to 200."), "As above, scope 1", "Sourced"),
+    ("d_ch4", "Diesel_CH4", "D01", "Diesel factor, methane (at AR5)", "kg CO2e per GJ", em.DIESEL_KG_PER_GJ["ch4"], NUM1, ("decimal", 0, 20, "Enter 0 to 20."), "As above", "Sourced"),
+    ("d_n2o", "Diesel_N2O", "D01", "Diesel factor, nitrous oxide (at AR5)", "kg CO2e per GJ", em.DIESEL_KG_PER_GJ["n2o"], NUM1, ("decimal", 0, 20, "Enter 0 to 20."), "As above", "Sourced"),
+    ("l_ae", "Diesel_L_AE", "D02", "Diesel used per AE per year", "litres", em.DIESEL_L_PER_AE, NUM1, ("decimal", 0, 500, "Enter 0 to 500 litres."), "Back-calculated low value. Test 37", "Derived"),
+    ("le", "Live_Export_Share", "D04", "Share of steers sold to live export (taken out when the intensity excludes live export)", "fraction", em.LIVE_EXPORT_STEERS, PCT, ("decimal", 0, 1, "Enter a share from 0% to 100%."), "S0: all steers, matching the Darwin price in F01. NT background 41.5%", "Assumption"),
+    ("rate", "Discount_Rate", "R01", "Real discount rate", "per year", econ.DISCOUNT_RATE, PCT, ("decimal", 0.001, 0.3, "Enter a rate from 0.1% to 30%."), "Northern Gulf report [S17] p.iv. Test 3% and 7%", "Sourced"),
+    ("years", "Eval_Years", "R02", "Evaluation period", "years", econ.YEARS, "0", ("whole", 1, econ.YEARS, "Enter 1 to 30 years."), "[S17]", "Sourced"),
+]
+
+
+def build_inputs_stage1(wb, ws, r):
+    """Sections F to I of Inputs. r is the first free row."""
+    refs = {}
+    section(ws, r, "F. Manure, nitrous oxide, diesel and economic parameters (stage 1; register N, D and R)")
+    header(ws, r + 1, ["ID", "Parameter", "Unit", "Value", "", "", "", "Source", "Status"])
+    r += 2
+    for key, nm, rid, label, unit, value, fmt, (kind, lo, hi, msg), source, status in STAGE1_SINGLE:
+        put(ws, f"A{r}", rid, F_BOLD); put(ws, f"B{r}", label); put(ws, f"C{r}", unit)
+        inp(ws, f"D{r}", value, fmt)
+        put(ws, f"H{r}", source); put(ws, f"I{r}", status)
+        validate(ws, f"D{r}", kind, lo, hi, msg)
+        name(wb, nm, ws, f"D{r}")
+        refs[key] = r
+        r += 1
+    r += 1
+    section(ws, r, "G. Diet by season, NT (register N02 and N05)")
+    header(ws, r + 1, ["ID", "Parameter", "Unit"] + [s.capitalize() for s in SEASONS] + ["Source", "Status"])
+    for i, (rid, label, values, nm, src) in enumerate((
+            ("N02", "Dry matter digestibility", em.DMD, "DMD_Season", "[S2] Table A.1.2.5, p.14"),
+            ("N05", "Crude protein of intake", em.CP, "CP_Season", "[S2] Table A.1.2.6, p.14"))):
+        rr = r + 2 + i
+        put(ws, f"A{rr}", rid, F_BOLD); put(ws, f"B{rr}", label); put(ws, f"C{rr}", "fraction")
+        for j, v in enumerate(values):
+            inp(ws, f"{L(4 + j)}{rr}", v, "0.000")
+        validate(ws, f"D{rr}:G{rr}", "decimal", 0, 1, "Enter a fraction from 0 to 1.")
+        name(wb, nm, ws, f"D{rr}:G{rr}")
+        put(ws, f"H{rr}", src); put(ws, f"I{rr}", "Sourced")
+    r += 5
+    section(ws, r, "H. Global warming potentials, 100-year (register E07 and N11). AR5 methane is E07 above")
+    header(ws, r + 1, ["Set", "Use", "", "Methane", "Nitrous oxide", "", "", "Source", "Status"])
+    first = r + 2
+    uses = {"AR5": "Main (current Australian reporting)", "AR4": "To compare with Wiedemann et al. 2015 (V05)",
+            "AR2": "To compare with Ash et al. 2015 (V06)"}
+    for i, (code, (g_ch4, g_n2o)) in enumerate(em.GWP_SETS.items()):
+        rr = first + i
+        put(ws, f"A{rr}", code, F_BOLD); put(ws, f"B{rr}", uses[code])
+        if code == "AR5":
+            put(ws, f"D{rr}", "=GWP_CH4", fmt=NUM0)
+        else:
+            inp(ws, f"D{rr}", g_ch4, NUM0)
+            validate(ws, f"D{rr}", "decimal", 1, 100, "Enter a value from 1 to 100.")
+        inp(ws, f"E{rr}", g_n2o, NUM0)
+        validate(ws, f"E{rr}", "decimal", 1, 1000, "Enter a value from 1 to 1,000.")
+        put(ws, f"H{rr}", "Clean Energy Regulator [S4]"); put(ws, f"I{rr}", "Sourced")
+    last = first + 2
+    name(wb, "GWP_Sets", ws, f"A{first}:A{last}")
+    name(wb, "GWP_CH4_Col", ws, f"D{first}:D{last}")
+    name(wb, "GWP_N2O_Col", ws, f"E{first}:E{last}")
+    name(wb, "GWP_N2O_AR5", ws, f"E{first}")
+    rr = last + 1
+    put(ws, f"A{rr}", "N11", F_BOLD); put(ws, f"B{rr}", "GWP set used on the Emissions sheet")
+    inp(ws, f"D{rr}", "AR5")
+    validate(ws, f"D{rr}", "list", items='"' + ",".join(em.GWP_SETS) + '"', message="Choose AR5, AR4 or AR2.")
+    name(wb, "GWP_Set", ws, f"D{rr}")
+    put(ws, f"E{rr}", f"=INDEX(GWP_CH4_Col,MATCH(GWP_Set,GWP_Sets,0))", fmt=NUM0)
+    put(ws, f"F{rr}", f"=INDEX(GWP_N2O_Col,MATCH(GWP_Set,GWP_Sets,0))", fmt=NUM0)
+    name(wb, "GWP_CH4_Sel", ws, f"E{rr}")
+    name(wb, "GWP_N2O_Sel", ws, f"F{rr}")
+    put(ws, f"H{rr}", "Columns E and F show the methane and nitrous oxide values in use. The Checks sheet assumes AR5")
+    put(ws, f"I{rr}", "Choice")
+    r = rr + 2
+    section(ws, r, "I. Phase-in: first year of effect and year of full effect (register R03)")
+    header(ws, r + 1, ["Code", "Scenario", "", "First year", "Full year", "", "", "Source", "Status"])
+    first = r + 2
+    for i, code in enumerate(econ.PHASE_IN):
+        rr = first + i
+        f1, f2 = econ.PHASE_IN[code]
+        put(ws, f"A{rr}", code, F_BOLD); put(ws, f"B{rr}", SCEN_TEXT[code])
+        inp(ws, f"D{rr}", f1, "0"); inp(ws, f"E{rr}", f2, "0")
+        put(ws, f"H{rr}", "Northern Gulf report [S17] p.42 and pp.100 to 103" if code != "S1" else "Modeller's choice: culling starts at the next pregnancy test")
+        put(ws, f"I{rr}", "Derived" if code != "S1" else "Assumption")
+    validate(ws, f"D{first}:E{first + 2}", "whole", 1, econ.YEARS, "Enter a year from 1 to 30.")
+    name(wb, "Phase_Codes", ws, f"A{first}:A{first + 2}")
+    name(wb, "Phase_First", ws, f"D{first}:D{first + 2}")
+    name(wb, "Phase_Full", ws, f"E{first}:E{first + 2}")
+    put(ws, f"A{first + 3}", "If the full year is before the first year, the change counts as full from the first year.", F_NOTE)
+    return refs
+
+
+# ---------------------------------------------------------------- Emissions
+EM_CASES = CODES                      # S0 S1 S2 S3 NF, Model columns C to G
+LC_ROW = {"cow_2_3": "lc23", "cow_gt3": "lcgt3"}
+SRW_NAME = {"cow": "SRW_Cow", "steer": "SRW_Steer", "bull": "SRW_Bull"}
+EM_RESULTS = [  # key, label, format; Python values from emission_reference()
+    ("manure_ch4", "Manure methane (t CO2e)", NUM0),
+    ("n2o", "Nitrous oxide (t CO2e)", NUM0),
+    ("diesel", "Diesel (t CO2e)", NUM0),
+    ("total", "Total emissions (t CO2e)", NUM0),
+    ("intensity_total", "Intensity, all sources (kg CO2e per kg liveweight)", NUM2),
+    ("intensity_excl", "Intensity, all sources, live export steers taken out", NUM2),
+    ("ae_cap", "Carrying capacity that holds total emissions at S0 (AE)", NUM0),
+]
+
+
+def build_emissions(wb, R, inp_refs):
+    ws = wb.create_sheet("Emissions")
+    banner(ws, "Emissions: enteric methane plus manure methane, nitrous oxide and diesel",
+           "DCCEEW Methodological Guidance V1.2, Chapter 4 and Appendix A (register N and D). "
+           "Columns C to G read each scenario from the Model sheet. Urea supplement is not counted (D03).", 11)
+    widths(ws, {"A": 58, "B": 14, **{L(3 + i): 14 for i in range(9)}})
+    E = {}
+    # --- A. season helpers
+    section(ws, 4, "A. Season helpers", 11)
+    header(ws, 5, ["Row", "", ""] + [s.capitalize() for s in SEASONS])
+    h = R["fa_extra"] - 1     # Model row with season names
+    rows = [
+        ("season", "Season name", lambda c: f"=Model!{c}{h}", None),
+        ("dmd", "Dry matter digestibility (N02)", lambda c: f"=INDEX(DMD_Season,1,{ord(c) - ord('C')})", "0.000"),
+        ("cp", "Crude protein (N05)", lambda c: f"=INDEX(CP_Season,1,{ord(c) - ord('C')})", "0.000"),
+        ("vs", "Volatile solids per kg intake: (1 − DMD + 0.04) x (1 − ash)", lambda c: f"=({c}7*0+1-{c}{7}+0.04)*(1-Feed_Ash)", "0.0000"),
+        ("milk", "Milk produced per lactating cow, or drunk per calf, kg per day (N12)",
+         lambda c: f"=IF({c}6=Calving_Season,Milk_Calving,IF({c}6=After_Season,Milk_After,0))", NUM1),
+        ("fa", "Lactation feed adjustment minus 1 (E06)", lambda c: f"=Model!{c}{R['fa_extra']}", NUM2),
+    ]
+    for i, (key, label, fn, fmt) in enumerate(rows):
+        rr = 6 + i
+        put(ws, f"A{rr}", label)
+        for c in "DEFG":
+            put(ws, f"{c}{rr}", fn(c), fmt=fmt)
+        E[key] = rr
+    # fix the volatile solids row to the DMD row
+    for c in "DEFG":
+        put(ws, f"{c}{E['vs']}", f"=(1-{c}{E['dmd']}+0.04)*(1-Feed_Ash)", fmt="0.0000")
+    # --- B. class table
+    r = 13
+    section(ws, r, "B. Per head of each class (not per scenario). Nitrogen retained in body growth, kg N per day, eq. 4.2.1.3(4)", 11)
+    header(ws, r + 1, ["Class", "Code", "SRW (kg)", "N retained spring", "N retained summer", "N retained autumn",
+                       "N retained winter", "Manure CH4, kg per year", "Manure CH4 per unit lactating share",
+                       "N excreted, kg per year", "N excreted per unit lactating share"])
+    ws.row_dimensions[r + 1].height = 54
+    kman = "Days_Per_Season*Manure_B0*MMS_Pasture*MCF_Pasture*Methane_Density"
+    for i, cls in enumerate(CLASSES):
+        rr = r + 2 + i
+        wr, lr = inp_refs["w_first"] + i, inp_refs["lwg_first"] + i
+        cr = R[f"class_{cls}"]
+        put(ws, f"A{rr}", CLASS_LABEL[cls]); put(ws, f"B{rr}", cls)
+        put(ws, f"C{rr}", f"={SRW_NAME[cls.split('_')[0]]}", fmt=NUM0)
+        for c in "DEFG":
+            w, g = f"Inputs!{c}{wr}", f"Inputs!{c}{lr}"
+            a = f"(DMI_A0+DMI_A1*{w}+DMI_A2*{w}^2)"
+            lvl = f"((({a}+DMI_A3*{g})/{a})^2)"
+            put(ws, f"{c}{rr}", f"=(0.212-0.008*({lvl}-2)-(0.14-0.008*({lvl}-2))/(1+EXP(-6*({w}/$C{rr}-0.4))))*{g}*0.92/6.25",
+                fmt="0.00000")
+        intake = f"Model!$D${cr}:$G${cr}"
+        put(ws, f"H{rr}", f"={kman}*SUMPRODUCT({intake},$D${E['vs']}:$G${E['vs']})", fmt=NUM3)
+        cow, calf = cls in em.COW_CLASSES, cls in em.CALF_CLASSES
+        put(ws, f"I{rr}", f"={kman}*SUMPRODUCT({intake},$D${E['fa']}:$G${E['fa']},$D${E['vs']}:$G${E['vs']})" if cow else "=0", fmt=NUM3)
+        milk_in = f"+0.032*SUM($D${E['milk']}:$G${E['milk']})/6.38" if calf else ""
+        put(ws, f"J{rr}", f"=Days_Per_Season*(SUMPRODUCT({intake},$D${E['cp']}:$G${E['cp']})/6.25{milk_in}"
+                          f"-SUM(D{rr}:G{rr})-0.00011*SUMPRODUCT(Inputs!D{wr}:G{wr}^0.75)/6.25)", fmt=NUM2)
+        put(ws, f"K{rr}", (f"=Days_Per_Season*(SUMPRODUCT({intake},$D${E['fa']}:$G${E['fa']},$D${E['cp']}:$G${E['cp']})/6.25"
+                           f"-0.032*SUM($D${E['milk']}:$G${E['milk']})/6.38)") if cow else "=0", fmt=NUM2)
+        E[f"cls_{cls}"] = rr
+    put(ws, f"A{r + 9}", "Level of feeding L is read as intake over maintenance intake (register N06), so the lactation adjustment cancels. "
+        "Equation coefficients (0.212, 0.008, 0.140, 0.92, 6.25, 6.38, 0.032, 1.1E-4) are DCCEEW's and are written in the formulas.", F_NOTE)
+    # --- C. per scenario
+    r += 11
+    section(ws, r, "C. Each scenario (columns C to G = Model columns C to G). GWP set chosen on Inputs section H", 11)
+    header(ws, r + 1, ["Measure", "Unit"] + EM_CASES)
+    cols = [L(3 + i) for i in range(len(EM_CASES))]
+    r += 2
+
+    def row(key, label, unit, fn, fmt):
+        nonlocal r
+        E[key] = r
+        put(ws, f"A{r}", label); put(ws, f"B{r}", unit, F_NOTE)
+        for c in cols:
+            put(ws, f"{c}{r}", fn(c), fmt=fmt)
+        r += 1
+
+    def lc(cls, c):
+        return f"Model!{c}{R[LC_ROW[cls]]}" if cls in LC_ROW else "0"
+
+    for cls in CLASSES:
+        cr = E[f"cls_{cls}"]
+        row(f"man_{cls}", f"Manure methane, {CLASS_LABEL[cls]}", "t CH4",
+            lambda c, cls=cls, cr=cr: f"=Model!{c}{R['sh_' + cls]}*($H${cr}+{lc(cls, c)}*$I${cr})/1000", NUM2)
+    for cls in CLASSES:
+        cr = E[f"cls_{cls}"]
+        row(f"n_{cls}", f"Nitrogen excreted, {CLASS_LABEL[cls]}", "t N",
+            lambda c, cls=cls, cr=cr: f"=Model!{c}{R['sh_' + cls]}*($J${cr}+{lc(cls, c)}*$K${cr})/1000", NUM1)
+    m1, m7 = E[f"man_{CLASSES[0]}"], E[f"man_{CLASSES[-1]}"]
+    n1, n7 = E[f"n_{CLASSES[0]}"], E[f"n_{CLASSES[-1]}"]
+    per_n = "(EF_PRP+Frac_GASM*EF_Vol+Frac_Wet*Frac_Leach*EF_Leach)*N2O_Per_N"
+    row("man_t", "Manure methane, all classes", "t CH4", lambda c: f"=SUM({c}{m1}:{c}{m7})", NUM1)
+    row("n_t", "Nitrogen excreted, all classes", "t N", lambda c: f"=SUM({c}{n1}:{c}{n7})", NUM1)
+    row("n2o_t", "Nitrous oxide: direct, volatilised and leached", "t N2O", lambda c: f"={c}{E['n_t']}*{per_n}", NUM2)
+    row("enteric", "Enteric methane", "t CO2e", lambda c: f"=Model!{c}{R['t_ch4']}*GWP_CH4_Sel", NUM0)
+    row("manure_ch4", "Manure methane", "t CO2e", lambda c: f"={c}{E['man_t']}*GWP_CH4_Sel", NUM0)
+    row("n2o", "Nitrous oxide", "t CO2e", lambda c: f"={c}{E['n2o_t']}*GWP_N2O_Sel", NUM0)
+    row("diesel", "Diesel, scope 1", "t CO2e",
+        lambda c: (f"=Model!{c}{R['total_ae']}*Diesel_L_AE/1000*Diesel_GJ_kL*(Diesel_CO2+Diesel_CH4*GWP_CH4_Sel/GWP_CH4"
+                   f"+Diesel_N2O*GWP_N2O_Sel/GWP_N2O_AR5)/1000"), NUM0)
+    row("total", "Total emissions", "t CO2e", lambda c: f"={c}{E['enteric']}+{c}{E['manure_ch4']}+{c}{E['n2o']}+{c}{E['diesel']}", NUM0)
+    for src in ("enteric", "manure_ch4", "n2o", "diesel"):
+        row(f"share_{src}", f"Share of total: {dict(enteric='enteric methane', manure_ch4='manure methane', n2o='nitrous oxide', diesel='diesel')[src]}",
+            "", lambda c, src=src: f"={c}{E[src]}/{c}{E['total']}", PCT)
+    row("intensity_enteric", "Intensity, enteric methane only", "kg CO2e per kg LW",
+        lambda c: f"={c}{E['enteric']}*1000/Model!{c}{R['lw_prod']}", NUM2)
+    row("intensity_total", "Intensity, all sources", "kg CO2e per kg LW",
+        lambda c: f"={c}{E['total']}*1000/Model!{c}{R['lw_prod']}", NUM2)
+    steer_parts = "+".join(
+        f"Model!{{c}}{R['t_' + s]}*GWP_CH4_Sel+{{c}}{E['man_' + s]}*GWP_CH4_Sel+{{c}}{E['n_' + s]}*{per_n}*GWP_N2O_Sel"
+        for s in em.STEER_CLASSES)
+    row("steer_e", "Emissions of the steer classes (no diesel)", "t CO2e", lambda c: "=" + steer_parts.replace("{c}", c), NUM0)
+    row("steer_lw", "Liveweight of steers sold", "kg", lambda c: f"=Model!{c}{R['sold_steers']}*Model!{c}{R['w_steer']}", NUM0)
+    row("intensity_excl", "Intensity, all sources, live export steers taken out (D04)", "kg CO2e per kg LW",
+        lambda c: (f"=({c}{E['total']}-Live_Export_Share*({c}{E['steer_e']}+({c}{E['total']}-{c}{E['steer_e']})"
+                   f"*{c}{E['steer_lw']}/Model!{c}{R['lw_sold']}))*1000/(Model!{c}{R['lw_prod']}-Live_Export_Share*{c}{E['steer_lw']})"), NUM2)
+    r += 1
+    section(ws, r, "D. Total emissions held at S0 (register R13): carrying capacity lowered until total emissions equal S0's", 11)
+    r += 1
+    row("ae_cap", "Carrying capacity that holds total emissions at S0", "AE",
+        lambda c: f"=Model!{c}{R['total_ae']}*$C${E['total']}/{c}{E['total']}", NUM0)
+    row("gm_cap", "Change in gross margin from S0, with the cap", "$",
+        lambda c: f"=Model!{c}{R['gm']}*{c}{E['ae_cap']}/Model!{c}{R['total_ae']}-Model!$C${R['gm']}", NUM0)
+    row("gm_uncap", "Change in gross margin from S0, without the cap", "$",
+        lambda c: f"=Model!{c}{R['gm']}-Model!$C${R['gm']}", NUM0)
+    row("gain_kept", "Share of the gain kept under the cap", "",
+        lambda c: f'=IF({c}{E["gm_uncap"]}<1,"n/a",{c}{E["gm_cap"]}/{c}{E["gm_uncap"]})', PCT)
+    put(ws, f"A{r}", "n/a where the change loses money without the cap. Exact because the herd and diesel use both scale with carrying capacity. Compare Ash et al. (2015) Table 7, 'methane = baseline'.", F_NOTE)
+    ws.freeze_panes = "C4"
+    return E
+
+
+# ---------------------------------------------------------------- Economics
+ECON_CODES = list(econ.PHASE_IN)      # S1 S2 S3
+ECON_MODEL_COL = {code: L(3 + CODES.index(code)) for code in ECON_CODES}
+
+
+def build_economics(wb, R):
+    ws = wb.create_sheet("Economics")
+    banner(ws, "Economics: 30-year value of each change, and the cost at which it breaks even",
+           "Changes from S0 only. The steady-state gain is ramped in from the first year of effect to the full year "
+           "(Inputs section I). Implementation costs stay blank on the Costs sheet; this sheet reports the break-even cost.", 11)
+    widths(ws, {"A": 52, "B": 14, **{L(3 + i): 14 for i in range(9)}})
+    X = {}
+    section(ws, 4, "A. Value of each change (register R01 to R04)", 11)
+    header(ws, 5, ["Measure", "Unit"] + ECON_CODES)
+    cols = {code: L(3 + i) for i, code in enumerate(ECON_CODES)}
+    table_first = 24
+    flow_cols = {code: (L(2 + 3 * i), L(3 + 3 * i), L(4 + 3 * i)) for i, code in enumerate(ECON_CODES)}
+    lines = [
+        ("delta", "Change in gross margin at full effect", "$ per year",
+         lambda code: f"=Model!{ECON_MODEL_COL[code]}{R['gm']}-Model!$C${R['gm']}", NUM0),
+        ("first", "First year of effect", "year", lambda code: f"=INDEX(Phase_First,MATCH(\"{code}\",Phase_Codes,0))", "0"),
+        ("full", "Year of full effect", "year", lambda code: f"=INDEX(Phase_Full,MATCH(\"{code}\",Phase_Codes,0))", "0"),
+        ("npv", "Net present value of the change", "$",
+         lambda code: f"=SUM({flow_cols[code][2]}{table_first}:{flow_cols[code][2]}{table_first + econ.YEARS - 1})", NUM0),
+        ("af", "Annuity factor", "", lambda code: "=(1-(1+Discount_Rate)^-Eval_Years)/Discount_Rate", NUM3),
+        ("annual", "Annualised value", "$ per year", lambda code: f"={cols[code]}{{npv}}/{cols[code]}{{af}}", NUM0),
+        ("breeders", "Breeders joined in S0", "head", lambda code: f"=Model!$C${R['res_breeders_joined']}", NUM0),
+        ("be_breeder", "Break-even cost per breeder per year", "$", lambda code: f"={cols[code]}{{annual}}/{cols[code]}{{breeders}}", MONEY),
+        ("be_upfront", "Break-even one-off cost in year 0", "$", lambda code: f"={cols[code]}{{npv}}", NUM0),
+        ("share", "Share of the value if the full change came at once", "",
+         lambda code: f'=IF(ABS({cols[code]}{{delta}})<1,"n/a",{cols[code]}{{npv}}/({cols[code]}{{delta}}*{cols[code]}{{af}}))', PCT),
+    ]
+    for i, (key, *_r) in enumerate(lines):
+        X[key] = 6 + i
+    for key, label, unit, fn, fmt in lines:
+        rr = X[key]
+        put(ws, f"A{rr}", label, F_BOLD if key in ("npv", "be_breeder") else F_BASE); put(ws, f"B{rr}", unit, F_NOTE)
+        for code in ECON_CODES:
+            put(ws, f"{cols[code]}{rr}", fn(code).format(**X), fmt=fmt)
+    rr = X["share"] + 2
+    put(ws, f"A{rr}", "Reference (register R04): the Northern Gulf report found halving calf loss breaks even at about $9 to $10 per breeder "
+        "per year and suggests spending no more than $7.50 (2019 prices). S2 and S3 assume a much larger change in performance.", F_NOTE)
+    put(ws, f"A{rr + 1}", "A negative value means the change loses money before any cost is spent.", F_NOTE)
+    put(ws, f"A{rr + 2}", "Steady state: the transition years (for example heifers kept back to rebuild numbers) are not modelled.", F_NOTE)
+    section(ws, table_first - 2, "B. Cash flow by year (change from S0, not discounted, then discounted)", 11)
+    labels = ["Year"]
+    for code in ECON_CODES:
+        labels += [f"{code} share of full effect", f"{code} change ($)", f"{code} discounted ($)"]
+    header(ws, table_first - 1, labels)
+    ws.row_dimensions[table_first - 1].height = 42
+    for t in range(1, econ.YEARS + 1):
+        rr = table_first + t - 1
+        put(ws, f"A{rr}", "=1" if t == 1 else f"=A{rr - 1}+1", fmt="0")
+        for code in ECON_CODES:
+            cs, cf, cd = flow_cols[code]
+            c = cols[code]
+            put(ws, f"{cs}{rr}", (f"=IF($A{rr}>Eval_Years,0,IF($A{rr}<{c}${X['first']},0,IF($A{rr}>={c}${X['full']},1,"
+                                  f"($A{rr}-{c}${X['first']}+1)/({c}${X['full']}-{c}${X['first']}+1))))"), fmt=PCT)
+            put(ws, f"{cf}{rr}", f"={cs}{rr}*{c}${X['delta']}", fmt=NUM0)
+            put(ws, f"{cd}{rr}", f"={cf}{rr}/(1+Discount_Rate)^$A{rr}", fmt=NUM0)
+    ws.freeze_panes = "C6"
+    return X
+
+
+def stage1_reference():
+    """Python values for the stage 1 rows on the Checks sheet (AR5, default phase-in)."""
+    ref = {}
+    s0_total = em.inventory(BASE)["total"]
+    for sc, code in zip(SCENARIOS, CODES):
+        inv = em.inventory(sc)
+        ref[code] = {"manure_ch4": inv["manure_ch4"], "n2o": inv["n2o"], "diesel": inv["diesel"], "total": inv["total"],
+                     "intensity_total": em.intensity(inv), "intensity_excl": em.intensity(inv, exclude_live_export=True),
+                     "ae_cap": sc.total_ae * s0_total / inv["total"]}
+    for code in ECON_CODES:
+        r = econ.evaluate(code)
+        ref[code].update(npv=r["npv"], be_breeder=r["break_even_per_breeder_yr"])
+    return ref
+
+
 # ---------------------------------------------------------------- Scenarios
 def build_scenarios(wb, R):
     ws = wb.create_sheet("Scenarios")
@@ -846,7 +1185,7 @@ def python_reference():
     return ref
 
 
-def build_checks(wb, R, S):
+def build_checks(wb, R, S, EM=None, X=None):
     ws = wb.create_sheet("Checks")
     banner(ws, "Checks: Excel results against the Python model",
            "Python values are static numbers written when the workbook was built (python -m herd.workbook). "
@@ -908,12 +1247,39 @@ def build_checks(wb, R, S):
         put(ws, f"I{r}", f"=MAX(Check_Tol*ABS(F{r}),0)", fmt="0.0000")
         put(ws, f"J{r}", f'=IF(ABS(G{r})<=I{r},"PASS","FAIL")', F_BOLD)
         r += 1
+    if EM is not None:
+        r = stage1_checks(ws, r, EM, X)
     last = r - 1
     put(ws, "B4", f'=IF(COUNTIF(J{first}:J{last},"FAIL")=0,"ALL PASS","CHECK FAILS")', F_BOLD)
     put(ws, "C4", f'=COUNTIF(J{first}:J{last},"PASS")&" pass, "&COUNTIF(J{first}:J{last},"FAIL")&" fail, tolerance "&TEXT(Check_Tol,"0.0%")', F_BASE)
     put(ws, "D4", "Chosen-scenario rows follow the scenario selected on the Costs sheet.", F_NOTE)
     ws.freeze_panes = "E7"
     return {"first": first, "last": last}
+
+
+def stage1_checks(ws, r, EM, X):
+    """Rows comparing the Emissions and Economics sheets with Python (AR5, default phase-in)."""
+    ref = stage1_reference()
+    put(ws, f"A{r}", "Stage 1: Emissions and Economics sheets (GWP set AR5, default phase-in)", F_BOLD)
+    r += 1
+    items = [(code, key, label, f"=Emissions!{L(3 + i)}{EM[key]}")
+             for i, code in enumerate(CODES) for key, label, _fmt in EM_RESULTS]
+    items += [(code, key, label, f"=Economics!{L(3 + j)}{X[key]}")
+              for j, code in enumerate(ECON_CODES)
+              for key, label in (("npv", "Net present value of the change ($)"),
+                                 ("be_breeder", "Break-even cost per breeder per year ($)"))]
+    for code, key, label, formula in items:
+        put(ws, f"A{r}", "Emissions sheet" if formula.startswith("=Emissions") else "Economics sheet")
+        put(ws, f"B{r}", code)
+        put(ws, f"D{r}", label)
+        put(ws, f"E{r}", formula, fmt="0.0000")
+        put(ws, f"F{r}", ref[code][key], fmt="0.0000")
+        put(ws, f"G{r}", f"=E{r}-F{r}", fmt="0.0000")
+        put(ws, f"H{r}", f"=IF(F{r}=0,0,G{r}/F{r})", fmt="0.0000%")
+        put(ws, f"I{r}", f"=MAX(Check_Tol*ABS(F{r}),0)", fmt="0.0000")
+        put(ws, f"J{r}", f'=IF(ABS(G{r})<=I{r},"PASS","FAIL")', F_BOLD)
+        r += 1
+    return r
 
 
 # ---------------------------------------------------------------- Summary
@@ -1010,12 +1376,14 @@ def build(path=OUT):
     refs = build_inputs(wb)
     R = build_model(wb, refs)
     S = build_scenarios(wb, R)
+    EM = build_emissions(wb, R, refs)
+    X = build_economics(wb, R)
     C = build_costs(wb, R, S)
     ST = build_stress(wb, R, C)
-    build_checks(wb, R, S)
+    build_checks(wb, R, S, EM, X)
     build_summary(wb, R, S, C, ST)
     build_practice(wb)
-    wb._sheets = [wb[n] for n in ["Summary", "Inputs", "Model", "Scenarios", "Costs", "Stress test", "Checks", "Practice data"]]
+    wb._sheets = [wb[n] for n in SHEET_ORDER]
     wb.active = 0
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)

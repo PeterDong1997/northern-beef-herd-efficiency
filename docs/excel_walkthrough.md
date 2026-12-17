@@ -18,14 +18,16 @@
 | Inputs | Every parameter with its register ID, unit, source and status. Scenarios are a performance set plus a culling share. | Values come from the [assumptions register](assumptions_register.md); several are assumptions. |
 | Model | One column per case, read down: parameters, class tables, cohort by age, herd structure, emissions, gross margin, results. Same order as `src/herd/model.py`. | Steady state. Cull age is limited to 3 to 12 years. |
 | Scenarios | S0, S1, S2, S3 and NF side by side, changes from S0, and the two-step split: breeding and survival (S0 to S2) then culling (S2 to S3). | The split depends on the order of the steps. NF is a contrast, not a management option. |
+| Emissions | Manure methane, nitrous oxide and diesel added to enteric methane, for every scenario. Choose the GWP set (AR5, AR4 or AR2) on Inputs section H. Shows intensity with and without live export steers, and the carrying capacity that holds total emissions at S0. | Supplement, purchased inputs, land use and soil carbon are not counted. The Checks sheet compares with Python at AR5. |
+| Economics | 30-year cash flow of each change from S0, phased in by the years on Inputs section I, with NPV, annualised value and the break-even cost per breeder per year. | Steady-state gains ramped in; herd numbers in the transition years are not modelled. Implementation costs are not entered here. |
 | Costs | Six cost items (pregnancy testing, heifer management, supplementation, genetics, extra labour, record keeping). Unit costs are blank: enter your own. Gives annual cost per AE, net benefit per AE, break-even cost and total annual net benefit. | Benefits of single measures cannot be added together; each scenario is a package. Costs are not matched to benefits line by line. |
 | Stress test | S0 and the chosen scenario under normal, low price and poor season conditions, using the same conditions for both. | A static test of a steady-state model: it does not show destocking or recovery after a drought. Poor season levels (T02, T03) are assumptions. |
-| Checks | Excel results against Python `run()` for every scenario and condition, with the difference, tolerance (0.1%) and pass or fail. | Python values are written when the workbook is built; rebuild after changing `model.py`. |
+| Checks | Excel results against Python `run()` for every scenario and condition, plus the Emissions and Economics sheets at their default settings, with the difference, tolerance (0.1%) and pass or fail. | Python values are written when the workbook is built; rebuild after changing `model.py`. |
 | Practice data | A plain table of synthetic muster records for PivotTable practice. No PivotTable is included. | Synthetic, with some entry errors on purpose. |
 
 ## Scope
 
-Enteric methane only: not a complete greenhouse gas inventory or a natural capital assessment. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values. If the chosen scenario cannot replace its own heifers in a stress condition (S1 in a poor season), the Stress test sheet shows n/a rather than a misleading number.
+On-farm livestock and diesel emissions only: not a complete life cycle assessment or a natural capital assessment. The Summary, Scenarios and Costs sheets still show enteric methane only, for comparison with earlier versions. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values. If the chosen scenario cannot replace its own heifers in a stress condition (S1 in a poor season), the Stress test sheet shows n/a rather than a misleading number.
 
 ## Testing
 

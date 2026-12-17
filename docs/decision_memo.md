@@ -38,6 +38,8 @@ Almost all the gain comes from breeding performance (reproduction and breeder su
 
 The modelled gross margin gain is about $65 per AE, or about $3.2 million a year on 50,000 AE. Across one-at-a-time sensitivity tests of prices, direct cost, young stock mortality, cull age and steer sale weight, the gain ranges from $2.6 million to $3.9 million a year.
 
+**Time matters.** Phased in from year 2 to full effect in year 10 and discounted at 5% over 30 years, the S3 change is worth about $36 million, or $87 per breeder joined per year. That is the most the whole program could cost each year and still pay. Halving calf loss alone has been costed at about $9 to $10 per breeder per year (Northern Gulf report, 2019 prices), so $87 has to cover a much larger set of measures.
+
 **These figures are before the cost of achieving the improvement** (pregnancy testing, supplementation, culling and genetics). The gain is the ceiling a program must pay back against, not a net return. The Excel workbook (`model/herd_efficiency_model.xlsx`, Costs sheet) takes your own costs and returns net benefit and the break-even cost; its Stress test sheet repeats the comparison at a lower cattle price and in a poor season.
 
 ## Carbon
@@ -46,10 +48,10 @@ On an absolute basis, the modelled carbon abatement is zero because total emissi
 
 ## Key risks and limitations
 
-- **Steady state:** the model shows no transition years, seasonal variability or drought, so it does not indicate how quickly gains would arrive.
+- **Steady state herd:** gains are phased in to full effect by year 10, but transition-year herd numbers, seasonal variability and drought are not modelled.
 - **Representative, not calibrated:** results do not describe any real business's performance.
 - **Proxy regional values:** the Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values.
-- **Enteric methane only:** the model is not a complete greenhouse gas inventory or a natural capital assessment.
+- **Emissions boundary:** on-farm livestock and diesel emissions only (enteric methane is 95% of them). No supplement, purchased inputs, land use or soil carbon.
 - **Dated cost benchmark:** direct costs come from a case study of unknown year, when cattle prices were much lower. Freight is not deducted.
 - **Empty cows:** they are not split by lactation status, so culling all empties may overstate what a station would cull.
 - **Carbon illustrative:** the new method's rules are not yet known.

@@ -1,6 +1,6 @@
 # Assumptions register
 
-Version 1.1, 16 December 2026 (adds T, K and X entries for the Excel workbook).
+Version 1.2, 17 December 2026 (adds N, D and R entries and benchmarks V04 to V06 for stage 1: manure and nitrous oxide, diesel, live export, and the economic layer). Version 1.1, 16 December 2026, added T, K and X entries for the Excel workbook.
 
 Rule: every parameter used in `src/herd/` has exactly one row here, with the same ID as in the code.
 Status: **Sourced** (value taken directly from the cited source), **Derived** (calculated from a cited source; method stated), **Assumption** (modeller's choice, no direct source; tested in sensitivity analysis where marked).
@@ -72,6 +72,61 @@ Source for E01 to E06: DCCEEW Methodological Guidance, Release V1.2, effective 3
 | E07 | `GWP_CH4` | Global warming potential of methane (100-year) | 28 | IPCC AR5 value used in Australian reporting since 2020–21 [S4] | Sourced |
 | E08 | (test) | Check case: W = 440, LWG = 0.1, MA = 1 gives 7.348 kg DM/day, 152.1 g CH4/day, about 1.55 t CO2e/year | 7.348 | Hand calculation from E01 to E03 | Test anchor |
 
+## Manure and nitrous oxide (N)
+
+Added in version 1.2 (stage 1). Source: DCCEEW Methodological Guidance V1.2, effective 30 November 2026: Chapter 4, Manure management [S13], and Appendix A [S2], NT defaults. Code: `src/herd/emissions.py`. Manure methane and nitrous oxide use the same seasonal intake (E02), liveweight (E04), liveweight gain (E05) and lactation adjustment (E06) as enteric methane.
+
+| ID | Code field | Description | Value | Source | Status |
+|---|---|---|---|---|---|
+| N01 | `B0`, `RHO`, `ASH`, `manure_ch4_kg()` | Manure methane: M = VS x B0 x MMS x MCF x ρ, with VS = (I(1 − DMD) + 0.04I)(1 − A). Emissions potential B0, methane density ρ, ash fraction A | B0 0.19 m³ CH4/kg VS; ρ 0.6784 kg/m³; A 0.08 | [S13] eq. 4.2.1.1(2) and (3), pp.26 to 27 | Sourced |
+| N02 | `DMD` | Dry matter digestibility of the diet, NT, spring to winter | 0.55, 0.61, 0.57, 0.54 | [S2] Table A.1.2.5, p.14 | Sourced |
+| N03 | `MMS_PASTURE` | Share of manure deposited on pasture, NT: Barkly | 0.99994 | [S2] Table A.1.2.9, p.16. The remaining 0.006% in other systems is ignored | Sourced |
+| N04 | `MCF_PASTURE` | Methane conversion factor, pasture | 0.0047 | [S2] Table A.1.2.10, p.17. The pasture column is one merged cell for every state, so it applies to the Barkly; the Barkly row's 0.8 is the lagoon column | Sourced |
+| N05 | `CP`, `n_excreted_kg()` | Nitrogen excreted: NE = I x CP / 6.25 + 0.032 x MC / 6.38 − NR − 1.1×10⁻⁴ x W^0.75 / 6.25. Crude protein of intake, NT, spring to winter | CP 0.058, 0.092, 0.075, 0.053 | [S13] eq. 4.2.1.3(3), p.28; [S2] Table A.1.2.6, p.14 | Sourced |
+| N06 | `SRW`, `n_retained()` | Nitrogen retained (eq. 4.2.1.3(4) to (7)), using relative size Z = W / SRW. Standard reference weight, NT | cows 550, steers 660, bulls 770 kg | [S13] p.28; [S2] Table A.1.2.8, p.15. W is the seasonal liveweight (E04), not the sale weight (M07). Level of feeding L in eq. (6) is read as intake over maintenance intake, both with the lactation adjustment, so L = ((a + 0.315 LWG) / a)²; the printed layout of eq. (6) is unclear. L changes retained nitrogen by about 2% at most | Derived (reading of eq. 6) |
+| N07 | `EF_PRP` | Direct nitrous oxide from urine and dung on pasture, kg N2O-N per kg N | 0.002; sensitivity 0.006 | [S2] Table A.2.2.2, p.43; [S14] Table 1.3, p.30. Tropical areas below 1,000 mm a year count as dry; the Barkly averages about 480 mm (1989 to 2018) [S15], so the dry value is used and the wet value is the upper test | Derived |
+| N08 | `N2O_PER_N` | Converts nitrogen to nitrous oxide (44/28) | 1.57 | [S13] | Sourced |
+| N09 | `FRAC_GASM`, `EF_VOL` | Indirect nitrous oxide from volatilised nitrogen: share volatilised, and emission factor | 0.21; 0.0018 | [S13] p.29 and p.38 (use the Table A.2.2.1 factor that best represents the system); [S2] Table A.2.2.1, p.43, non-irrigated pasture | Sourced |
+| N10 | `FRAC_WET`, `FRAC_LEACH`, `EF_LEACH` | Indirect nitrous oxide from leaching: share of area where leaching occurs, share leached, emission factor | 0 (Barkly not a leaching zone); sensitivity 1 with 0.24 and 0.011 | [S13] pp.29 to 30. Leaching zones are where rainfall exceeds evaporation plus soil water holding capacity; the Barkly has low rainfall and high evaporation | Derived |
+| N11 | `GWP_SETS` | Global warming potentials (CH4, N2O), 100-year: AR5 28 and 265 (main); AR4 25 and 298 (to compare with V05); AR2 21 and 310 (to compare with V06) | see left | Clean Energy Regulator [S4]. The AR5 methane value is E07 | Sourced |
+| N12 | `MILK` | Milk produced per lactating cow, and milk drunk per calf under 1 year, Northern Brahman cross | 4 kg/day in the calving season; 3 kg/day in the season after | [S2] Table A.1.2.7, p.15 (same table as E06). Milk production is lactating share x this value [S13] eq. 4.2.1.3(5) | Sourced |
+
+## Diesel, supplement and live export (D)
+
+| ID | Code field | Description | Value | Source or rationale | Status |
+|---|---|---|---|---|---|
+| D01 | `DIESEL_GJ_PER_KL`, `DIESEL_KG_PER_GJ` | Diesel energy content and scope 1 emission factors (non-road agricultural use) | 38.6 GJ/kL; CO2 69.9, CH4 0.3, N2O 0.5 kg CO2e/GJ (AR5), about 2.73 kg CO2e per litre. The CH4 and N2O parts are rescaled for other GWP sets | [S2] Table A.4.2.1, p.54. Scope 3 (17.3 kg CO2e/GJ) is not counted | Sourced |
+| D02 | `DIESEL_L_PER_AE` | Diesel used per AE per year | 14 L; sensitivity 37 L | No public figure for northern stations was found, so back-calculated: S0 enteric emissions per AE (1,695 kg CO2e) x fuel share / enteric share / 2.73 kg per litre. Low value from V04 (2% / 88%), high value from V05 (5% / 84%, which includes electricity and other fossil sources) | Derived (back-calculated) |
+| D03 | (excluded) | Carbon dioxide from urea supplement | not counted in stage 1 | Appendix A gives the nitrogen content of urea (0.46) but no hydrolysis factor. Supplement nitrogen is also not in the nitrogen intake of N05 | Assumption (excluded) |
+| D04 | `LIVE_EXPORT_STEERS`, `intensity()` | Share of S0 steers sold to live export, and how they are taken out of the intensity | 1.0 (all steers, consistent with the Darwin price in F01); NT background 41.5% (median 2019 to 2025) | Background: NT cattle exported [S16] / (exported + moved interstate, NT cattle movement statistics). Removal method: all emissions of the steer classes, plus the rest of the station's emissions in proportion to the steers' share of liveweight sold, and the steers' liveweight. This allocation is a modelling choice; with pure liveweight allocation the intensity would not change | Assumption (allocation); background Sourced |
+
+## Economic evaluation (R)
+
+Code: `src/herd/econ.py`. Results are changes from S0 only. Source for R01 to R04 and R07 to R12: Bowen et al. (2019), Northern Gulf regional report [S17].
+
+| ID | Code field | Description | Value | Source or rationale | Status |
+|---|---|---|---|---|---|
+| R01 | `DISCOUNT_RATE` | Real discount rate | 5%; sensitivity 3% and 7% | [S17] Summary p.iv (Table 1, note A) | Sourced |
+| R02 | `YEARS` | Evaluation period | 30 years | [S17] | Sourced |
+| R03 | `PHASE_IN`, `PHASE_IN_CASES`, `ramp()` | First year of effect and year of full effect; linear in between | S1: 1 and 2; S2 and S3: 2 and 10; tests: fast 2 and 5, slow 4 and 12 | [S17] p.42: land and phosphorus changes fully in place by about year 10; pp.100 to 103 (Tables 72 and 74): a genetics change first shows in year 4 and is close to full by year 12. S1 is a culling rule applied at the next pregnancy test, so its timing is the modeller's choice | Derived (S2, S3); Assumption (S1) |
+| R04 | `NG_BREAK_EVEN`, `NG_SPEND_LIMIT` | Implementation costs K01 to K06 stay blank; the model reports the break-even cost instead. Reference: halving calf loss breaks even at about $9 to $10 per breeder per year; the report suggests spending no more than $7.50 | 2019 prices, not adjusted | [S17] Table 82, p.112 and pp.110 to 111. Not adjusted for CPI because it is a whole-model result on 2019 cattle prices | Derived |
+| R05 | `PRICE_RANGE` | Cattle prices (F01 and F04, with F02 and F03 following as ratios) moved together | ±20% | Same range as the F01 sensitivity | Assumption |
+| R06 | `accu_price` | ACCU price | as C01 and C02 | Unchanged | Sourced |
+| R13 | `emissions_cap()` | Total-emissions scenario: carrying capacity lowered until total emissions equal S0's | AE = 50,000 x S0 emissions / scenario emissions | Exact because the herd model and diesel use are linear in carrying capacity. Mirrors the "methane = baseline" case in Ash et al. (2015) Table 7 [S20] | Assumption (method) |
+
+### Cost references, not model inputs (R07 to R12)
+
+Reference values to set beside the break-even costs. All from [S17], with dollar amounts moved to October 2026 prices by a CPI factor of 1.316 (October 2026 monthly index 104.91 / June quarter 2019 index 79.73 on the same base; ABS CPI [S21]). Original 2019 values in brackets. Percentages and ratios are not adjusted.
+
+| ID | Code field | Reference | 2026 value (2019 value) | Source |
+|---|---|---|---|---|
+| R07 | (reference only) | Bull costs | $6,580 per bull ($5,000); cull bull sold $1,607 ($1,221); 4% bulls; 5-year working life; 5% deaths per year | [S17] Table 76, p.105 |
+| R08 | (reference only) | Breeding own bulls and records | $132 per bull calf kept ($100); yards and water $19,740 once ($15,000); records $66 per cow per year ($50) | [S17] p.106, Table 77 |
+| R09 | (reference only) | Molasses and 8% urea for first-calf cows | $98.02 per head fed ($74.49); 1.64 kg a day for 100 days; equipment $6,580 ($5,000) | [S17] pp.106 to 108, Table 80 |
+| R10 | (reference only) | Routine husbandry | $52.74 per AE ($40.08); bull replacement, net, $28.79 per AE ($21.88) | [S17] Table 11, p.37 |
+| R11 | (reference only) | Selling costs | 8% weight loss in transport; 4% commission; freight about $41 to $59 per head ($31 to $45) | [S17] Table 10, p.36 |
+| R12 | (reference only) | Diminishing returns | The same genetics change raises gross margin 8.1% at a 59% base weaning rate, but only 1.2% at 77%, with a negative NPV | [S17] p.104. Not adjusted |
+
 ## Stress test conditions (T), Excel workbook only
 
 Used on the Stress test sheet of `model/herd_efficiency_model.xlsx` (`src/herd/stress.py`). Each condition is applied to S0 and to the chosen scenario together. These are test levels, not forecasts. The test is static: it reruns the steady-state herd with changed inputs, so it shows no destocking or recovery after a drought.
@@ -109,6 +164,9 @@ Entered on the Costs sheet. **No values are supplied, by design.** The unit cost
 | V01 | Weaning rates in Southern Forest, Central Forest and Northern Downs (Cash Cow) | 72 to 77% | MLA B.GBP.0055 final report [S5] |
 | V02 | Weaning rate in the harsher Northern Forest region | 53% | [S5] |
 | V03 | Liveweight turned off per AE on an improved Barkly property | 128 kg (up from 75 kg) | Walsh, NT Department of Primary Industry and Fisheries [S11] |
+| V04 | Emissions intensity, Kimberley beef (FY2018 and FY2019), excluding land use and land use change, including live export cattle, AR5 | 19.2 kg CO2e/kg liveweight; methane 88%, nitrous oxide 9%, carbon dioxide 2%. Arid region 18.3, agricultural region 11.8 | AN23111 [S18] Table 2 (the abstract gives 18.2 and 11.7) |
+| V05 | Emissions intensity, Australian beef 1981 to 2010, cradle to farm gate, excluding land use change and the live export herd, AR4 | 15.3 falling to 13.1 kg CO2e/kg liveweight; enteric methane 84 to 88%, nitrous oxide 10 to 11%, fossil carbon dioxide 3 to 5% | Wiedemann et al. (2015) [S19] |
+| V06 | Enteric methane intensity, northern case-study properties, baseline and best integrated strategy (Victoria River District and Northern Queensland) | VRD 21.9 to 16.0; NQ 18.7 to 14.3 kg CO2e per kg beef turned off (methane held at baseline: 15.9 and 14.2). GWP 21 inferred: the paper cites the 2006 national inventory method and states no GWP; Australia used AR2 (21) before 2015–16 [S4]. To convert to GWP 28, multiply by 1.33. Methane per day = 35.16 x intake − 34.8 g (Appendix A.8, p.63), about 211 g at 7 kg intake against about 145 g from E01 and E02 | Ash et al. (2015) [S20] Table 7, p.58; p.57 |
 
 ### Benchmark tolerances
 
@@ -134,4 +192,13 @@ Tested in `tests/test_benchmarks.py`.
 - [S9] Argus Media (2026). *Avoided deforestation ACCU supply hits record high.* https://www.argusmedia.com/es/news-and-insights/latest-market-news/2893572-avoided-deforestation-accu-sep-supply-hits-record-high
 - [S10] Clean Energy Regulator (2026). *Quarterly Carbon Market Report, September Quarter 2026: Australian environmental markets.* https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports/quarterly-carbon-market-report-september-quarter-2026/australian-environmental-markets
 - [S11] Walsh, D. (n.d.). Ahead of the pack: what 30 years of commercial pastoral innovation can teach us. NT Department of Primary Industry and Fisheries. Paper 3.04, Rangelands Gateway. https://rangelandsgateway.org/sites/default/files/2021-01/3.04._Walsh_Dionne.pdf
+- [S13] DCCEEW (2026). *Methodological Guidance, Chapter 4: Manure management.* Release V1.2. https://www.dcceew.gov.au/sites/default/files/documents/methodological-guidance-chapter-4-manure-management.pdf
+- [S14] DCCEEW (2026). *Methodological Guidance, Chapter 1: General guidance.* Release V1.2. https://www.dcceew.gov.au/sites/default/files/documents/methodological-guidance-chapter-1-general-guidance.pdf
+- [S15] Bureau of Meteorology. *Barkly, NT: Regional weather and climate guide.* https://www.bom.gov.au/climate/climate-guides/guides/029-Barkly-NT-Climate-Guide.pdf
+- [S16] NT Department of Agriculture and Fisheries (2026). *Pastoral Market Update, June 2026.* https://daf.nt.gov.au/__data/assets/pdf_file/0006/1628196/pmu-jun-2026.pdf
+- [S17] Bowen et al. (2019). *Northern Gulf: management strategies for drought resilience* (DCAP DAF6 regional report, June 2019). Queensland Department of Agriculture and Fisheries. https://era.dpi.qld.gov.au/id/eprint/7037/
+- [S18] Animal Production Science 64(1), AN23111. *Net greenhouse-gas emissions and reduction opportunities in the Western Australian beef industry.* https://publish.csiro.au/an/AN23111
+- [S19] Wiedemann, S. G., Henry, B. K., McGahan, E. J., Grant, T., Murphy, C. M., & Niethe, G. (2015). Resource use and greenhouse gas intensity of Australian beef production: 1981–2010. *Agricultural Systems*, 133, 109–118. https://doi.org/10.1016/j.agsy.2014.11.002
+- [S20] Ash, A., Hunt, L., McDonald, C., Scanlan, J., Bell, L., Cowley, R., Watson, I., McIvor, J., & MacLeod, N. (2015). Boosting the productivity and profitability of northern Australian beef enterprises: Exploring innovation options using simulation modelling and systems analysis. *Agricultural Systems*, 139, 50–65. https://doi.org/10.1016/j.agsy.2015.06.001 (open copy: https://era.dpi.qld.gov.au/id/eprint/4781/)
+- [S21] Australian Bureau of Statistics. *Consumer Price Index, Australia*, October 2026 release, and the note on re-referencing the index; RBA statistical table G1 for the historical series. https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia
 - [S12] Nason, J. (2025, June 26). Aus red meat sector drops Carbon Neutral 2030 target. *Beef Central*. https://www.beefcentral.com/news/aus-red-meat-sector-drops-carbon-neutral-2030-target/

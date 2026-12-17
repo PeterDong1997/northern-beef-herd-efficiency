@@ -17,14 +17,16 @@ from herd import workbook
 from herd.model import SCENARIOS
 from herd.practice import make_practice_records
 from herd.workbook import RESULTS, TOLERANCE
-from herd import stress
+from herd import econ, stress
+from herd import emissions as em
 from herd.model import run
 
 ROOT = workbook.OUT.parents[1]
 REGISTER = ROOT / "docs" / "assumptions_register.md"
-SHEETS = ["Summary", "Inputs", "Model", "Scenarios", "Costs", "Stress test", "Checks", "Practice data"]
+SHEETS = ["Summary", "Inputs", "Model", "Scenarios", "Emissions", "Economics", "Costs", "Stress test", "Checks",
+          "Practice data"]
 # Functions that exist in both Excel 365 and LibreOffice without a prefix.
-ALLOWED_FUNCTIONS = {"ABS", "AND", "AVERAGE", "COUNTIF", "IF", "INDEX", "ISNUMBER", "MATCH", "MAX", "MIN",
+ALLOWED_FUNCTIONS = {"ABS", "AND", "AVERAGE", "COUNTIF", "EXP", "IF", "INDEX", "ISNUMBER", "MATCH", "MAX", "MIN",
                      "OR", "SUM", "SUMPRODUCT", "TEXT"}
 SOFFICE = shutil.which("soffice") or shutil.which("libreoffice")
 NEEDS_LIBREOFFICE = pytest.mark.skipif(
@@ -91,7 +93,8 @@ def test_only_portable_functions_and_no_other_files(built):
 
 def test_results_are_formulas_not_pasted_values(built):
     wb = load_workbook(built)
-    for title, first_col in (("Summary", 1), ("Scenarios", 1), ("Stress test", 1), ("Model", 3)):
+    for title, first_col in (("Summary", 1), ("Scenarios", 1), ("Stress test", 1), ("Model", 3),
+                             ("Emissions", 3), ("Economics", 3)):
         for row in wb[title].iter_rows(min_col=first_col):
             for cell in row:
                 assert not isinstance(cell.value, (int, float)), f"{title}!{cell.coordinate} holds a pasted number"
@@ -115,7 +118,7 @@ def test_every_input_cell_has_validation(built):
 
 def test_inputs_ids_are_in_register(built):
     register = REGISTER.read_text(encoding="utf-8")
-    rows = set(re.findall(r"^\|\s*([HMFCETKX]\d{2})\s*\|", register, re.M))
+    rows = set(re.findall(r"^\|\s*([HMFCETKXNDR]\d{2})\s*\|", register, re.M))
     ws = load_workbook(built)["Inputs"]
     ids = {str(r[0].value) for r in ws.iter_rows(min_row=7, max_col=1) if re.fullmatch(r"[A-Z]\d{2}", str(r[0].value))}
     assert ids and ids <= rows, f"Inputs IDs missing from the register: {sorted(ids - rows)}"
@@ -230,3 +233,40 @@ def test_chosen_scenario_that_cannot_self_replace_gives_na_not_an_error(built, t
     values = [stress_ws[f"E{r}"].value for r in range(1, 40)]
     assert "n/a" in values
     assert out["Checks"]["B4"].value == "ALL PASS"
+
+
+def named_cell(wb, nm, offset=0):
+    """Sheet and coordinate of a single-cell name, or of row `offset` of a one-column range."""
+    dn = wb.defined_names[nm]
+    sheet, ref = next(iter(dn.destinations))
+    first = ref.replace("$", "").split(":")[0]
+    col, row = re.match(r"([A-Z]+)(\d+)", first).groups()
+    return wb[sheet], f"{col}{int(row) + offset}"
+
+
+@NEEDS_LIBREOFFICE
+def test_gwp_phase_and_rate_inputs_drive_stage_1_sheets(built, tmp_path):
+    """AR4, a faster S3 phase-in and a 7% rate on the workbook give the same answers as Python."""
+    wb = load_workbook(built)
+    ws, cell = named_cell(wb, "GWP_Set")
+    ws[cell] = "AR4"
+    ws, cell = named_cell(wb, "Discount_Rate")
+    ws[cell] = 0.07
+    first_ws, first = named_cell(wb, "Phase_First", 2)      # S3 is the third row
+    full_ws, full = named_cell(wb, "Phase_Full", 2)
+    first_ws[first], full_ws[full] = 2, 5
+    edited = tmp_path / "stage1.xlsx"
+    wb.save(edited)
+    out = load_workbook(recalculate(edited, tmp_path / "lo"), data_only=True)
+    em_ws, ec_ws = out["Emissions"], out["Economics"]
+    label_row = {em_ws.cell(row=r, column=1).value: r for r in range(1, em_ws.max_row + 1)}
+    for sc, col in zip(SCENARIOS, "CDEFG"):
+        inv = em.inventory(sc, gwp="AR4")
+        assert em_ws[f"{col}{label_row['Total emissions']}"].value == pytest.approx(inv["total"], rel=TOLERANCE)
+        assert em_ws[f"{col}{label_row['Intensity, all sources']}"].value == pytest.approx(
+            em.intensity(inv), rel=TOLERANCE)
+    econ_row = {ec_ws.cell(row=r, column=1).value: r for r in range(1, 20)}
+    py = econ.evaluate("S3", phase=(2, 5), rate=0.07)
+    assert ec_ws[f"E{econ_row['Net present value of the change']}"].value == pytest.approx(py["npv"], rel=TOLERANCE)
+    assert ec_ws[f"E{econ_row['Break-even cost per breeder per year']}"].value == pytest.approx(
+        py["break_even_per_breeder_yr"], rel=TOLERANCE)

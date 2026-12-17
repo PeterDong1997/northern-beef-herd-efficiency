@@ -4,7 +4,7 @@
 
 All figures are modelled data for a representative breeding station on the Barkly Tableland. They do not describe any real business's performance.
 
-**Scope:** the model covers enteric methane only and is steady state (no drought or transition years). It is not calibrated to any property, and it is not a complete greenhouse gas inventory or a natural capital assessment. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values.
+**Scope:** the model covers on-farm (scope 1) livestock and fuel emissions: enteric methane, manure methane, nitrous oxide from dung and urine, and diesel. It leaves out supplement, purchased inputs, land use and soil carbon. The herd is steady state; the economic layer phases gains in over time, but there are no drought years. It is not calibrated to any property, and it is not a complete life cycle assessment or a natural capital assessment. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values.
 
 An Excel version with a cost and net benefit calculator is in [model/herd_efficiency_model.xlsx](model/herd_efficiency_model.xlsx); see the [workbook walkthrough](docs/excel_walkthrough.md).
 
@@ -26,9 +26,62 @@ Baseline (S0) compared with achievable breeding performance plus culling all emp
 
 - **Productivity and margin:** liveweight produced per AE rises 16% (110 to 128 kg), emissions intensity falls 13% (15.4 to 13.4 kg CO2e per kg liveweight) and gross margin rises by $65 per AE.
 - **Total emissions barely change:** they rise 0.6%, because the property stays fully stocked.
+- **Enteric methane dominates:** across all on-farm sources, S0 emits about 89,200 t CO2e a year (16.2 kg CO2e per kg liveweight). Enteric methane is 95% of it; manure methane, nitrous oxide and diesel together are 5%.
+- **The gain is worth about $87 per breeder per year, after time:** phased in over 10 years and discounted at 5%, the S3 change is worth $36 million over 30 years. A station could spend up to about $87 per breeder per year on everything needed to reach it before it stops paying. Waiting for the herd to respond removes about 27% of the value.
+- **Holding total emissions flat costs little:** if carrying capacity is trimmed so total emissions stay at the S0 level, S3 keeps about 97% of its gross margin gain.
 - **Carbon value is small:** on an illustrative intensity basis, about 12,700 t CO2e, worth about $0.48 million at $37.75 per ACCU, against a $3.2 million gain in gross margin. On an absolute basis it is zero. No ACCU method is open to new herd management projects today, although projects already registered under the closed method can still earn credits during their crediting period. The intensity-basis figure follows the logic of the expired method, but the new method is expected to emphasise direct, verifiable methane abatement, so herd efficiency may be credited differently or not at all.
 
 ![How model inputs flow to liveweight, emissions, gross margin and emissions intensity](docs/diagrams/01-parameter-flow.png)
+
+## Improving cow performance: what it is worth after costs and time
+
+The scenario tables below compare steady states. A station does not get there in a year: heifers have to be retained, bred and calve before pregnancy and survival rates show up in sales. The economic layer (`src/herd/econ.py`, register R01 to R06) ramps each change in from the first year of effect to the year of full effect, then discounts 30 years of the change in gross margin at a 5% real rate, the rate used in the Northern Gulf report [S17].
+
+| Change from S0 | Gross margin change at full effect | Phase-in (first to full year) | 30-year NPV | Break-even cost per breeder per year | Share of the value if the change came at once |
+|---|---|---|---|---|---|
+| S1: cull all empty cows | -$0.16 million a year | 1 to 2 | -$2.4 million | none (loses money) | n/a |
+| S2: achievable performance | +$3.30 million a year | 2 to 10 | +$36.8 million | $89 | 73% |
+| S3: achievable performance, cull all empties | +$3.23 million a year | 2 to 10 | +$36.1 million | $87 | 73% |
+
+The break-even cost is the annualised NPV divided by the 27,035 breeders joined in S0. It is the most a station could spend each year, on everything needed to move breeder performance from the Northern Downs median to the top quarter, before the change stops paying.
+
+How sensitive the S3 break-even is (one change at a time):
+
+- **Phase-in:** $102 if full effect comes by year 5; $75 if it starts in year 4 and is full by year 12.
+- **Cattle prices 20% lower or higher:** $69 to $105.
+- **Discount rate 3% or 7%:** $92 to $82.
+
+**What this means.** The ceiling is high, but it is a ceiling for a large package. For comparison, the Northern Gulf report found that halving calf loss alone is worth about $9 to $10 per breeder per year and suggested spending no more than $7.50 (2019 prices). S3 changes pregnancy, calf loss and mortality across every age class at once, and this model does not identify a program that delivers all of it. Read $87 as the budget for a whole set of measures, each of which must be costed and shown to work, not as a return from any one of them. Culling all empty cows on its own (S1) loses a little money at median performance, as in the scenario table, so it is not a shortcut.
+
+Steady-state transition costs (for example heifers held back to rebuild numbers) are not in the cash flow, so the true value is somewhat lower again.
+
+## Emissions boundary and benchmarks
+
+| Source (S0, AR5) | t CO2e a year | Share |
+|---|---|---|
+| Enteric methane | 84,761 | 95.0% |
+| Manure methane | 1,078 | 1.2% |
+| Nitrous oxide (direct, volatilised; no leaching on the Barkly) | 1,454 | 1.6% |
+| Diesel (14 L per AE, a low back-calculated value) | 1,910 | 2.1% |
+| **Total** | **89,204** | |
+
+Methods follow the DCCEEW National Inventory methodological guidance, Chapter 4, with Northern Territory defaults (register N01 to N12, D01 to D04). Urea and other supplement are not counted (D03).
+
+Emissions intensity on three published bases:
+
+| Benchmark | Basis | Published | Model S0 | Model S3 |
+|---|---|---|---|---|
+| Kimberley beef, FY2018 and FY2019 (AN23111, Table 2) | All sources, AR5, live export included | 19.2 | 16.2 | 14.1 |
+| Australian beef, 2010 (Wiedemann et al. 2015) | All sources, AR4, live export herd excluded | 13.1 | 11.5 | 9.7 |
+| Ash et al. 2015, Table 7 baseline | Enteric methane only, GWP 21 | 21.9 (VRD), 18.7 (NQ) | 11.5 | 10.0 |
+
+Units are kg CO2e per kg liveweight (Ash: per kg of beef turned off). Wiedemann includes southern and grain-finished systems; Ash used an older methane equation that gives roughly 1.45 times the current inventory value for the same intake, and a different package of changes (their reduction was 24% to 27%, against 13% here). So the comparisons test the order of magnitude and direction, not the exact level.
+
+The model sits below the Kimberley study mainly because of nitrous oxide: 1.6% of the total here against 9% there. This model uses the DCCEEW direct factor for dung and urine in dry tropical zones (0.002) and no leaching. Raising that factor to 0.006 lifts the nitrous oxide share to 4.3% and S0 intensity to 16.6. The reason for the remaining gap has not been identified yet.
+
+**Live export:** with all steers counted as live export, removing them and their share of breeder emissions takes S0 intensity from 16.2 to 12.8. Allocation of breeder emissions between live export steers and other sales is a modelling choice (D04).
+
+**Total emissions held at S0** (Ash et al. 2015 call this "methane = baseline"): S3 needs 49,702 AE instead of 50,000, and keeps 97% of its gross margin gain. Ash et al. found the same constraint cut the gain by about 10% (Northern Queensland) to 25% (Victoria River District).
 
 ## How the model works
 
@@ -36,7 +89,9 @@ Baseline (S0) compared with achievable breeding performance plus culling all emp
 2. **Self-replacing herd:** female calves supply the replacement heifers, and the surplus is sold. The model stops with an error if there are too few.
 3. **Scale:** size the herd to a fixed 50,000 AE.
 4. **Methane:** estimate enteric methane with the DCCEEW (Department of Climate Change, Energy, the Environment and Water) equations and Northern Territory Barkly defaults.
-5. **Gross margin:** cattle sales less direct cattle costs and bull purchases.
+5. **Other emissions:** add manure methane and nitrous oxide from the same intake, crude protein and liveweight gain, plus diesel per AE (`src/herd/emissions.py`).
+6. **Gross margin:** cattle sales less direct cattle costs and bull purchases.
+7. **Value over time:** phase each change in, then discount 30 years of it (`src/herd/econ.py`).
 
 ![One year for 100 mature cows in S0 and S3](docs/diagrams/02-hundred-cows.png)
 
@@ -56,6 +111,8 @@ Breeders are handled in only two mustering rounds a year, so every record and ev
 Timing varies by property and season. Full detail: [operations calendar](docs/operations_calendar.md) and [data capture plan](docs/data_capture_plan.md).
 
 ## Scenarios
+
+Emissions in this table are enteric methane only, for comparison with earlier versions; all sources are in the section above.
 
 | Scenario | Definition | Liveweight per AE (kg) | Emissions intensity (kg CO2e per kg liveweight) | Total emissions (t CO2e) | Gross margin change per AE from S0 |
 |---|---|---|---|---|---|
@@ -81,7 +138,7 @@ Almost all of the gain comes from better breeding performance (reproduction and 
 
 ![Data lineage from published sources to the report](docs/diagrams/03-data-lineage.png)
 
-Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md). Of 31 parameter entries (excluding the test case and benchmarks), 29 are model inputs (shown in the first diagram) and 2 are carbon price settings. Across all 31: 11 **Sourced**, 11 **Derived**, 9 **Assumptions**. The Excel workbook adds stress test levels (T01 to T04), six cost items left blank for the user (K01 to K06) and a check tolerance (X01); they are counted separately.
+Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md). There are 54 parameter entries, excluding the test case and benchmarks: 24 **Sourced**, 17 **Derived**, 13 **Assumptions**. The herd, price, carbon and enteric methane entries (31) are shown in the first diagram; stage 1 added 23 for manure and nitrous oxide (N), diesel, supplement and live export (D) and the economic layer (R). Six published cost references (R07 to R12, adjusted to current dollars with the ABS CPI) are kept for comparison and are not model inputs. The Excel workbook adds stress test levels (T01 to T04), six cost items left blank for the user (K01 to K06) and a check tolerance (X01); they are counted separately.
 
 ## Validation
 
@@ -113,7 +170,7 @@ The conclusions are about **differences between scenarios**. Absolute profit is 
 
 ## Limitations
 
-- **Steady state:** it shows no transition years, seasonal variability or drought.
+- **Steady state herd:** the economic layer ramps gains in, but the herd numbers in transition years, seasonal variability and drought are not modelled.
 - **Representative enterprise:** it is not calibrated to any property.
 - **Proxy regional values:** the Cash Cow Northern Downs values stand in for the Barkly. They are a proxy benchmark, not confirmed regional values.
 - **Dated cost benchmark:** direct costs come from a case study of unknown year, with much lower cattle prices. Freight is not deducted.
@@ -121,14 +178,18 @@ The conclusions are about **differences between scenarios**. Absolute profit is 
 - **Assumption parameters:** some have no direct source, and not all are sensitivity tested.
 - **Empty cows:** they are not split by lactation status, so culling all empties may overstate what a station would cull.
 - **Simplified AE:** there is no extra feed demand for lactation in the carrying capacity calculation.
-- **Emissions boundary:** enteric methane only. It is not a complete greenhouse gas inventory (no manure, fuel, land or soil carbon) and not a natural capital assessment.
+- **Emissions boundary:** on-farm livestock and diesel only. No supplement, purchased inputs, land use or soil carbon, so it is not a complete life cycle assessment or a natural capital assessment.
+- **Nitrous oxide is lower than one published study:** 1.6% of the total here against 9% in AN23111 (Kimberley). The cause is not yet identified.
+- **Diesel is a low estimate:** 14 L per AE was back-calculated from a published share; 37 L per AE raises S0 intensity from 16.2 to 16.8.
+- **Live export allocation:** splitting breeder emissions between steers and other sales by liveweight is a modelling choice.
+- **Implementation costs unknown:** the break-even cost says how much a program could cost, not what it would cost.
 - **Carbon value:** illustrative only.
 - **Emissions module not yet cross-checked:** a next step is to validate it against the official Beef Cattle Herd Management Calculator (XLSX, updated 7 November 2024) published on the [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management).
 
 ## Repository structure and how to run
 
 ```
-src/herd/        model, CSV export, sensitivity
+src/herd/        model, emissions, economics, benchmarks, CSV export, sensitivity
 scripts/         synthetic muster record generator
 tests/           pytest checks
 data/processed/  generated CSVs of modelled data
@@ -149,6 +210,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/python -m herd.export                      # regenerates data/processed/
 .venv/bin/python scripts/make_synthetic_records.py   # regenerates the synthetic records
 .venv/bin/python -m herd.sens                        # sensitivity table, console only
+.venv/bin/python -m herd.econ                        # NPV, break-even and emissions cap, console only
 .venv/bin/python -m herd.workbook                    # rebuilds model/herd_efficiency_model.xlsx
 ```
 

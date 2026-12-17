@@ -185,6 +185,10 @@ def run(sc: Scenario) -> dict:
         "empty_cows_culled": round(empty_culled * k),
         "_heads": {c: h * k for c, h in heads.items()},
         "_ch4": ch4,
+        "_lc": lc,
+        "_lw_sold_steers_kg": sold["steers"] * sc.w_steer,
+        "_lw_produced_kg": lw_produced,
+        "_lw_sold_kg": lw_sold,
     }
 
 

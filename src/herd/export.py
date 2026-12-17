@@ -43,5 +43,30 @@ rows=[{"accu_price":p,"absolute_change_t":s["t_co2e"]-b["t_co2e"],"intensity_bas
 pd.DataFrame(rows).to_csv(OUT / "fact_carbon.csv", index=False)
 # fact_waterfall: S0 to S3 split into reproduction and culling effects
 pd.DataFrame(decompose()).to_csv(OUT / "fact_waterfall.csv", index=False)
+# ---------- Stage 1: emission sources, economics, total-emissions cap, benchmarks (new files only)
+from herd import benchmarks, econ, emissions as em
+rows = []
+for sc in SCENARIOS:
+    for gwp in ("AR5", "AR4"):
+        inv = em.inventory(sc, gwp)
+        for source in ("enteric", "manure_ch4", "n2o", "diesel"):
+            rows.append({"scenario": sc.name, "gwp_set": gwp, "source": source, "t_co2e": inv[source],
+                         "share_of_total": inv[source] / inv["total"],
+                         "intensity_total": em.intensity(inv),
+                         "intensity_total_excl_live_export": em.intensity(inv, exclude_live_export=True)})
+pd.DataFrame(rows).to_csv(OUT / "fact_emissions_scope.csv", index=False)
+rows = []
+for code in ("S1", "S2", "S3"):
+    for case, phase in econ.PHASE_IN_CASES.items():
+        for price_case, factor in (("low", 1 - econ.PRICE_RANGE), ("base", 1.0), ("high", 1 + econ.PRICE_RANGE)):
+            for rate in (0.03, econ.DISCOUNT_RATE, 0.07):   # R01 sensitivity
+                if (case != "base") + (price_case != "base") + (rate != econ.DISCOUNT_RATE) > 1:
+                    continue   # one change at a time
+                r = econ.evaluate(code, phase, factor, rate)
+                rows.append({"scenario": code, "phase_in_case": case, "price_case": price_case, **r})
+pd.DataFrame(rows).to_csv(OUT / "fact_economics.csv", index=False)
+pd.DataFrame([econ.emissions_cap(code, scope) for code in ("S1", "S2", "S3") for scope in ("total", "enteric")]
+             ).to_csv(OUT / "fact_emissions_cap.csv", index=False)
+pd.DataFrame(benchmarks.comparison_rows()).to_csv(OUT / "fact_benchmark.csv", index=False)
 print((OUT / "fact_carbon.csv").read_text())
 for f in sorted(OUT.glob("*.csv")): print(f.name, len(pd.read_csv(f)))
