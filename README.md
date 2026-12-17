@@ -219,7 +219,7 @@ The model sits below the Kimberley study mainly because of nitrous oxide: 1.6% o
 1. **Cohort:** follow a group of 2-year-old heifers to age 10, applying pregnancy, calf loss, mortality and culling each year.
 2. **Self-replacing herd:** female calves supply the replacement heifers, and the surplus is sold. The model stops with an error if there are too few.
 3. **Scale:** size the herd to a fixed 50,000 AE.
-4. **Methane:** estimate enteric methane with the DCCEEW (Department of Climate Change, Energy, the Environment and Water) equations and Northern Territory Barkly defaults.
+4. **Methane:** estimate enteric methane with the DCCEEW (Department of Climate Change, Energy, the Environment and Water) Methodological Guidance, Release V1.2 (Chapter 3 equations, Appendix A defaults for NT: Barkly), at 20.7 g CH4 per kg dry matter intake and a 100-year GWP of 28 (IPCC AR5). Each factor, equation number and page is listed in the [assumptions register](docs/assumptions_register.md#enteric-methane-e).
 5. **Other emissions:** add manure methane and nitrous oxide from the same intake, crude protein and liveweight gain, plus diesel per AE (`src/herd/emissions.py`).
 6. **Gross margin:** cattle sales less direct cattle costs and bull purchases.
 7. **Value over time:** phase each change in, then discount 30 years of it (`src/herd/econ.py`).
