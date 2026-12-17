@@ -46,10 +46,14 @@ The modelled gross margin gain is about $65 per AE, or about $3.2 million a year
 
 The year-by-year engine prices ten specific changes against the baseline over 30 years (October 2026 prices):
 
+![Ten Barkly interventions by annualised NPV and tonnes of CO2e avoided](diagrams/05-intervention-quadrant.png)
+
 - **Do not feed phosphorus without testing.** No response was found on Barkly downs country, so it would cost about $1.4 million a year. Where tests show deficiency it returns about $0.9 million a year.
 - **Fertility-selected bulls** return about $0.27 million a year with no large deficit, paying back in year 11.
 - **Halving female deaths or calf loss** pays only if a method costs less than about $35 or $14 per female a year; no proven method exists yet.
 - **Culling all empty cows on its own, holding steers to 3 years and feeding first-calf heifers** lose money at base prices.
+
+![A suggested order: test for phosphorus, then station records, then bulls, then deaths and calf loss](diagrams/06-decision-order.png)
 
 Per tonne of CO2e avoided, most changes that cut emissions intensity pay for themselves. Culling all empties costs about $23 a tonne. Holding steers longer raises intensity.
 

@@ -6,37 +6,112 @@ A decision framework for a northern breeding station: which herd changes pay onc
 
 All figures are modelled data for a representative breeding station on the Barkly Tableland. They do not describe any real business's performance.
 
-**Scope:** the model covers on-farm (scope 1) livestock and fuel emissions: enteric methane, manure methane, nitrous oxide from dung and urine, and diesel. It leaves out supplement, purchased inputs, land use and soil carbon. Scenario tables compare steady states; a 30-year year-by-year herd engine follows the transition, prices ten specific interventions, and is checked against published Northern Gulf and Katherine studies. There are no drought years. It is not calibrated to any property, and it is not a complete life cycle assessment or a natural capital assessment. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values.
+**Start here:** [the project in one page](#the-project-in-one-page), [five business conclusions](#five-business-conclusions), [which changes to start with](#which-changes-to-start-with), [how it was analysed](#how-it-was-analysed), [what it cannot tell you yet](#what-it-cannot-tell-you-yet) and [the diagrams](#the-diagrams-and-what-each-explains). Everything after that is the detail behind them.
 
-An Excel version with a cost and net benefit calculator is in [model/herd_efficiency_model.xlsx](model/herd_efficiency_model.xlsx); see the [workbook walkthrough](docs/excel_walkthrough.md).
+## The project in one page
 
-For the short business view, read the [decision memo](docs/decision_memo.md).
+![Project map: the question, six levers, the herd engine, outcomes, decision tests and the answer](docs/diagrams/04-project-map.png)
 
-How each scenario lever fits the station's operating year: [docs/operations_calendar.md](docs/operations_calendar.md)
+**Why now.** The beef cattle herd management ACCU (Australian Carbon Credit Unit) method expired on 30 September 2025 and is closed to new projects. New applications had been suspended from 17 December 2024, after the Emissions Reduction Assurance Committee found it did not meet the conservative and the measurable and verifiable offsets integrity standards. Meat & Livestock Australia is developing a replacement livestock method, but as at December 2026 no start date has been set; MLA has estimated 18 to 24 months ([joint ministerial media release](https://minister.agriculture.gov.au/collins/media-releases/carbon-credits-livestock-farmers); [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management)). A station that improves its herd now cannot count on carbon income.
 
-What to record at each muster to calibrate the model: [docs/data_capture_plan.md](docs/data_capture_plan.md)
+**The business question.** Is improving breeder performance still worth it on productivity alone, and what does each specific change do to cash, liveweight and emissions?
 
-## The question
+**What it considers.**
 
-The beef cattle herd management ACCU (Australian Carbon Credit Unit) method expired on 30 September 2025, so it is closed to new projects. Projects already registered under it can still earn credits during their crediting period. The Australian Government has prioritised a new livestock method, being developed by Meat & Livestock Australia, to replace it. The closed method credited reductions in emissions intensity achieved through herd management, and the new one is to build on it ([joint ministerial media release](https://minister.agriculture.gov.au/collins/media-releases/carbon-credits-livestock-farmers); [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management)). The Emissions Reduction Assurance Committee found that the method did not comply with the conservative or the measurable and verifiable offsets integrity standards, and new applications were suspended from 17 December 2024. Is reducing unproductive breeders still worth it when a new project cannot start under that method? This model estimates what it does to gross margin, liveweight output and emissions intensity when the land carries the same number of adult equivalents (AE).
+- **Fixed carrying capacity:** the land carries 50,000 adult equivalents (AE) in every case, so more calves mean fewer breeders, and total emissions barely move.
+- **Time:** a herd takes years to respond. Each change is followed year by year for 30 years and discounted at 5% real, so slow gains and early cash dips both count.
+- **Carbon policy:** no ACCU method is open to new herd management projects. Carbon is shown as a reference price, never as income.
+- **Emissions boundary:** on-farm (scope 1) enteric methane, manure methane, nitrous oxide and diesel; no supplement, purchased inputs, land use or soil carbon.
+- **Conservative inputs:** the baseline is Northern Downs median performance, and every response and cost comes from a published trial or case study with its source in the [assumptions register](docs/assumptions_register.md).
+- **Data the station would need:** no real records are used. A records checker is tested on synthetic muster data, and a [data capture plan](docs/data_capture_plan.md) lists what to record at each muster.
+- **What it leaves out:** drought and seasonal variation, and calibration to any real property.
 
-As at December 2026, the replacement method is still in development and no start date has been set; MLA has estimated 18 to 24 months.
+**Files to open:** the [decision memo](docs/decision_memo.md) (the short business view), the [Excel workbook](model/herd_efficiency_model.xlsx) with a cost and net benefit calculator ([walkthrough](docs/excel_walkthrough.md)), the [operations calendar](docs/operations_calendar.md) and the [data capture plan](docs/data_capture_plan.md).
 
-## Key findings
+## Five business conclusions
 
-Baseline (S0) compared with achievable breeding performance plus culling all empty cows (S3):
+Baseline S0 is Northern Downs median breeding performance with half of empty cows culled. S3 is achievable performance (the better quarter of producers in the Cash Cow study) with all empty cows culled.
 
-- **Productivity and margin:** liveweight produced per AE rises 16% (110 to 128 kg), emissions intensity falls 13% (15.4 to 13.4 kg CO2e per kg liveweight) and gross margin rises by $65 per AE.
-- **Total emissions barely change:** they rise 0.6%, because the property stays fully stocked.
-- **Enteric methane dominates:** across all on-farm sources, S0 emits about 89,200 t CO2e a year (16.2 kg CO2e per kg liveweight). Enteric methane is 95% of it; manure methane, nitrous oxide and diesel together are 5%.
-- **The gain is worth about $87 per breeder per year, after time:** phased in over 10 years and discounted at 5%, the S3 change is worth $36 million over 30 years. A station could spend up to about $87 per breeder per year on everything needed to reach it before it stops paying. Waiting for the herd to respond removes about 27% of the value.
-- **Following the herd year by year trims that a little:** the transition engine puts S3 at about $83 per breeder per year. The same engine reproduces a published Northern Gulf calf-loss case to within about $150 a year, and gives the same direction for all twelve cases in a published Katherine study.
-- **Specific interventions, priced:** on Barkly downs country, phosphorus supplement is the costliest mistake ($1.4 million a year lost if the country is not deficient). Fertility-selected bulls pay and cut intensity (+$0.27 million a year, payback in year 11). Halving female deaths is worth up to $35 per female a year, and halving calf loss up to $14, before either stops paying; no proven method exists for either.
-- **Cost of abatement:** culling all empty cows avoids about 4,500 t CO2e a year at about $23 a tonne, the only case here with a positive cost below the $37.75 reference carbon price. Holding steers a year longer raises intensity even when it makes money.
-- **Holding total emissions flat costs little:** if carrying capacity is trimmed so total emissions stay at the S0 level, S3 keeps about 97% of its gross margin gain.
-- **Carbon value is small:** on an illustrative intensity basis, about 12,700 t CO2e, worth about $0.48 million at $37.75 per ACCU, against a $3.2 million gain in gross margin. On an absolute basis it is zero. No ACCU method is open to new herd management projects today, although projects already registered under the closed method can still earn credits during their crediting period. The intensity-basis figure follows the logic of the expired method, but the new method is expected to emphasise direct, verifiable methane abatement, so herd efficiency may be credited differently or not at all.
+1. **Better breeding pays on productivity, not carbon.** At the same 50,000 AE, S3 lifts liveweight produced per AE 16% (110 to 128 kg), cuts emissions intensity 13% (15.4 to 13.4 kg CO2e per kg liveweight) and adds $65 of gross margin per AE, about $3.2 million a year. Total emissions rise 0.6% because the land stays fully stocked. Almost all the gain comes from reproduction and breeder survival; culling all empty cows on its own loses money.
+2. **Time takes about a quarter of the value, so the budget is a ceiling.** Phased in from year 2 to year 10 and discounted at 5%, S3 is worth about $36 million over 30 years, or $87 per breeder joined per year ($83 when the herd is followed year by year). Waiting for the herd to respond removes about 27% of the value. That ceiling has to cover the whole package of measures, not one of them.
+3. **Test before feeding phosphorus.** The Barkly downs trial found no response, so feeding it would lose about $1.36 million a year. On deficient country it returns about $0.90 million a year and pays back in year 8. One test settles the largest swing in the results.
+4. **Bulls are the cheapest proven step; deaths and calf loss only below their break-even.** Fertility-selected bulls return about $0.27 million a year with no large deficit, paying back in year 11. Halving female deaths pays only if a method costs under $35.06 per female a year, and halving calf loss under $14.35; no proven method exists for either. Culling all empties on its own, holding steers to 3 and feeding first-calf heifers lose money at base prices.
+5. **Carbon is small and uncertain.** On an illustrative intensity basis the S3 change avoids about 12,700 t CO2e a year, worth about $0.48 million at $37.75 per ACCU, against a $3.2 million gain in gross margin; on an absolute basis it is zero. Culling all empties is the only case with a positive cost per tonne (about $23). If carrying capacity is trimmed so total emissions stay at the S0 level, S3 keeps about 97% of its margin gain.
+
+## Which changes to start with
+
+![Ten Barkly interventions by annualised NPV and tonnes of CO2e avoided](docs/diagrams/05-intervention-quadrant.png)
+
+![A suggested order: test for phosphorus, then station records, then bulls, then deaths and calf loss](docs/diagrams/06-decision-order.png)
+
+The quadrant places each case by what it earns and what it avoids; the decision order turns that into a sequence. The table below gives the numbers behind both.
+
+`src/herd/interventions.py` (register I01 to I17) runs ten cases through the year-by-year engine against S0 for 30 years, at October 2026 prices (2019 costs moved by the ABS CPI, I17). Each case is a change a Barkly station could make, with its response, timing and cost taken from published trials.
+
+| Intervention (base cases in bold) | Annualised NPV | Payback year | Avoided t CO2e a year | Cost per t CO2e |
+|---|---|---|---|---|
+| **Phosphorus supplement, no response** (Barkly downs country) | -$1,362,000 | never | 0 | n/a |
+| Phosphorus supplement, deficient-country response | +$904,000 | 8 | 8,200 | -$110 |
+| **Sell all steers at 3, 13 c/kg less** | -$276,000 | never | -200 | intensity rises |
+| Sell all steers at 3, same $/kg | +$125,000 | 3 | -200 | intensity rises |
+| **Fertility-selected bulls, +4 points conception** | +$271,000 | 11 | 800 | -$338 |
+| Fertility-selected bulls, +6 points | +$454,000 | 10 | 1,200 | -$379 |
+| **Cull all empty cows (S1)** | -$104,000 | never | 4,500 | +$23 |
+| **Feed first-calf heifers before calving** | -$575,000 | never | 100 | +$6,047 |
+| Halve female deaths, at $13.16 per female a year | +$998,000 | 3 | 7,400 | -$135 |
+| Halve calf loss, at $13.16 per female a year | +$43,000 | 15 | 1,900 | -$22 |
+
+Annualised NPV includes the change in year-30 herd value. A negative cost per tonne means the change pays for itself. The two "halve" rows have no proven method or cost; the cost shown is the middle of the Katherine range, and the break-even cost is the more useful figure: $35.06 per female a year for female deaths and $14.35 for calf loss.
+
+**What this means.**
+
+- **Test before supplementing phosphorus.** On the Barkly the published trial found no response, so feeding it costs about $1.4 million a year. Where soil and blood tests show deficiency it is one of the best changes here.
+- **Bulls are the cheapest proven step.** The gain is slow because daughters first join in year 4, but there is no large deficit.
+- **Holding steers longer is a price bet, not an emissions measure.** It makes money only if heavier steers keep the same price per kg, and it raises emissions intensity, because breeders give way to steers on the same AE.
+- **Culling all empties is the only case with a small positive cost per tonne**, about $23, below the $37.75 reference carbon price. Under the closed ACCU method's 4% baseline discount it rises to about $131.
+
+**How abatement is counted (I16).** Each year, avoided t CO2e = S0 emissions intensity x the case's liveweight produced, less the case's emissions, on the full on-farm boundary (AR5). That follows the closed beef herd management method (sections 19 and 21 of the 2015 Determination). Cost per tonne = minus the annualised NPV divided by the annualised tonnes avoided. No carbon income is counted, because the method is closed to new projects; the carbon price is a reference line only. The marginal abatement cost curve is in `data/processed/fact_macc.csv` and on the workbook's Interventions sheet.
+
+**Not modelled:** selling steers younger (it loses money in the Katherine study), a heifer cull before mating, tail-end concentrates, legumes and stylo, herd segregation, home-bred bulls and floodplain agistment.
+
+## How it was analysed
+
+| Method | Business question it answers | Where | Checked against |
+|---|---|---|---|
+| Cohort herd model at a fixed carrying capacity | How much liveweight and margin a herd makes on 50,000 AE | `model.py`; register H, M, F | Cash Cow weaning rates and Barkly liveweight per AE (V01 to V03) |
+| National inventory emissions equations (DCCEEW, Northern Territory defaults) | What the herd emits, by source, and its emissions intensity | `emissions.py`, `benchmarks.py`; E, N, D | Three published intensity studies, each on its own basis (V04 to V06) |
+| Sequential decomposition | How much of the change comes from breeding and how much from culling | `decompose.py` | The two effects add to the S0 to S3 total (tested) |
+| Discounted cash flow with phase-in | What a change is worth after time; the most a program can cost per breeder | `econ.py`; R | Phase-in, prices and discount rate in the sensitivity tests |
+| 30-year year-by-year herd engine, as in Investan | What happens during the transition: cash dips, herd dips, peak deficit, payback | `dynamic.py`; Y | Published Northern Gulf cases, within about $150 a year (V07, V08) |
+| Intervention library and marginal abatement cost curve | Which specific changes pay, and the cost per tonne of CO2e avoided | `interventions.py`; I | Published Katherine cases: 12 of 12 the same direction, rank correlation 0.98 (V09, V10) |
+| One-at-a-time sensitivity and stress tests | Which inputs could change the answer | `sens.py`, `stress.py`; T | The S3 gain stays positive in every one-at-a-time test ($2.6 million to $3.9 million a year) |
+| Records checker with 95% confidence intervals | Whether station records are good enough to calibrate the model | `records.py` | Synthetic muster records with planted errors |
+| Assumptions register | Where every number comes from, and whether it is sourced, derived or assumed | [docs/assumptions_register.md](docs/assumptions_register.md) | A test fails if a parameter in the code has no register row |
+
+The checks against published studies test the engine, not the Barkly inputs: the Northern Gulf and Katherine herds are rebuilt from their reports and run through the same code. The Katherine phosphorus case is the largest gap (32% above the published value); see [the Katherine check](#checking-against-a-second-published-study-katherine).
 
 ![How model inputs flow to liveweight, emissions, gross margin and emissions intensity](docs/diagrams/01-parameter-flow.png)
+
+## What it cannot tell you yet
+
+- **No real station data:** the inputs are regional medians and published trials, and the model is not calibrated to any property. The results show direction and size, not a forecast for one station.
+- **No drought years:** every year has the same rainfall and prices, so the cash dips and payback years are for an average run of seasons.
+- **No cost for two of the changes:** halving female deaths or calf loss has no proven method, so the model gives the most a program could cost, not what it would cost.
+- **Responses come from other regions:** the phosphorus and bull responses are from trials elsewhere; only the phosphorus no-response case is from the Barkly.
+- **Emissions module not cross-checked:** it has not yet been run against the official herd management calculator, and nitrous oxide is lower than one published study.
+
+The next step is to calibrate with station records (see [calibrating](#calibrating-with-station-records)). The full list is under [limitations](#limitations).
+
+## The diagrams and what each explains
+
+| Diagram | What it shows | What it answers |
+|---|---|---|
+| [Project map](docs/diagrams/04-project-map.png) | The question, six levers, the herd engine, four outcomes, four decision tests and the answer | What the project does, in one picture |
+| [Intervention quadrant](docs/diagrams/05-intervention-quadrant.png) | Ten interventions by annualised NPV and tonnes of CO2e avoided a year | Which changes pay and cut emissions intensity, and which lose money |
+| [Decision order](docs/diagrams/06-decision-order.png) | Test for phosphorus, then station records, then bulls, then deaths and calf loss; what not to do | What a station would do first, and why |
+| [Parameter flow](docs/diagrams/01-parameter-flow.png) | Inputs grouped by source status, flowing through the model to the outcomes | How much of the model is sourced, derived or assumed |
+| [Same 100 cows](docs/diagrams/02-hundred-cows.png) | One year for 100 mature cows in S0 and S3 | Why the same cows turn off more calves and liveweight |
+| [Data lineage](docs/diagrams/03-data-lineage.png) | Published sources to the register, the model and the outputs | How every figure can be traced |
 
 ## Improving cow performance: what it is worth after costs and time
 
@@ -110,36 +185,6 @@ The engine was also run on the Katherine region starting herd in Chudleigh, Oxle
 | Feed first-calf heifers | -$70,000 | -$70,400 |
 
 All twelve have the same sign, and the rank correlation is 0.98. The phosphorus case is 32% high. An earlier version sold every steer at the oldest age and was 44% high; the report's turnoff tables split steers into two age groups (J13), and with that split the engine sells 902 and 1,209 steers a year against the published 903 and 1,209. The peak deficit is within 2% of the published figure, but payback comes in year 3 rather than year 2, because cumulative cash is still about $5,000 short at the end of year 2. The rest of the gap is not explained by the report: in the engine, lower deaths give about half of the yearly benefit, while the report says about a third (p.127), and the report does not give the case's year-by-year cash flow to compare. Female deaths run $8,000 to $12,000 a year high and gradual bull replacement 16% low. The direction and order of the cases are what the Barkly results rely on, not the exact amounts.
-
-## Which changes pay, and what they cost per tonne of CO2e
-
-`src/herd/interventions.py` (register I01 to I17) runs ten cases through the year-by-year engine against S0 for 30 years, at October 2026 prices (2019 costs moved by the ABS CPI, I17). Each case is a change a Barkly station could make, with its response, timing and cost taken from published trials.
-
-| Intervention (base cases in bold) | Annualised NPV | Payback year | Avoided t CO2e a year | Cost per t CO2e |
-|---|---|---|---|---|
-| **Phosphorus supplement, no response** (Barkly downs country) | -$1,362,000 | never | 0 | n/a |
-| Phosphorus supplement, deficient-country response | +$904,000 | 8 | 8,200 | -$110 |
-| **Sell all steers at 3, 13 c/kg less** | -$276,000 | never | -200 | intensity rises |
-| Sell all steers at 3, same $/kg | +$125,000 | 3 | -200 | intensity rises |
-| **Fertility-selected bulls, +4 points conception** | +$271,000 | 11 | 800 | -$338 |
-| Fertility-selected bulls, +6 points | +$454,000 | 10 | 1,200 | -$379 |
-| **Cull all empty cows (S1)** | -$104,000 | never | 4,500 | +$23 |
-| **Feed first-calf heifers before calving** | -$575,000 | never | 100 | +$6,047 |
-| Halve female deaths, at $13.16 per female a year | +$998,000 | 3 | 7,400 | -$135 |
-| Halve calf loss, at $13.16 per female a year | +$43,000 | 15 | 1,900 | -$22 |
-
-Annualised NPV includes the change in year-30 herd value. A negative cost per tonne means the change pays for itself. The two "halve" rows have no proven method or cost; the cost shown is the middle of the Katherine range, and the break-even cost is the more useful figure: $35.06 per female a year for female deaths and $14.35 for calf loss.
-
-**What this means.**
-
-- **Test before supplementing phosphorus.** On the Barkly the published trial found no response, so feeding it costs about $1.4 million a year. Where soil and blood tests show deficiency it is one of the best changes here.
-- **Bulls are the cheapest proven step.** The gain is slow because daughters first join in year 4, but there is no large deficit.
-- **Holding steers longer is a price bet, not an emissions measure.** It makes money only if heavier steers keep the same price per kg, and it raises emissions intensity, because breeders give way to steers on the same AE.
-- **Culling all empties is the only case with a small positive cost per tonne**, about $23, below the $37.75 reference carbon price. Under the closed ACCU method's 4% baseline discount it rises to about $131.
-
-**How abatement is counted (I16).** Each year, avoided t CO2e = S0 emissions intensity x the case's liveweight produced, less the case's emissions, on the full on-farm boundary (AR5). That follows the closed beef herd management method (sections 19 and 21 of the 2015 Determination). Cost per tonne = minus the annualised NPV divided by the annualised tonnes avoided. No carbon income is counted, because the method is closed to new projects; the carbon price is a reference line only. The marginal abatement cost curve is in `data/processed/fact_macc.csv` and on the workbook's Interventions sheet.
-
-**Not modelled:** selling steers younger (it loses money in the Katherine study), a heifer cull before mating, tail-end concentrates, legumes and stylo, herd segregation, home-bred bulls and floodplain agistment.
 
 ## Emissions boundary and benchmarks
 
@@ -218,7 +263,7 @@ Emissions in this table are enteric methane only, for comparison with earlier ve
 | Liveweight produced per AE (kg) | +15 | +2 | +17 |
 | Emissions intensity (kg CO2e per kg liveweight) | -1.8 | -0.2 | -2.0 |
 
-Figures are rounded, so the parts may not add exactly to the totals in Key findings.
+Figures are rounded, so the parts may not add exactly to the totals in the five business conclusions.
 
 Almost all of the gain comes from better breeding performance (reproduction and breeder survival): about 90% of the liveweight and emissions intensity gains, and all of the gross margin gain (culling all empties slightly reduces it). Culling policy matters less as fertility improves: culling all empty cows adds 5 kg of liveweight per AE at median performance but 2 kg at achievable performance, because there are about half as many empty cows.
 
