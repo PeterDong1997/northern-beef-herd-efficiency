@@ -15,3 +15,10 @@ Stage 2 files:
 - `fact_dynamic_appraisal.csv`: S1 to S3 from the year-by-year engine beside the stage 1 ramp, with and without the change in year-30 herd value.
 - `fact_dynamic_path.csv`: year-by-year AE, breeders joined, weaners, heifer shortfall and the change in net cash flow for S1 to S3, with S0 alongside.
 - `fact_dynamic_reproduction.csv`: the engine's results for the published Northern Gulf cases (calf loss, first-calf heifer feeding) beside the report's values (V07, V08).
+
+Stage 3 files:
+
+- `fact_interventions.csv`: each Barkly intervention case against S0 over 30 years: annualised NPV, peak deficit, payback, IRR, break-even cost where the method is unknown, and annualised emissions avoided and cost per tonne (I16), with and without the method's 4% baseline discount.
+- `fact_macc.csv`: the marginal abatement cost curve. Only cases that avoid emissions, cheapest first; each bar's width is its annualised t CO2e avoided. The carbon price column is a reference line only: the herd management method closed in September 2025, so no credits are counted.
+- `fact_intervention_years.csv`: year by year for each case: AE, breeders joined (case and S0), weaning rate, change in net cash flow, cumulative balance with interest, and emissions avoided.
+- `fact_intervention_validation.csv`: the engine's results for the twelve published Katherine cases beside the report's values, with sign and rank checks (V10).

@@ -5,9 +5,9 @@ Run: .venv/bin/python -m herd.workbook
 All figures are modelled data for a representative enterprise. Every result in
 the workbook is an Excel formula, with two exceptions that are labelled as such:
 the Python reference values on the Checks sheet, which exist to be compared with,
-and the Year by year sheet, which holds values written by the year-by-year engine
-(src/herd/dynamic.py) because a 30-year cohort projection is not practical as
-live formulas.
+and the Year by year and Interventions sheets, which hold values written by the
+year-by-year engine (src/herd/dynamic.py, src/herd/interventions.py) because a
+30-year cohort projection is not practical as live formulas.
 Register IDs used here: M, H, F, E (model), T01 to T04 (stress test),
 K01 to K06 (cost items) and X01 (check tolerance).
 """
@@ -21,10 +21,10 @@ from openpyxl.utils import get_column_letter as L
 from openpyxl.workbook.defined_name import DefinedName
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from herd import dynamic, econ, practice, stress
+from herd import dynamic, econ, interventions, practice, stress
 from herd import emissions as em
 from herd.decompose import decompose
-from herd.model import ACHIEVABLE, BASE, LWG, SCENARIOS, W, run
+from herd.model import ACHIEVABLE, BASE, DCCEEW_CLASSES, LWG, SCENARIOS, W, run
 
 OUT = Path(__file__).resolve().parents[2] / "model" / "herd_efficiency_model.xlsx"
 BANNER = ("SIMULATED / REPRESENTATIVE DATA: modelled for a representative Barkly breeding "
@@ -32,15 +32,15 @@ BANNER = ("SIMULATED / REPRESENTATIVE DATA: modelled for a representative Barkly
 TOLERANCE = 0.001   # X01
 CODES = [s.name.split()[0] for s in SCENARIOS]          # S0 S1 S2 S3 NF
 SEASONS = ["spring", "summer", "autumn", "winter"]
-CLASSES = list(W)   # bull_gt1, cow_lt1, cow_1_2, cow_2_3, cow_gt3, steer_lt1, steer_1_2
+CLASSES = list(DCCEEW_CLASSES)   # bull_gt1, cow_lt1, cow_1_2, cow_2_3, cow_gt3, steer_lt1, steer_1_2
 CLASS_LABEL = {
     "bull_gt1": "Bulls over 1 year", "cow_lt1": "Female weaners (under 1)",
     "cow_1_2": "Females 1 to 2 years", "cow_2_3": "Cows 2 to 3 years",
     "cow_gt3": "Cows over 3 years", "steer_lt1": "Male weaners (under 1)",
     "steer_1_2": "Steers 1 to 2 years",
 }
-SHEET_ORDER = ["Summary", "Inputs", "Model", "Scenarios", "Emissions", "Economics", "Year by year", "Costs",
-               "Stress test", "Checks", "Practice data"]
+SHEET_ORDER = ["Summary", "Inputs", "Model", "Scenarios", "Emissions", "Economics", "Year by year", "Interventions",
+               "Costs", "Stress test", "Checks", "Practice data"]
 MAX_AGE = 12        # cohort rows run from age 2 to 12; cull age is limited to 3 to 12
 
 # ---------------------------------------------------------------- styles
@@ -912,7 +912,7 @@ def build_economics(wb, R):
 
 
 # ---------------------------------------------------------------- Year by year (values from herd.dynamic)
-YBY_NOTE = ("VALUES, NOT FORMULAS: written by the year-by-year engine (src/herd/dynamic.py, register Y01 to Y06) "
+YBY_NOTE = ("VALUES, NOT FORMULAS: written by the year-by-year engine (src/herd/dynamic.py, register Y01 to Y08) "
             "when the workbook is built. Inputs on this workbook do not change them; rebuild after changing the model.")
 YBY_CODES = ("S1", "S2", "S3")
 YBY_PATH = [("ae", "AE"), ("breeders_joined", "breeders joined"), ("weaners", "weaners"),
@@ -1016,6 +1016,105 @@ def build_year_by_year(wb):
     chart.height, chart.width = 9, 18
     ws.add_chart(chart, f"J{5}")
     return {"summary_first": 7, "repro_first": r0 + 2, "path_header": t0, "years": len(years)}
+
+
+INT_NOTE = ("VALUES, NOT FORMULAS: written by the intervention library (src/herd/interventions.py, register I01 to I17 "
+            "and J01 to J12) when the workbook is built. Inputs on this workbook do not change them; rebuild after "
+            "changing the model.")
+INT_COLUMNS = [("Intervention", None, None), ("Case", "case_type", None), ("Register", "register_ids", None),
+               ("Annualised NPV ($ per year)", "annualised_npv", NUM0),
+               ("Peak deficit with 5% interest ($)", "peak_deficit", NUM0),
+               ("Payback year", "payback_year", "0"),
+               ("Break-even cost ($ per female a year)", "break_even_per_female_yr", MONEY),
+               ("Avoided t CO2e per year (annualised)", "annualised_avoided_t", NUM0),
+               ("Cost of abatement ($ per t CO2e)", "cost_per_t", NUM0),
+               ("Cost per t with the 4% baseline discount", "cost_per_t_with_4pc_discount", NUM0),
+               ("Emissions intensity, year 30 (kg CO2e per kg)", "intensity_year30_kg_per_kg", NUM2)]
+
+
+def build_interventions(wb):
+    """Static values: Barkly intervention cases, abatement cost curve and the Katherine check."""
+    ws = wb.create_sheet("Interventions")
+    last = len(INT_COLUMNS)
+    banner(ws, "Interventions: what each change returns, and what it costs to avoid a tonne of CO2e", None, last)
+    put(ws, "A3", INT_NOTE, F_BANNER, fill=FILL_BANNER)
+    for c in range(2, last + 1):
+        ws.cell(row=3, column=c).fill = FILL_BANNER
+    widths(ws, {"A": 50, "B": 14, "C": 16, **{L(4 + i): 15 for i in range(last - 3)}})
+
+    rows = interventions.macc_rows()
+    section(ws, 5, "A. Barkly interventions against S0, 50,000 AE, October 2026 prices, 30 years at 5% "
+            "(fact_interventions.csv)", last)
+    header(ws, 6, [c[0] for c in INT_COLUMNS])
+    ws.row_dimensions[6].height = 54
+    for i, r in enumerate(rows):
+        rr = 7 + i
+        put(ws, f"A{rr}", r["intervention"], F_BOLD if r["case_type"] == "base" else F_BASE)
+        for j, (_lab, key, fmt) in enumerate(INT_COLUMNS[1:], start=2):
+            v = r[key]
+            if isinstance(v, float) and v != v:   # NaN: no emissions avoided
+                v = "n/a"
+            if key == "payback_year" and v is None:
+                v = "never"
+            put(ws, f"{L(j)}{rr}", v, fmt=fmt if not isinstance(v, str) else None)
+    rr = 7 + len(rows)
+    notes = ["Avoided t CO2e = S0 emissions intensity x the case's liveweight produced, less the case's emissions, each "
+             "year (I16). Cost per t = minus the annualised NPV / annualised avoided t: a negative cost means the change "
+             "pays for itself.",
+             "No carbon income is counted. The beef herd management method closed on 30 September 2025; the carbon "
+             f"price of ${interventions.BASE.accu_price:.2f} (C01) is a reference line only.",
+             "Break-even cost: the most a method can cost per female a year before the change loses money. No proven "
+             "method or cost exists for halving deaths or calf loss (I14, I15)."]
+    for k, text in enumerate(notes):
+        put(ws, f"A{rr + k}", text, F_NOTE)
+
+    # B. MACC bars, cheapest first
+    m0 = rr + len(notes) + 2
+    section(ws, m0, "B. Abatement cost curve: cases that avoid emissions, cheapest first (fact_macc.csv)", last)
+    header(ws, m0 + 1, ["Intervention", "Cost ($ per t CO2e)", "Avoided t CO2e per year", "Cumulative t CO2e"])
+    ws.row_dimensions[m0 + 1].height = 30
+    curve = sorted((r for r in rows if r["annualised_avoided_t"] > 0), key=lambda r: r["cost_per_t"])
+    cum = 0.0
+    for i, r in enumerate(curve):
+        cum += r["annualised_avoided_t"]
+        rr = m0 + 2 + i
+        put(ws, f"A{rr}", r["intervention"])
+        put(ws, f"B{rr}", r["cost_per_t"], fmt=NUM0)
+        put(ws, f"C{rr}", r["annualised_avoided_t"], fmt=NUM0)
+        put(ws, f"D{rr}", cum, fmt=NUM0)
+    m_last = m0 + 1 + len(curve)
+    put(ws, f"A{m_last + 1}", "Bars are drawn at equal width here; in Power BI use the avoided tonnes as the bar width.",
+        F_NOTE)
+    chart = BarChart()
+    chart.type = "bar"
+    chart.title = "Cost of abatement, $ per t CO2e (negative = pays for itself)"
+    chart.add_data(Reference(ws, min_col=2, min_row=m0 + 1, max_row=m_last), titles_from_data=True)
+    chart.set_categories(Reference(ws, min_col=1, min_row=m0 + 2, max_row=m_last))
+    chart.legend = None
+    chart.height, chart.width = 9, 18
+    ws.add_chart(chart, f"F{m0}")
+
+    # C. Katherine check
+    k0 = max(m_last + 3, m0 + 20)
+    section(ws, k0, "C. Checking the engine against a published study: Katherine starting herd, 7,400 AE, 2019 prices "
+            "(register J01 to J12, V09, V10)", last)
+    header(ws, k0 + 1, ["Case", "Report annualised ($)", "Engine annualised ($)", "Gap ($)", "Same sign",
+                        "Report rank", "Engine rank"])
+    ws.row_dimensions[k0 + 1].height = 30
+    krows = interventions.katherine_rows()
+    for i, r in enumerate(krows):
+        rr = k0 + 2 + i
+        put(ws, f"A{rr}", r["case"])
+        for col, key in zip("BCD", ("published_annualised_npv", "model_annualised_npv", "gap")):
+            put(ws, f"{col}{rr}", r[key], fmt=NUM0)
+        put(ws, f"E{rr}", "yes" if r["same_sign"] else "no")
+        put(ws, f"F{rr}", r["published_rank"], fmt="0")
+        put(ws, f"G{rr}", r["model_rank"], fmt="0")
+    rr = k0 + 2 + len(krows)
+    put(ws, f"A{rr}", "Report values: Table 2 and section 6 of Chudleigh, Oxley and Bowen (2019) [S22]. The test is the "
+        "direction and ranking of the cases, not the exact amount; see the README for the larger gaps.", F_NOTE)
+    ws.freeze_panes = "B7"
+    return {"cases_first": 7, "macc_first": m0 + 2, "katherine_first": k0 + 2}
 
 
 def stage1_reference():
@@ -1489,6 +1588,7 @@ def build(path=OUT):
     EM = build_emissions(wb, R, refs)
     X = build_economics(wb, R)
     build_year_by_year(wb)
+    build_interventions(wb)
     C = build_costs(wb, R, S)
     ST = build_stress(wb, R, C)
     build_checks(wb, R, S, EM, X)

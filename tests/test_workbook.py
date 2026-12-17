@@ -17,13 +17,14 @@ from herd import workbook
 from herd.model import SCENARIOS
 from herd.practice import make_practice_records
 from herd.workbook import RESULTS, TOLERANCE
-from herd import dynamic, econ, stress
+from herd import dynamic, econ, interventions, stress
 from herd import emissions as em
 from herd.model import run
 
 ROOT = workbook.OUT.parents[1]
 REGISTER = ROOT / "docs" / "assumptions_register.md"
-SHEETS = ["Summary", "Inputs", "Model", "Scenarios", "Emissions", "Economics", "Year by year", "Costs", "Stress test",
+SHEETS = ["Summary", "Inputs", "Model", "Scenarios", "Emissions", "Economics", "Year by year", "Interventions", "Costs",
+          "Stress test",
           "Checks", "Practice data"]
 # Functions that exist in both Excel 365 and LibreOffice without a prefix.
 ALLOWED_FUNCTIONS = {"ABS", "AND", "AVERAGE", "COUNTIF", "EXP", "IF", "INDEX", "ISNUMBER", "MATCH", "MAX", "MIN",
@@ -180,6 +181,21 @@ def test_year_by_year_is_labelled_values_and_matches_engine(built):
     s3_cum = {p["year"]: p["cumulative_with_interest"] for p in paths if p["scenario"] == "S3"}
     last_col = 4 + 3 * len(workbook.YBY_PATH)
     assert ws.cell(row=header + econ.YEARS, column=last_col).value == pytest.approx(s3_cum[econ.YEARS])
+
+
+def test_interventions_sheet_is_labelled_values_and_matches_library(built):
+    ws = load_workbook(built)["Interventions"]
+    assert "SIMULATED" in ws["A1"].value and ws["A3"].value.startswith("VALUES, NOT FORMULAS")
+    assert not any(isinstance(c.value, str) and c.value.startswith("=") for row in ws.iter_rows() for c in row)
+    rows = interventions.macc_rows()
+    for i, rec in enumerate(rows):
+        assert ws.cell(row=7 + i, column=1).value == rec["intervention"]
+        assert ws.cell(row=7 + i, column=4).value == pytest.approx(rec["annualised_npv"])
+    col_a = {ws.cell(row=r, column=1).value: r for r in range(7, ws.max_row + 1)}   # Katherine rows come last
+    for rec in interventions.katherine_rows():
+        r = col_a[rec["case"]]
+        assert ws.cell(row=r, column=3).value == pytest.approx(rec["model_annualised_npv"])
+        assert ws.cell(row=r, column=5).value == "yes"
 
 
 # ---------------------------------------------------------------- recalculated with LibreOffice

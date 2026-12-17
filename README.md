@@ -1,10 +1,12 @@
-# Northern beef herd efficiency: productivity, emissions intensity and carbon value
+# Northern beef breeding decisions: herd performance, interventions, emissions and carbon
 
-**With carrying capacity fixed, better breeder performance lifts liveweight output and cuts emissions intensity, while total emissions barely change.**
+A decision framework for a northern breeding station: which herd changes pay once costs and time are counted, what each one does to emissions, and what it costs to avoid a tonne of CO2e.
+
+**With carrying capacity fixed, better breeder performance lifts liveweight output and cuts emissions intensity, while total emissions barely change. Most of the changes that cut emissions intensity also make money; the ones that lose money do so because of the herd change, not the carbon.**
 
 All figures are modelled data for a representative breeding station on the Barkly Tableland. They do not describe any real business's performance.
 
-**Scope:** the model covers on-farm (scope 1) livestock and fuel emissions: enteric methane, manure methane, nitrous oxide from dung and urine, and diesel. It leaves out supplement, purchased inputs, land use and soil carbon. Scenario tables compare steady states; a 30-year year-by-year herd engine checks the transition and reproduces a published Northern Gulf case. There are no drought years. It is not calibrated to any property, and it is not a complete life cycle assessment or a natural capital assessment. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values.
+**Scope:** the model covers on-farm (scope 1) livestock and fuel emissions: enteric methane, manure methane, nitrous oxide from dung and urine, and diesel. It leaves out supplement, purchased inputs, land use and soil carbon. Scenario tables compare steady states; a 30-year year-by-year herd engine follows the transition, prices ten specific interventions, and is checked against published Northern Gulf and Katherine studies. There are no drought years. It is not calibrated to any property, and it is not a complete life cycle assessment or a natural capital assessment. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values.
 
 An Excel version with a cost and net benefit calculator is in [model/herd_efficiency_model.xlsx](model/herd_efficiency_model.xlsx); see the [workbook walkthrough](docs/excel_walkthrough.md).
 
@@ -28,7 +30,9 @@ Baseline (S0) compared with achievable breeding performance plus culling all emp
 - **Total emissions barely change:** they rise 0.6%, because the property stays fully stocked.
 - **Enteric methane dominates:** across all on-farm sources, S0 emits about 89,200 t CO2e a year (16.2 kg CO2e per kg liveweight). Enteric methane is 95% of it; manure methane, nitrous oxide and diesel together are 5%.
 - **The gain is worth about $87 per breeder per year, after time:** phased in over 10 years and discounted at 5%, the S3 change is worth $36 million over 30 years. A station could spend up to about $87 per breeder per year on everything needed to reach it before it stops paying. Waiting for the herd to respond removes about 27% of the value.
-- **Following the herd year by year trims that a little:** the transition engine, which holds back heifers while numbers rebuild, puts S3 at about $83 per breeder per year. The same engine reproduces a published Northern Gulf calf-loss case to within about $1,000 a year.
+- **Following the herd year by year trims that a little:** the transition engine puts S3 at about $83 per breeder per year. The same engine reproduces a published Northern Gulf calf-loss case to within about $150 a year, and gives the same direction for all twelve cases in a published Katherine study.
+- **Specific interventions, priced:** on Barkly downs country, phosphorus supplement is the costliest mistake ($1.4 million a year lost if the country is not deficient). Fertility-selected bulls pay and cut intensity (+$0.27 million a year, payback in year 11). Halving female deaths is worth up to $35 per female a year, and halving calf loss up to $14, before either stops paying; no proven method exists for either.
+- **Cost of abatement:** culling all empty cows avoids about 4,500 t CO2e a year at about $23 a tonne, the only case here with a positive cost below the $37.75 reference carbon price. Holding steers a year longer raises intensity even when it makes money.
 - **Holding total emissions flat costs little:** if carrying capacity is trimmed so total emissions stay at the S0 level, S3 keeps about 97% of its gross margin gain.
 - **Carbon value is small:** on an illustrative intensity basis, about 12,700 t CO2e, worth about $0.48 million at $37.75 per ACCU, against a $3.2 million gain in gross margin. On an absolute basis it is zero. No ACCU method is open to new herd management projects today, although projects already registered under the closed method can still earn credits during their crediting period. The intensity-basis figure follows the logic of the expired method, but the new method is expected to emphasise direct, verifiable methane abatement, so herd efficiency may be credited differently or not at all.
 
@@ -58,17 +62,19 @@ The table above ramps the steady-state gain. The year-by-year engine in the next
 
 ## Year by year: the herd in transition
 
-`src/herd/dynamic.py` (register Y01 to Y06) projects the herd one year at a time for 30 years: cows by age, weaners, yearlings, steers and bulls, with sales and costs each year. Each year it joins the number of heifers that the new settings need, never goes over 50,000 AE, and runs short when there are not enough heifers yet. Held at constant settings it gives exactly the stage 1 steady state for every scenario (tested).
+`src/herd/dynamic.py` (register Y01 to Y08) projects the herd one year at a time for 30 years: cows by age, weaners, yearlings, steers and bulls, with sales and costs each year. Each year it joins the number of heifers that the new settings need and never goes over 50,000 AE; when the herd would go over, it sells the oldest cows first, then joins fewer heifers. Held at constant settings it gives exactly the stage 1 steady state for every scenario (tested).
 
 | Change from S0 | Stage 1 ramp, annualised NPV | Year-by-year engine, annualised NPV | Engine as share of ramp | Lowest AE in transition |
 |---|---|---|---|---|
-| S1: cull all empty cows | -$157,000 | -$122,000 | 78% of the loss | 48,800 |
-| S2: achievable performance | +$2.40 million | +$2.24 million | 94% | 49,500 |
-| S3: achievable performance, cull all empties | +$2.35 million | +$2.25 million | 96% | 49,700 |
+| S1: cull all empty cows | -$157,000 | -$80,000 | 51% of the loss | 49,600 |
+| S2: achievable performance | +$2.40 million | +$2.25 million | 94% | 49,800 |
+| S3: achievable performance, cull all empties | +$2.35 million | +$2.24 million | 95% | 49,975 |
 
-Engine figures leave out the change in year-30 herd value; with it, S3 is +$2.28 million. The S3 break-even falls from $87 to about $83 per breeder per year.
+Engine figures leave out the change in year-30 herd value; with it, S1 is -$104,000 and S3 is +$2.28 million. The S3 break-even falls from $87 to about $83 per breeder per year.
 
-**What the transition shows.** Better breeding needs more replacement heifers at first, and the herd runs a few hundred AE under capacity in 10 of the first 12 years while they come through. Culling every empty cow (S1) brings in about $1.2 million in year 1 from the extra cows sold, then loses money in every year from year 5, because fewer cows are left to breed replacements. The cash looks good early and the decision is still a loss.
+**What the transition shows.** Culling every empty cow (S1) brings in extra cash in years 1 to 4 (up to $0.5 million in year 2) from the extra cows sold, then loses money in every year from year 5, because fewer cows are left to breed replacements; the herd dips to about 49,600 AE in year 7. The cash looks good early and the decision is still a loss. Better breeding (S2, S3) dips under 50,000 AE only briefly in years 2 and 3.
+
+**Change in stage 3.** Until version 1.3 of the register the engine held back heifers before selling cows when the herd was over capacity. That left long gaps in the herd's age structure when a change added AE in year 1, so stage 3 changed the rule to sell the oldest cows first (Y01). S1 moved from -$122,000 to -$80,000 a year; S2 and S3 changed by less than 1%.
 
 ### Reproducing a published case
 
@@ -76,19 +82,64 @@ The engine was run on the published Northern Gulf section 5 base herd [S17] (1,5
 
 | Halve calf loss (Table 82, 2019 prices) | Report: NPV / annualised | Engine: NPV / annualised |
 |---|---|---|
-| $5 per female a year | $80,900 / $5,300 | $96,800 / $6,300 |
-| $7.50 per female a year | $35,000 / $2,300 | $51,100 / $3,300 |
-| $10 per female a year | -$11,000 / -$700 | $5,400 / $400 |
-| $50,000 once | $125,000 / $8,100 | $140,700 / $9,200 |
-| $75,000 once | $101,300 / $6,600 | $116,900 / $7,600 |
-| $100,000 once | $77,500 / $5,000 | $93,100 / $6,100 |
-| Feed first-calf heifers (Table 80) | -$53,500 / -$3,500 | -$98,500 / -$6,400 |
+| $5 per female a year | $80,900 / $5,300 | $82,600 / $5,400 |
+| $7.50 per female a year | $35,000 / $2,300 | $36,600 / $2,400 |
+| $10 per female a year | -$11,000 / -$700 | -$9,300 / -$600 |
+| $50,000 once | $125,000 / $8,100 | $126,800 / $8,300 |
+| $75,000 once | $101,300 / $6,600 | $103,000 / $6,700 |
+| $100,000 once | $77,500 / $5,000 | $79,200 / $5,200 |
+| Feed first-calf heifers (Table 80) | -$53,500 / -$3,500 | -$101,300 / -$6,600 |
 
 **Why they differ.**
 
-- **Calf loss: about $1,000 a year too high in every column.** The cost side matches: each extra $2.50 per female costs $45,700 of NPV here and $45,900 in the report. The gap is in the benefit, mostly timing. This engine counts a calf in the year its dam is mated, a year earlier than Breedcow; starting the benefit a year later cuts the gap to about $200 a year. Break-even is $10.30 per female here and about $9.40 in the report, so the $10 column lands just above zero instead of just below.
-- **First-calf heifer feeding: same answer, bigger loss.** Both say it never pays back. The engine feeds 108 pregnant heifers, not 100, and nets only 3 extra calves a year, not 7, because the extra calves take up carrying capacity that cows would otherwise use.
-- **Same direction in six of seven cases; all within the same order of magnitude.** The seventh ($10) sits on the break-even line in both.
+- **Calf loss: within about $70 to $150 a year.** The cost side matches: each extra $2.50 per female costs $45,900 of NPV here and $45,900 to $46,000 in the report. Break-even is about $9.50 per female here and about $9.40 in the report. The engine still counts a calf in the year its dam is mated, a year earlier than Breedcow (Y05).
+- **First-calf heifer feeding: same answer, bigger loss.** Both say it never pays back. The engine's loss is about twice the report's, mainly because the extra calves take up carrying capacity that cows would otherwise use.
+- **Same direction in all seven cases.**
+
+### Checking against a second published study: Katherine
+
+The engine was also run on the Katherine region starting herd in Chudleigh, Oxley and Bowen (2019) [S22] (7,400 AE, weaning 54.67%; register J01 to J12). Its settled herd mates 4,722 breeders and weans 2,582 calves, as the report does, with gross margin within 0.3%. The twelve published cases were then rerun:
+
+| Case (2019 prices) | Report annualised | Engine annualised |
+|---|---|---|
+| Fix phosphorus deficiency | $332,200 | $477,800 |
+| Halve female deaths, $5 / $10 / $20 per female | $63,700 / $31,000 / -$34,300 | $72,000 / $40,500 / -$22,500 |
+| Fertility-selected bulls, gradual / all in year 1 | $46,300 / $22,500 | $38,800 / $23,800 |
+| Halve calf loss, $5 / $10 / $15 per female | $38,600 / $12,400 / -$13,600 | $36,500 / $11,600 / -$13,400 |
+| Sell all steers at 3, same $/kg / 10 c/kg less | -$2,100 / -$42,200 | -$8,800 / -$50,300 |
+| Feed first-calf heifers | -$70,000 | -$70,400 |
+
+All twelve have the same sign, and the rank correlation is 0.98. The phosphorus case is 44% high: the engine's deficient and fed herds are rebuilt from the report's tables (J10) and the published case uses herd details not all given in the report. Female deaths run $8,000 to $12,000 a year high and gradual bull replacement 16% low. The direction and order of the cases are what the Barkly results rely on, not the exact amounts.
+
+## Which changes pay, and what they cost per tonne of CO2e
+
+`src/herd/interventions.py` (register I01 to I17) runs ten cases through the year-by-year engine against S0 for 30 years, at October 2026 prices (2019 costs moved by the ABS CPI, I17). Each case is a change a Barkly station could make, with its response, timing and cost taken from published trials.
+
+| Intervention (base cases in bold) | Annualised NPV | Payback year | Avoided t CO2e a year | Cost per t CO2e |
+|---|---|---|---|---|
+| **Phosphorus supplement, no response** (Barkly downs country) | -$1,362,000 | never | 0 | n/a |
+| Phosphorus supplement, deficient-country response | +$904,000 | 8 | 8,200 | -$110 |
+| **Sell all steers at 3, 13 c/kg less** | -$276,000 | never | -200 | intensity rises |
+| Sell all steers at 3, same $/kg | +$125,000 | 3 | -200 | intensity rises |
+| **Fertility-selected bulls, +4 points conception** | +$271,000 | 11 | 800 | -$338 |
+| Fertility-selected bulls, +6 points | +$454,000 | 10 | 1,200 | -$379 |
+| **Cull all empty cows (S1)** | -$104,000 | never | 4,500 | +$23 |
+| **Feed first-calf heifers before calving** | -$575,000 | never | 100 | +$6,047 |
+| Halve female deaths, at $13.16 per female a year | +$998,000 | 3 | 7,400 | -$135 |
+| Halve calf loss, at $13.16 per female a year | +$43,000 | 15 | 1,900 | -$22 |
+
+Annualised NPV includes the change in year-30 herd value. A negative cost per tonne means the change pays for itself. The two "halve" rows have no proven method or cost; the cost shown is the middle of the Katherine range, and the break-even cost is the more useful figure: $35.06 per female a year for female deaths and $14.35 for calf loss.
+
+**What this means.**
+
+- **Test before supplementing phosphorus.** On the Barkly the published trial found no response, so feeding it costs about $1.4 million a year. Where soil and blood tests show deficiency it is one of the best changes here.
+- **Bulls are the cheapest proven step.** The gain is slow because daughters first join in year 4, but there is no large deficit.
+- **Holding steers longer is a price bet, not an emissions measure.** It makes money only if heavier steers keep the same price per kg, and it raises emissions intensity, because breeders give way to steers on the same AE.
+- **Culling all empties is the only case with a small positive cost per tonne**, about $23, below the $37.75 reference carbon price. Under the closed ACCU method's 4% baseline discount it rises to about $131.
+
+**How abatement is counted (I16).** Each year, avoided t CO2e = S0 emissions intensity x the case's liveweight produced, less the case's emissions, on the full on-farm boundary (AR5). That follows the closed beef herd management method (sections 19 and 21 of the 2015 Determination). Cost per tonne = minus the annualised NPV divided by the annualised tonnes avoided. No carbon income is counted, because the method is closed to new projects; the carbon price is a reference line only. The marginal abatement cost curve is in `data/processed/fact_macc.csv` and on the workbook's Interventions sheet.
+
+**Not modelled:** selling steers younger (it loses money in the Katherine study), a heifer cull before mating, tail-end concentrates, legumes and stylo, herd segregation, home-bred bulls and floodplain agistment.
 
 ## Emissions boundary and benchmarks
 
@@ -128,6 +179,7 @@ The model sits below the Kimberley study mainly because of nitrous oxide: 1.6% o
 6. **Gross margin:** cattle sales less direct cattle costs and bull purchases.
 7. **Value over time:** phase each change in, then discount 30 years of it (`src/herd/econ.py`).
 8. **Year by year:** project the herd through the transition and compare two 30-year runs, as Investan does (`src/herd/dynamic.py`).
+9. **Interventions and abatement cost:** run each change through the engine, then divide its annualised NPV by the emissions it avoids (`src/herd/interventions.py`).
 
 ![One year for 100 mature cows in S0 and S3](docs/diagrams/02-hundred-cows.png)
 
@@ -174,7 +226,7 @@ Almost all of the gain comes from better breeding performance (reproduction and 
 
 ![Data lineage from published sources to the report](docs/diagrams/03-data-lineage.png)
 
-Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md). There are 54 parameter entries, excluding the test case and benchmarks: 24 **Sourced**, 17 **Derived**, 13 **Assumptions**. The herd, price, carbon and enteric methane entries (31) are shown in the first diagram; stage 1 added 23 for manure and nitrous oxide (N), diesel, supplement and live export (D) and the economic layer (R). Six published cost references (R07 to R12, adjusted to current dollars with the ABS CPI) are kept for comparison and are not model inputs. The Excel workbook adds stress test levels (T01 to T04), six cost items left blank for the user (K01 to K06) and a check tolerance (X01); they are counted separately.
+Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md). The Barkly model has 79 parameter entries, excluding the test case and benchmarks: 36 **Sourced**, 27 **Derived**, 16 **Assumptions**. The herd, price, carbon and enteric methane entries (31) are shown in the first diagram; stage 1 added 23 for manure and nitrous oxide (N), diesel, supplement and live export (D) and the economic layer (R); stage 2 added 8 for the year-by-year engine (Y); stage 3 added 17 for the interventions (I). Six published cost references (R07 to R12, adjusted to current dollars with the ABS CPI) are kept for comparison and are not model inputs. A further 32 entries describe the two published herds used only to check the engine: Northern Gulf (G01 to G20) and Katherine (J01 to J12). The Excel workbook adds stress test levels (T01 to T04), six cost items left blank for the user (K01 to K06) and a check tolerance (X01); they are counted separately.
 
 ## Validation
 
@@ -188,6 +240,8 @@ These checks compare model output with published benchmarks that are not model i
 | Liveweight per AE after improvement (S3) | 128 kg | 127.5 kg | 5% | Pass |
 
 The "before improvement" check is for plausibility only, because its target comes from a single property. Both weaning rates sit below their published figures.
+
+The year-by-year engine has two more checks against published Breedcow and Investan results (V07 to V10): the Northern Gulf cases and the Katherine cases above.
 
 ## Calibrating with station records
 
@@ -219,14 +273,24 @@ The conclusions are about **differences between scenarios**. Absolute profit is 
 - **Nitrous oxide is lower than one published study:** 1.6% of the total here against 9% in AN23111 (Kimberley). The cause is not yet identified.
 - **Diesel is a low estimate:** 14 L per AE was back-calculated from a published share; 37 L per AE raises S0 intensity from 16.2 to 16.8.
 - **Live export allocation:** splitting breeder emissions between steers and other sales by liveweight is a modelling choice.
-- **Implementation costs unknown:** the break-even cost says how much a program could cost, not what it would cost.
+- **Implementation costs unknown:** the break-even cost says how much a program could cost, not what it would cost. Halving female deaths or calf loss has no proven method.
+- **Intervention responses come from other regions:** the phosphorus response is from deficient country elsewhere, and the bull lift is scaled down from the Katherine study because the Barkly starts at higher fertility (I08). None is calibrated to Barkly trial data except the phosphorus no-response case.
+- **Older steer class is derived:** the DCCEEW Barkly defaults have no steers over 2, so their weights are carried forward one year (I07).
+- **Katherine gaps:** the phosphorus case is 44% higher than published, so treat the size of the deficient-country phosphorus result with caution.
 - **Carbon value:** illustrative only.
 - **Emissions module not yet cross-checked:** a next step is to validate it against the official Beef Cattle Herd Management Calculator (XLSX, updated 7 November 2024) published on the [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management).
+
+## Extending the framework to other livestock systems
+
+The parts that do not depend on cattle can be reused: the cohort engine (`dynamic.py`), the Investan-style appraisal (Y02), the abatement cost method (I16), the reproduction tests against published case studies, and the register rule that every number has a source. What changes for each system has not been built:
+
+- **Sheep (wool or meat):** dry sheep equivalents (DSE) instead of AE, the DCCEEW sheep methane equations, marking and weaning rates instead of pregnancy and calf loss, and wool income by age.
+- **Aquaculture (prawns, barramundi):** a crop or batch replaces the breeding cow, survival and feed conversion ratio replace reproduction, and the emissions boundary shifts from enteric methane to feed and pond energy. Pond area or biomass replaces AE as the capacity limit.
 
 ## Repository structure and how to run
 
 ```
-src/herd/        model, emissions, economics, year-by-year engine, benchmarks, CSV export, sensitivity
+src/herd/        model, emissions, economics, year-by-year engine, interventions, benchmarks, CSV export, sensitivity
 scripts/         synthetic muster record generator
 tests/           pytest checks
 data/processed/  generated CSVs of modelled data
@@ -249,6 +313,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/python -m herd.sens                        # sensitivity table, console only
 .venv/bin/python -m herd.econ                        # NPV, break-even and emissions cap, console only
 .venv/bin/python -m herd.dynamic                     # Northern Gulf base herd from the year-by-year engine
+.venv/bin/python -m herd.interventions               # Katherine check and the Barkly intervention table
 .venv/bin/python -m herd.workbook                    # rebuilds model/herd_efficiency_model.xlsx
 ```
 

@@ -42,13 +42,25 @@ The modelled gross margin gain is about $65 per AE, or about $3.2 million a year
 
 **These figures are before the cost of achieving the improvement** (pregnancy testing, supplementation, culling and genetics). The gain is the ceiling a program must pay back against, not a net return. The Excel workbook (`model/herd_efficiency_model.xlsx`, Costs sheet) takes your own costs and returns net benefit and the break-even cost; its Stress test sheet repeats the comparison at a lower cattle price and in a poor season.
 
+## Which changes to start with
+
+The year-by-year engine prices ten specific changes against the baseline over 30 years (October 2026 prices):
+
+- **Do not feed phosphorus without testing.** No response was found on Barkly downs country, so it would cost about $1.4 million a year. Where tests show deficiency it returns about $0.9 million a year.
+- **Fertility-selected bulls** return about $0.27 million a year with no large deficit, paying back in year 11.
+- **Halving female deaths or calf loss** pays only if a method costs less than about $35 or $14 per female a year; no proven method exists yet.
+- **Culling all empty cows on its own, holding steers to 3 years and feeding first-calf heifers** lose money at base prices.
+
+Per tonne of CO2e avoided, most changes that cut emissions intensity pay for themselves. Culling all empties costs about $23 a tonne. Holding steers longer raises intensity.
+
 ## Carbon
 
 On an absolute basis, the modelled carbon abatement is zero because total emissions do not fall. On an illustrative intensity basis, it is about 12,700 t CO2e a year, worth about $0.48 million at $37.75 per ACCU. This is not eligible revenue for a new project under any open method (projects already registered under the closed herd management method can still earn credits during their crediting period). The intensity-basis figure follows the logic of the closed method, but the new method is expected to emphasise direct, verifiable methane abatement, so herd efficiency may be credited differently or not at all.
 
 ## Key risks and limitations
 
-- **Steady state herd:** gains are phased in to full effect by year 10, but transition-year herd numbers, seasonal variability and drought are not modelled.
+- **No seasonal variation:** a year-by-year engine follows the herd through each change, but every year has the same rainfall and prices, and drought is not modelled.
+- **Intervention responses from other regions:** only the phosphorus no-response case comes from a Barkly trial.
 - **Representative, not calibrated:** results do not describe any real business's performance.
 - **Proxy regional values:** the Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values.
 - **Emissions boundary:** on-farm livestock and diesel emissions only (enteric methane is 95% of them). No supplement, purchased inputs, land use or soil carbon.
@@ -59,9 +71,9 @@ On an absolute basis, the modelled carbon abatement is zero because total emissi
 ## Recommended next steps
 
 1. **Calibrate with station records.** Station staff first compile and check several years of pregnancy test, mortality and weaning records by age class; then rerun the model.
-2. **Cost the interventions.** Obtain supplier quotes and station estimates, including labour, then estimate net return and payback.
+2. **Cost the interventions.** Obtain supplier quotes and station estimates, including labour, for the cases above, starting with bull replacement and soil and blood phosphorus tests.
 3. **Track the livestock method.** Assign one person to monitor government and MLA updates, then rerun the carbon estimate when the rules are published.
-4. **Build a transition model if a program is approved,** adding timing of improvements and seasonal scenarios.
+4. **Add seasonal and drought years** to the year-by-year engine before committing to a multi-year program.
 
 See [docs/operations_calendar.md](operations_calendar.md) for when each lever is applied in the station year, and [docs/data_capture_plan.md](data_capture_plan.md) for what to record.
 

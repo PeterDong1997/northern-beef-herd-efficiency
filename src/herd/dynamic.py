@@ -18,13 +18,14 @@ Northern Gulf herd is the published representative herd, used only to check the 
 Year timing (one model year, opening herd to opening herd):
 1. Heifers that turned 2 are either joined or sold. The number joined is the number that
    would hold the herd at the target AE once it settles under that year's settings (Y01),
-   like Dynama's culling targets. AE drifts off target while the herd adjusts.
+   like Dynama's culling targets. If the herd would go over the target AE, the oldest cows
+   are sold first, then fewer heifers are joined. AE drifts below target while the herd adjusts.
 2. Cows die, conceive, lose calves and wean; empties are culled at pregnancy test and
    cows of the maximum age are sold.
 3. Youngstock age one year. Steers are sold at 2, or a share is held and sold at 3.
 4. Bulls follow the number of cows joined.
 
-Register IDs: Y01 to Y06 (engine), G01 to G20 (Northern Gulf base herd and cases).
+Register IDs: Y01 to Y08 (engine), G01 to G20 (Northern Gulf base herd and cases).
 """
 from dataclasses import dataclass, field, replace
 from typing import Callable
@@ -59,6 +60,11 @@ class Params:
     value: dict                       # $ per head for opening and closing herd value
     held_after_pte: bool              # True: cows culled at test or sold at max age are not counted as on hand
     target_ae: float
+    mort_ys_female: float | None = None   # Y07 female weaner and yearling deaths; None: same as mort_ys
+    breedcow_order: bool = False      # Y08 True: empties sold at test before deaths; calves weaned per cow mated
+
+    def ys_female(self):
+        return self.mort_ys if self.mort_ys_female is None else self.mort_ys_female
 
     def blend(self, other, share):
         """Parameters `share` of the way from self to other (numbers and vectors only)."""
@@ -69,6 +75,8 @@ class Params:
         out = {}
         for k, v in vars(self).items():
             o = getattr(other, k)
+            if k == "mort_ys_female" and (v is not None or o is not None):
+                v, o = self.ys_female(), other.ys_female()
             if isinstance(v, dict):
                 out[k] = {a: v[a] + share * (o[a] - v[a]) for a in v}
             elif isinstance(v, float) and not isinstance(v, bool):
@@ -112,25 +120,42 @@ def _year(p: Params, s: State, joined_2: float, extra_sold: dict | None = None):
     sold = dict.fromkeys(SOLD, 0.0)
     sold["heifer2"] = s.h2 - joined_2
     sold["cow"] = sum(extra_sold.values())
-    pregnant_heifers = 0.0
+    pregnant_heifers, weaners_2 = 0.0, 0.0
     for a in range(2, p.max_age + 1):
-        alive = n[a] * (1 - p.mort[a])
-        deaths += n[a] * p.mort[a]
-        weaners += alive * p.preg[a] * (1 - p.loss[a])
-        if a == 2:
-            pregnant_heifers = alive * p.preg[a]
-        empties = alive * (1 - p.preg[a])
-        if a == p.max_age:
-            sold["cow"] += alive
-            on_hand = 0.0 if p.held_after_pte else n[a]
+        if p.breedcow_order:
+            # Y08: test first, sell empties, then deaths fall on the cows kept; calves weaned
+            # per cow mated (Breedcow convention, [S22] Tables 134 to 136)
+            pregnant = n[a] * p.preg[a]
+            culled = 0.0 if a == p.max_age else n[a] * (1 - p.preg[a]) * p.pte_cull[a]
+            died = (n[a] - culled) * p.mort[a]
+            alive = n[a] - culled - died
+            if a == p.max_age:
+                sold["cow"] += alive
+            else:
+                sold["heifer2_empty" if a == 2 else "cow"] += culled
+                nxt[a + 1] = alive
         else:
-            culled = empties * p.pte_cull[a]
-            sold["heifer2_empty" if a == 2 else "cow"] += culled
-            nxt[a + 1] = alive - culled
-            on_hand = n[a] - culled if p.held_after_pte else n[a]
+            pregnant = n[a] * (1 - p.mort[a]) * p.preg[a]
+            died = n[a] * p.mort[a]
+            alive = n[a] - died
+            empties = alive * (1 - p.preg[a])
+            culled = 0.0 if a == p.max_age else empties * p.pte_cull[a]
+            if a == p.max_age:
+                sold["cow"] += alive
+            else:
+                sold["heifer2_empty" if a == 2 else "cow"] += culled
+                nxt[a + 1] = alive - culled
+        deaths += died
+        weaners += pregnant * (1 - p.loss[a])
+        if a == 2:
+            pregnant_heifers, weaners_2 = pregnant, weaners
+        if not p.held_after_pte:
+            on_hand = n[a]
+        else:
+            on_hand = 0.0 if a == p.max_age else n[a] - culled
         held["cow2" if a == 2 else "cow"] += on_hand
     joined = sum(n.values())
-    ys = 1 - p.mort_ys
+    ys, ysf = 1 - p.mort_ys, 1 - p.ys_female()
     s2 = s.m1 * ys
     sold["steer2"] = s2 * p.steer_sell_at_2
     sold["steer3"] = s.m2 * ys
@@ -144,13 +169,14 @@ def _year(p: Params, s: State, joined_2: float, extra_sold: dict | None = None):
                 + sum(sold[c] * p.ae_sold[c] for c in SOLD) + weaners * p.ae_lact)
     revenue = sum(sold[c] * p.price[c] for c in SOLD)
     costs = sum(held[c] * p.cost_held[c] for c in HELD) + bought * p.bull_price
-    new = State(f0=weaners / 2, m0=weaners / 2, f1=s.f0 * ys, m1=s.m0 * ys, h2=s.f1 * ys,
+    new = State(f0=weaners / 2, m0=weaners / 2, f1=s.f0 * ysf, m1=s.m0 * ys, h2=s.f1 * ysf,
                 m2=s2 * (1 - p.steer_sell_at_2), cows=nxt, bulls=bulls)
     flows = {
         "ae": ae_total, "joined": joined, "weaners": weaners, "weaning_rate": weaners / joined if joined else 0.0,
         "breeder_deaths": deaths, "heifers_joined": joined_2, "bulls": bulls, "bulls_bought": bought,
         "females_on_hand": s.f0 + s.f1 + held["cow2"] + held["cow"],
-        "pregnant_heifers": pregnant_heifers,
+        "pregnant_heifers": pregnant_heifers, "weaners_from_heifers": weaners_2,
+        "females_over_1": s.f1 + held["cow2"] + held["cow"],
         "head_on_hand": sum(held.values()),
         **{f"held_{c}": held[c] for c in HELD}, **{f"sold_{c}": sold[c] for c in SOLD},
         "revenue": revenue, "direct_costs": costs, "gross_margin": revenue - costs,
@@ -183,29 +209,31 @@ def steady_state(p: Params) -> State:
 
 def step(p: Params, s: State):
     """One year (Y01). Join the steady-state number of heifers for this year's settings, or all
-    heifers available if there are fewer. If that would carry more than the target AE, join
-    fewer heifers, then sell the oldest cows, so the herd never goes over carrying capacity.
+    heifers available if there are fewer. If that would carry more than the target AE, sell the
+    oldest cows first, then join fewer heifers, so the herd never goes over carrying capacity.
     The herd can sit below target while it is short of heifers."""
     target = joining_target(p)
     joined_2 = min(s.h2, target)
     a0 = _year(p, s, 0.0)[0]["ae"]
     slope = _year(p, s, 1.0)[0]["ae"] - a0
-    cap = (p.target_ae - a0) / slope
     extra = {}
-    if cap < joined_2:
-        joined_2 = max(cap, 0.0)
-        excess = a0 - p.target_ae
-        for a in range(p.max_age, 2, -1):
-            if excess <= 1e-9:
-                break
-            cur = _year(p, s, 0.0, extra)[0]["ae"]
-            d = cur - _year(p, s, 0.0, {**extra, a: 1.0 + extra.get(a, 0.0)})[0]["ae"]
-            take = min(s.cows.get(a, 0.0), excess / d) if d > 0 else 0.0
-            extra[a] = take
-            excess -= take * d
+    excess = a0 + slope * joined_2 - p.target_ae
+    for a in range(p.max_age, 2, -1):
+        if excess <= 1e-9:
+            break
+        cur = _year(p, s, joined_2, extra)[0]["ae"]
+        d = cur - _year(p, s, joined_2, {**extra, a: 1.0 + extra.get(a, 0.0)})[0]["ae"]
+        take = min(s.cows.get(a, 0.0), excess / d) if d > 0 else 0.0
+        extra[a] = take
+        excess -= take * d
+    held_back = 0.0
+    if excess > 1e-9:
+        held_back = min(joined_2, excess / slope)
+        joined_2 -= held_back
     flows, new = _year(p, s, joined_2, extra)
     flows["joining_target"] = target
-    flows["heifer_shortfall"] = max(0.0, min(s.h2, target) - joined_2) if not extra else 0.0
+    flows["heifer_shortfall"] = max(0.0, target - s.h2)
+    flows["heifers_held_back"] = held_back
     flows["extra_cows_sold"] = sum(extra.values())
     return flows, new
 

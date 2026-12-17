@@ -74,5 +74,18 @@ rows, paths = dynamic.barkly_rows()
 pd.DataFrame(rows).to_csv(OUT / "fact_dynamic_appraisal.csv", index=False)
 pd.DataFrame(paths).to_csv(OUT / "fact_dynamic_path.csv", index=False)
 pd.DataFrame(dynamic.reproduction_rows()).to_csv(OUT / "fact_dynamic_reproduction.csv", index=False)
+# ---------- Stage 3: intervention library, abatement cost curve and the Katherine check (new files only)
+from herd import interventions
+macc = pd.DataFrame(interventions.macc_rows())
+macc.to_csv(OUT / "fact_interventions.csv", index=False)
+# MACC bars: cases that avoid emissions, cheapest first; bar width = annualised t CO2e avoided (I16)
+curve = macc[macc["annualised_avoided_t"] > 0].sort_values("cost_per_t").copy()
+curve["cumulative_avoided_t_end"] = curve["annualised_avoided_t"].cumsum()
+curve["cumulative_avoided_t_start"] = curve["cumulative_avoided_t_end"] - curve["annualised_avoided_t"]
+curve[["intervention", "case_type", "cost_per_t", "annualised_avoided_t", "cumulative_avoided_t_start",
+       "cumulative_avoided_t_end", "annualised_npv", "cost_per_t_with_4pc_discount",
+       "reference_carbon_price"]].to_csv(OUT / "fact_macc.csv", index=False)
+pd.DataFrame(interventions.yearly_rows()).to_csv(OUT / "fact_intervention_years.csv", index=False)
+pd.DataFrame(interventions.katherine_rows()).to_csv(OUT / "fact_intervention_validation.csv", index=False)
 print((OUT / "fact_carbon.csv").read_text())
 for f in sorted(OUT.glob("*.csv")): print(f.name, len(pd.read_csv(f)))

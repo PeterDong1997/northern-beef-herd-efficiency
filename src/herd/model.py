@@ -26,6 +26,13 @@ LWG = {  # liveweight gain kg/day (unit assumed per day), Table A.1.2.4
     "steer_lt1": [0.12, 0.64, 0.57, 0.26],
     "steer_1_2": [0.09, 0.37, 0.49, 0.28],
 }
+# I07 derived class, stage 3 only: steers held into their third year. Barkly reports no steers
+# over 2 (Table A.1.2.1 "NO"), so this is steers 1 to 2 plus one year's mean gain, same gains.
+STEER_2_3_GAIN = 112       # kg: mean steer_1_2 gain (0.3075 kg/day) x 365 days
+W["steer_2_3"] = [w + STEER_2_3_GAIN for w in W["steer_1_2"]]
+LWG["steer_2_3"] = list(LWG["steer_1_2"])
+DCCEEW_CLASSES = tuple(c for c in W if c != "steer_2_3")
+
 CH4_FACTOR = 20.7          # g CH4 / kg DMI (E01)
 DAYS = 91.25               # days per season (E03)
 GWP_CH4 = 28               # AR5 (E07)
@@ -214,5 +221,5 @@ if __name__ == "__main__":
     # Unit test anchor E08
     print("\nE08 check, mature cow W=440 LWG=0.1:", round(dmi(440, 0.1), 3), "kg DM/d")
     print("Per-head kg CH4/yr by class (LC=0.7 for cows):")
-    for c in W:
+    for c in DCCEEW_CLASSES:
         print(f"  {c:10s} {annual_ch4_kg(c, 0.7):6.1f}  AE={ae(c):.2f}")

@@ -7,16 +7,17 @@ from collections import Counter
 from dataclasses import fields
 from pathlib import Path
 
-from herd import dynamic, econ, emissions, model
+from herd import dynamic, econ, emissions, interventions, model
 
 # Upper-case names that are not parameters: labels, class groups and scenario sets.
 NOT_PARAMETERS = {"SEASONS", "BASE", "ACHIEVABLE", "SCENARIOS", "STEER_CLASSES", "CALF_CLASSES",
                   "COW_CLASSES", "CODES", "NOT_EVALUATED",
-                  "HELD", "SOLD", "PUBLISHED"}   # stage 2 class labels and validation targets (V07, V08)
+                  "HELD", "SOLD", "PUBLISHED",   # stage 2 class labels and validation targets (V07, V08)
+                  "DCCEEW_CLASSES", "EMISSION_CLASS"}   # stage 3 class labels
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTER = ROOT / "docs" / "assumptions_register.md"
-PREFIXES = "HMFCETKXNDRGY"
+PREFIXES = "HMFCETKXNDRGYIJ"
 ID = rf"\b([{PREFIXES}])(\d{{2}})\b"
 
 
@@ -100,3 +101,10 @@ def test_every_stage_2_parameter_is_in_a_code_field():
     assert params, "no parameters found in dynamic.py"
     missing = sorted(params - code_field_names())
     assert not missing, f"stage 2 parameters with no register Code field: {missing}"
+
+
+def test_every_stage_3_parameter_is_in_a_code_field():
+    params = defined_upper_names(interventions) - NOT_PARAMETERS
+    assert params, "no parameters found in interventions.py"
+    missing = sorted(params - code_field_names())
+    assert not missing, f"stage 3 parameters with no register Code field: {missing}"
