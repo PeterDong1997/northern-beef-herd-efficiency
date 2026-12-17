@@ -1,6 +1,6 @@
 # Assumptions register
 
-Version 1.2, 17 December 2026 (adds N, D and R entries and benchmarks V04 to V06 for stage 1: manure and nitrous oxide, diesel, live export, and the economic layer). Version 1.1, 16 December 2026, added T, K and X entries for the Excel workbook.
+Version 1.3, 17 December 2026 (adds Y and G entries and benchmarks V07 and V08 for stage 2: the 30-year dynamic herd engine and the Northern Gulf reproduction). Version 1.2, 17 December 2026 (adds N, D and R entries and benchmarks V04 to V06 for stage 1: manure and nitrous oxide, diesel, live export, and the economic layer). Version 1.1, 16 December 2026, added T, K and X entries for the Excel workbook.
 
 Rule: every parameter used in `src/herd/` has exactly one row here, with the same ID as in the code.
 Status: **Sourced** (value taken directly from the cited source), **Derived** (calculated from a cited source; method stated), **Assumption** (modeller's choice, no direct source; tested in sensitivity analysis where marked).
@@ -127,6 +127,46 @@ Reference values to set beside the break-even costs. All from [S17], with dollar
 | R11 | (reference only) | Selling costs | 8% weight loss in transport; 4% commission; freight about $41 to $59 per head ($31 to $45) | [S17] Table 10, p.36 |
 | R12 | (reference only) | Diminishing returns | The same genetics change raises gross margin 8.1% at a 59% base weaning rate, but only 1.2% at 77%, with a negative NPV | [S17] p.104. Not adjusted |
 
+## Dynamic herd engine (Y)
+
+Added in version 1.3 (stage 2). Code: `src/herd/dynamic.py`. The engine projects the herd one year at a time; with constant settings it reproduces the steady-state model exactly (`tests/test_dynamic.py`).
+
+| ID | Code field | Description | Value | Source or rationale | Status |
+|---|---|---|---|---|---|
+| Y01 | `step()`, `joining_target()`, `unit_herd()` | Each year, join the number of heifers that would hold the herd at its target AE once it settles under that year's settings, or every heifer available if there are fewer. If that would put the herd over the target AE, join fewer heifers and then sell the oldest cows. The herd can sit below target while it is short of heifers | method | Mirrors the Northern Gulf method, where the new steady-state herd from Breedcow is imported into Dynama as the culling target [S17] pp.110 to 111. A strict AE controller (heifers absorb every change) was tried and oscillated, so it was dropped | Assumption (method) |
+| Y02 | `appraise()`, `irr()` | Incremental appraisal of two projections: net cash flow difference each year, discounted at R01 over R02, plus the change in closing herd value in year 30; annualised NPV = NPV / annuity factor; peak deficit = lowest cumulative difference compounded at the discount rate, "never" if still falling in year 30; payback = first year that balance turns positive; IRR by bisection | method | Breedcow, Dynama and Investan method [S17] pp.22 to 25. Opening herd values are identical in both runs, so they cancel | Sourced (method) |
+| Y03 | `from_scenario()` `value` | Barkly opening and closing herd value per head: weaners and yearlings at their mean DCCEEW liveweight (E04) times the F01 price (F02 ratio for females); heifers at 2 at the M07 sale weight and F02 price; steers held into a third year at the steer sale value; cows at the cull cow value (F03); bulls at F04 | see code | Only the difference in year-30 herd value enters the result. Reported both with and without it in `fact_dynamic_appraisal.csv` | Derived |
+| Y04 | `from_scenario()` | Stage 1 settings with no equivalent take the value that reproduces `run()`: all steers sold at 2, no AE for stock sold during the year, no lactation AE, no old bulls sold, cows counted on hand for the whole year | as listed | Needed for the steady-state check (done criterion) | Assumption |
+| Y05 | `_year()` | Calves are counted as weaned in the year their dam is mated | timing | One-year annual step. Breedcow counts the calf in the year after mating, so benefits here start about a year earlier. With a two-year lag instead of G19, the gap to Table 82 falls from about $1,000 to about $200 a year | Assumption |
+| Y06 | `Params.blend()`, `barkly_case()` | During the R03 phase-in, every rate is moved linearly from S0 to the scenario value (`econ.ramp()`) | linear | Same ramp as stage 1, so stage 1 and stage 2 differ only in herd dynamics | Derived |
+
+## Northern Gulf reproduction (G)
+
+Added in version 1.3 (stage 2). Source: Bowen et al. (2019) [S17], section 5 base herd (adequate wet-season phosphorus plus 10 years of land condition improvement). PDF page numbers equal printed page numbers. These values describe the report's published representative herd and are used only to check the engine; they are not Barkly inputs. Prices and costs are 2019 values, not adjusted.
+
+| ID | Code field | Description | Value | Source | Status |
+|---|---|---|---|---|---|
+| G01 | `NG_AE` | Carrying capacity | 1,500 AE | [S17] Table 24, p.54 | Sourced |
+| G02 | `northern_gulf()` `preg`, `loss` | Conception by mating age: 2: 78%; 3: 45%; 4 to 7: 70%; 8 and 9: 65%; 10: 60%. Calf loss: 2: 16.4%; 3: 9.5%; 4 to 7: 11.8%; 8 to 10: 13.7% | see left | [S17] Table 22, p.53 (age bands weaners, 1 to 2, 2 to 3, 3 to 4, 4 to 8, 8 to 11, plus 60% for 10 to 11-year-old cows) | Sourced; mapping of bands to mating ages Derived |
+| G03 | `northern_gulf()` `max_age` | Last mating age; cows sold at 11 | 10 | [S17] Table 24, p.54 (maximum cow age 11, heifers joined at 2) | Sourced |
+| G04 | `northern_gulf()` `mort`, `mort_ys` | Deaths, all female and male classes | 2.5% a year | [S17] Table 22, p.53; p.51 | Sourced |
+| G05 | `northern_gulf()` `pte_cull` | Empties sold at pregnancy test: heifers 100%, cows 10% | see left | [S17] Table 22, p.53 | Sourced |
+| G06 | `northern_gulf()` `steer_sell_at_2` | Share of steers sold at about 29 months; the rest are sold a year later as bullocks | 0.83 | [S17] p.52 text. Table 21 says 97% are above the 320 kg cut-off; the text's 83% matches Table 23 (183 of 221) | Sourced (report inconsistency noted) |
+| G07 | `northern_gulf()` `bull_ratio`, `bull_replace`, `bull_price`, `bull_salvage_share` | Bulls 4% of cows mated; 6 bought a year per 32 bulls at $5,000; 5 old bulls sold at $1,221 | see left | [S17] Table 76, p.105 (net replacement $26,309, matches Table 24) | Sourced |
+| G08 | `northern_gulf()` `ae_held`, `ae_sold`, `ae_lact` | AE per head kept / sold during the year: weaners .20/.03; heifers 1 to 2 .47/.23; heifers 2 to 3 .65/.26; cows .90/.45, plus .35 per calf weaned; steers 1 to 2 .49/.20; steers 2 to 3 .68/.29; bullocks .74/.30; bulls 1.43/.71 | see left | [S17] Table 7, p.33 (base herd) | Sourced |
+| G09 | `NG_AE_SCALE` | Scale on G08 so the Table 23 herd carries 1,500 AE: the Table 7 weights give about 1,331 AE for that herd, which carries heavier cattle after the phosphorus and land changes | 1.1266 | Calculated from [S17] Tables 7 and 23 (`tests/test_dynamic.py`) | Derived |
+| G10 | `northern_gulf()` `price` (steers) | Net steer value per head: sold at 2, 418 kg paddock weight, $837.69; sold at 3, 414 kg, $829.22 | see left | [S17] Table 10, p.36 formula: kg x 0.92 x $2.40 x (1 − 4%) − $15 − $33.33 freight; weights p.52. Weighted $836.27 against $841.87 in Table 24 (0.7% low) | Derived |
+| G11 | `northern_gulf()` `price` (cows) | Net cull cow value, 450 kg | $661.76 | [S17] Table 10, p.36: 450 x 0.92 x $1.70 − $5 − $37.04; weight p.51 | Derived |
+| G12 | `northern_gulf()` `price` (heifers) | Net heifer value | $678.50 (about 391 kg paddock weight) | Back-solved so 115 heifers and 87 cows average $671.27, the Table 24 average female price | Derived |
+| G13 | `northern_gulf()` `p_supp` | Phosphorus supplement, $ per head a year: weaners 3.33; young stock 8.33; breeders, including heifers joined, 11.83 | see left | [S17] Table 20, p.50. On the Table 23 herd these give $14,531 | Sourced |
+| G14 | `northern_gulf()` `husbandry` | Other direct costs per head on hand a year, excluding bulls | $28.46 | Back-solved: Table 24 direct costs excluding bulls $63,107 less G13 $14,531, divided by 1,707 head on hand excluding bulls | Derived |
+| G15 | `northern_gulf()` `held_after_pte` | Cows culled at pregnancy test, and cows sold at the maximum age, count as sold during the year, not as on hand | True | Matches the kept/sold split in [S17] Tables 7 and 23 | Derived |
+| G16 | `NG_VALUE_PER_AE` | Herd value per held AE (G08 x G09), set so the settled base herd is worth the Table 24 herd capital | $749.07 | [S17] Table 24, p.54: herd capital $996,850. Investan values each class separately; only the year-30 difference matters here, and it is small (about $4,000 to $4,400) | Derived |
+| G17 | `NG_LOSS_COSTS`, `NG_LOSS_CAPEX` | Calf-loss cases: $5, $7.50 and $10 per female a year; or $50,000, $75,000 and $100,000 spent once in year 1 with no running cost | see left | [S17] Table 82, p.112 | Sourced |
+| G18 | `NG_LOSS_COST_FEMALES` | Females treated: all breeders on hand plus weaner and yearling heifers | about 1,202 | Back-solved from Table 82: each $2.50 step lowers NPV by about $45,950, i.e. about 1,196 females | Derived |
+| G19 | `NG_LOSS_LAG` | Years before calf loss falls; costs start in year 1 | 1 | [S17] pp.110 to 111 ("at least a one-year lag") | Sourced |
+| G20 | `NG_M8U_COST`, `NG_M8U_CAPEX`, `NG_M8U_PREG_3` | First-calf heifer feeding: $74.49 per pregnant heifer fed a year; $5,000 troughs in year 1; conception at 3 rises from 45% to 51% from year 2 | see left | [S17] p.107; Tables 79 and 80, p.108 (100 heifers, $7,449 a year) | Sourced |
+
 ## Stress test conditions (T), Excel workbook only
 
 Used on the Stress test sheet of `model/herd_efficiency_model.xlsx` (`src/herd/stress.py`). Each condition is applied to S0 and to the chosen scenario together. These are test levels, not forecasts. The test is static: it reruns the steady-state herd with changed inputs, so it shows no destocking or recovery after a drought.
@@ -167,6 +207,8 @@ Entered on the Costs sheet. **No values are supplied, by design.** The unit cost
 | V04 | Emissions intensity, Kimberley beef (FY2018 and FY2019), excluding land use and land use change, including live export cattle, AR5 | 19.2 kg CO2e/kg liveweight; methane 88%, nitrous oxide 9%, carbon dioxide 2%. Arid region 18.3, agricultural region 11.8 | AN23111 [S18] Table 2 (the abstract gives 18.2 and 11.7) |
 | V05 | Emissions intensity, Australian beef 1981 to 2010, cradle to farm gate, excluding land use change and the live export herd, AR4 | 15.3 falling to 13.1 kg CO2e/kg liveweight; enteric methane 84 to 88%, nitrous oxide 10 to 11%, fossil carbon dioxide 3 to 5% | Wiedemann et al. (2015) [S19] |
 | V06 | Enteric methane intensity, northern case-study properties, baseline and best integrated strategy (Victoria River District and Northern Queensland) | VRD 21.9 to 16.0; NQ 18.7 to 14.3 kg CO2e per kg beef turned off (methane held at baseline: 15.9 and 14.2). GWP 21 inferred: the paper cites the 2006 national inventory method and states no GWP; Australia used AR2 (21) before 2015–16 [S4]. To convert to GWP 28, multiply by 1.33. Methane per day = 35.16 x intake − 34.8 g (Appendix A.8, p.63), about 211 g at 7 kg intake against about 145 g from E01 and E02 | Ash et al. (2015) [S20] Table 7, p.58; p.57 |
+| V07 | Halving calf loss in the Northern Gulf section 5 herd: NPV / annualised NPV at $5, $7.50 and $10 per female a year, and $50k, $75k and $100k capital | $80,900 / $5,300; $35,000 / $2,300; −$11,000 / −$700; $125,000 / $8,100; $101,300 / $6,600; $77,500 / $5,000. Peak deficits and payback years in `fact_dynamic_reproduction.csv` | [S17] Table 82, p.112 |
+| V08 | Feeding first-calf heifers molasses and urea, same herd | NPV −$53,500; annualised −$3,500; peak deficit −$147,100, still growing in year 30; no payback | [S17] Table 80, p.108 |
 
 ### Benchmark tolerances
 

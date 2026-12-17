@@ -68,5 +68,11 @@ pd.DataFrame(rows).to_csv(OUT / "fact_economics.csv", index=False)
 pd.DataFrame([econ.emissions_cap(code, scope) for code in ("S1", "S2", "S3") for scope in ("total", "enteric")]
              ).to_csv(OUT / "fact_emissions_cap.csv", index=False)
 pd.DataFrame(benchmarks.comparison_rows()).to_csv(OUT / "fact_benchmark.csv", index=False)
+# ---------- Stage 2: dynamic herd engine (new files only)
+from herd import dynamic
+rows, paths = dynamic.barkly_rows()
+pd.DataFrame(rows).to_csv(OUT / "fact_dynamic_appraisal.csv", index=False)
+pd.DataFrame(paths).to_csv(OUT / "fact_dynamic_path.csv", index=False)
+pd.DataFrame(dynamic.reproduction_rows()).to_csv(OUT / "fact_dynamic_reproduction.csv", index=False)
 print((OUT / "fact_carbon.csv").read_text())
 for f in sorted(OUT.glob("*.csv")): print(f.name, len(pd.read_csv(f)))

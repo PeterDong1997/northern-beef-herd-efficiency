@@ -4,7 +4,7 @@
 
 All figures are modelled data for a representative breeding station on the Barkly Tableland. They do not describe any real business's performance.
 
-**Scope:** the model covers on-farm (scope 1) livestock and fuel emissions: enteric methane, manure methane, nitrous oxide from dung and urine, and diesel. It leaves out supplement, purchased inputs, land use and soil carbon. The herd is steady state; the economic layer phases gains in over time, but there are no drought years. It is not calibrated to any property, and it is not a complete life cycle assessment or a natural capital assessment. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values.
+**Scope:** the model covers on-farm (scope 1) livestock and fuel emissions: enteric methane, manure methane, nitrous oxide from dung and urine, and diesel. It leaves out supplement, purchased inputs, land use and soil carbon. Scenario tables compare steady states; a 30-year year-by-year herd engine checks the transition and reproduces a published Northern Gulf case. There are no drought years. It is not calibrated to any property, and it is not a complete life cycle assessment or a natural capital assessment. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values.
 
 An Excel version with a cost and net benefit calculator is in [model/herd_efficiency_model.xlsx](model/herd_efficiency_model.xlsx); see the [workbook walkthrough](docs/excel_walkthrough.md).
 
@@ -28,6 +28,7 @@ Baseline (S0) compared with achievable breeding performance plus culling all emp
 - **Total emissions barely change:** they rise 0.6%, because the property stays fully stocked.
 - **Enteric methane dominates:** across all on-farm sources, S0 emits about 89,200 t CO2e a year (16.2 kg CO2e per kg liveweight). Enteric methane is 95% of it; manure methane, nitrous oxide and diesel together are 5%.
 - **The gain is worth about $87 per breeder per year, after time:** phased in over 10 years and discounted at 5%, the S3 change is worth $36 million over 30 years. A station could spend up to about $87 per breeder per year on everything needed to reach it before it stops paying. Waiting for the herd to respond removes about 27% of the value.
+- **Following the herd year by year trims that a little:** the transition engine, which holds back heifers while numbers rebuild, puts S3 at about $83 per breeder per year. The same engine reproduces a published Northern Gulf calf-loss case to within about $1,000 a year.
 - **Holding total emissions flat costs little:** if carrying capacity is trimmed so total emissions stay at the S0 level, S3 keeps about 97% of its gross margin gain.
 - **Carbon value is small:** on an illustrative intensity basis, about 12,700 t CO2e, worth about $0.48 million at $37.75 per ACCU, against a $3.2 million gain in gross margin. On an absolute basis it is zero. No ACCU method is open to new herd management projects today, although projects already registered under the closed method can still earn credits during their crediting period. The intensity-basis figure follows the logic of the expired method, but the new method is expected to emphasise direct, verifiable methane abatement, so herd efficiency may be credited differently or not at all.
 
@@ -53,7 +54,41 @@ How sensitive the S3 break-even is (one change at a time):
 
 **What this means.** The ceiling is high, but it is a ceiling for a large package. For comparison, the Northern Gulf report found that halving calf loss alone is worth about $9 to $10 per breeder per year and suggested spending no more than $7.50 (2019 prices). S3 changes pregnancy, calf loss and mortality across every age class at once, and this model does not identify a program that delivers all of it. Read $87 as the budget for a whole set of measures, each of which must be costed and shown to work, not as a return from any one of them. Culling all empty cows on its own (S1) loses a little money at median performance, as in the scenario table, so it is not a shortcut.
 
-Steady-state transition costs (for example heifers held back to rebuild numbers) are not in the cash flow, so the true value is somewhat lower again.
+The table above ramps the steady-state gain. The year-by-year engine in the next section follows the herd through the transition instead, and puts the S3 value about 4% lower.
+
+## Year by year: the herd in transition
+
+`src/herd/dynamic.py` (register Y01 to Y06) projects the herd one year at a time for 30 years: cows by age, weaners, yearlings, steers and bulls, with sales and costs each year. Each year it joins the number of heifers that the new settings need, never goes over 50,000 AE, and runs short when there are not enough heifers yet. Held at constant settings it gives exactly the stage 1 steady state for every scenario (tested).
+
+| Change from S0 | Stage 1 ramp, annualised NPV | Year-by-year engine, annualised NPV | Engine as share of ramp | Lowest AE in transition |
+|---|---|---|---|---|
+| S1: cull all empty cows | -$157,000 | -$122,000 | 78% of the loss | 48,800 |
+| S2: achievable performance | +$2.40 million | +$2.24 million | 94% | 49,500 |
+| S3: achievable performance, cull all empties | +$2.35 million | +$2.25 million | 96% | 49,700 |
+
+Engine figures leave out the change in year-30 herd value; with it, S3 is +$2.28 million. The S3 break-even falls from $87 to about $83 per breeder per year.
+
+**What the transition shows.** Better breeding needs more replacement heifers at first, and the herd runs a few hundred AE under capacity in 10 of the first 12 years while they come through. Culling every empty cow (S1) brings in about $1.2 million in year 1 from the extra cows sold, then loses money in every year from year 5, because fewer cows are left to breed replacements. The cash looks good early and the decision is still a loss.
+
+### Reproducing a published case
+
+The engine was run on the published Northern Gulf section 5 base herd [S17] (1,500 AE, weaning about 58%; register G01 to G20) and asked to reproduce the report's Breedcow, Dynama and Investan results. Its settled base herd is within 6% of the report's herd numbers (Table 23) and 3.6% of its gross margin.
+
+| Halve calf loss (Table 82, 2019 prices) | Report: NPV / annualised | Engine: NPV / annualised |
+|---|---|---|
+| $5 per female a year | $80,900 / $5,300 | $96,800 / $6,300 |
+| $7.50 per female a year | $35,000 / $2,300 | $51,100 / $3,300 |
+| $10 per female a year | -$11,000 / -$700 | $5,400 / $400 |
+| $50,000 once | $125,000 / $8,100 | $140,700 / $9,200 |
+| $75,000 once | $101,300 / $6,600 | $116,900 / $7,600 |
+| $100,000 once | $77,500 / $5,000 | $93,100 / $6,100 |
+| Feed first-calf heifers (Table 80) | -$53,500 / -$3,500 | -$98,500 / -$6,400 |
+
+**Why they differ.**
+
+- **Calf loss: about $1,000 a year too high in every column.** The cost side matches: each extra $2.50 per female costs $45,700 of NPV here and $45,900 in the report. The gap is in the benefit, mostly timing. This engine counts a calf in the year its dam is mated, a year earlier than Breedcow; starting the benefit a year later cuts the gap to about $200 a year. Break-even is $10.30 per female here and about $9.40 in the report, so the $10 column lands just above zero instead of just below.
+- **First-calf heifer feeding: same answer, bigger loss.** Both say it never pays back. The engine feeds 108 pregnant heifers, not 100, and nets only 3 extra calves a year, not 7, because the extra calves take up carrying capacity that cows would otherwise use.
+- **Same direction in six of seven cases; all within the same order of magnitude.** The seventh ($10) sits on the break-even line in both.
 
 ## Emissions boundary and benchmarks
 
@@ -92,6 +127,7 @@ The model sits below the Kimberley study mainly because of nitrous oxide: 1.6% o
 5. **Other emissions:** add manure methane and nitrous oxide from the same intake, crude protein and liveweight gain, plus diesel per AE (`src/herd/emissions.py`).
 6. **Gross margin:** cattle sales less direct cattle costs and bull purchases.
 7. **Value over time:** phase each change in, then discount 30 years of it (`src/herd/econ.py`).
+8. **Year by year:** project the herd through the transition and compare two 30-year runs, as Investan does (`src/herd/dynamic.py`).
 
 ![One year for 100 mature cows in S0 and S3](docs/diagrams/02-hundred-cows.png)
 
@@ -170,7 +206,8 @@ The conclusions are about **differences between scenarios**. Absolute profit is 
 
 ## Limitations
 
-- **Steady state herd:** the economic layer ramps gains in, but the herd numbers in transition years, seasonal variability and drought are not modelled.
+- **No drought or seasonal variation:** the year-by-year engine follows the herd through a change, but every year has the same rainfall and prices.
+- **Engine timing:** calves count in the year their dam is mated, which brings benefits forward about a year compared with Breedcow (register Y05).
 - **Representative enterprise:** it is not calibrated to any property.
 - **Proxy regional values:** the Cash Cow Northern Downs values stand in for the Barkly. They are a proxy benchmark, not confirmed regional values.
 - **Dated cost benchmark:** direct costs come from a case study of unknown year, with much lower cattle prices. Freight is not deducted.
@@ -189,7 +226,7 @@ The conclusions are about **differences between scenarios**. Absolute profit is 
 ## Repository structure and how to run
 
 ```
-src/herd/        model, emissions, economics, benchmarks, CSV export, sensitivity
+src/herd/        model, emissions, economics, year-by-year engine, benchmarks, CSV export, sensitivity
 scripts/         synthetic muster record generator
 tests/           pytest checks
 data/processed/  generated CSVs of modelled data
@@ -211,6 +248,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/python scripts/make_synthetic_records.py   # regenerates the synthetic records
 .venv/bin/python -m herd.sens                        # sensitivity table, console only
 .venv/bin/python -m herd.econ                        # NPV, break-even and emissions cap, console only
+.venv/bin/python -m herd.dynamic                     # Northern Gulf base herd from the year-by-year engine
 .venv/bin/python -m herd.workbook                    # rebuilds model/herd_efficiency_model.xlsx
 ```
 
