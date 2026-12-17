@@ -62,7 +62,7 @@ The table above ramps the steady-state gain. The year-by-year engine in the next
 
 ## Year by year: the herd in transition
 
-`src/herd/dynamic.py` (register Y01 to Y08) projects the herd one year at a time for 30 years: cows by age, weaners, yearlings, steers and bulls, with sales and costs each year. Each year it joins the number of heifers that the new settings need and never goes over 50,000 AE; when the herd would go over, it sells the oldest cows first, then joins fewer heifers. Held at constant settings it gives exactly the stage 1 steady state for every scenario (tested).
+`src/herd/dynamic.py` (register Y01 to Y09) projects the herd one year at a time for 30 years: cows by age, weaners, yearlings, steers and bulls, with sales and costs each year. Each year it joins the number of heifers that the new settings need and never goes over 50,000 AE; when the herd would go over, it sells the oldest cows first, then joins fewer heifers. Held at constant settings it gives exactly the stage 1 steady state for every scenario (tested).
 
 | Change from S0 | Stage 1 ramp, annualised NPV | Year-by-year engine, annualised NPV | Engine as share of ramp | Lowest AE in transition |
 |---|---|---|---|---|
@@ -98,18 +98,18 @@ The engine was run on the published Northern Gulf section 5 base herd [S17] (1,5
 
 ### Checking against a second published study: Katherine
 
-The engine was also run on the Katherine region starting herd in Chudleigh, Oxley and Bowen (2019) [S22] (7,400 AE, weaning 54.67%; register J01 to J12). Its settled herd mates 4,722 breeders and weans 2,582 calves, as the report does, with gross margin within 0.3%. The twelve published cases were then rerun:
+The engine was also run on the Katherine region starting herd in Chudleigh, Oxley and Bowen (2019) [S22] (7,400 AE, weaning 54.67%; register J01 to J13). Its settled herd mates 4,722 breeders and weans 2,582 calves, as the report does, with gross margin within 0.3%. The twelve published cases were then rerun:
 
 | Case (2019 prices) | Report annualised | Engine annualised |
 |---|---|---|
-| Fix phosphorus deficiency | $332,200 | $477,800 |
+| Fix phosphorus deficiency | $332,200 | $438,900 |
 | Halve female deaths, $5 / $10 / $20 per female | $63,700 / $31,000 / -$34,300 | $72,000 / $40,500 / -$22,500 |
 | Fertility-selected bulls, gradual / all in year 1 | $46,300 / $22,500 | $38,800 / $23,800 |
 | Halve calf loss, $5 / $10 / $15 per female | $38,600 / $12,400 / -$13,600 | $36,500 / $11,600 / -$13,400 |
 | Sell all steers at 3, same $/kg / 10 c/kg less | -$2,100 / -$42,200 | -$8,800 / -$50,300 |
 | Feed first-calf heifers | -$70,000 | -$70,400 |
 
-All twelve have the same sign, and the rank correlation is 0.98. The phosphorus case is 44% high: the engine's deficient and fed herds are rebuilt from the report's tables (J10) and the published case uses herd details not all given in the report. Female deaths run $8,000 to $12,000 a year high and gradual bull replacement 16% low. The direction and order of the cases are what the Barkly results rely on, not the exact amounts.
+All twelve have the same sign, and the rank correlation is 0.98. The phosphorus case is 32% high. An earlier version sold every steer at the oldest age and was 44% high; the report's turnoff tables split steers into two age groups (J13), and with that split the engine sells 902 and 1,209 steers a year against the published 903 and 1,209. The peak deficit is within 2% of the published figure, but payback comes in year 3 rather than year 2, because cumulative cash is still about $5,000 short at the end of year 2. The rest of the gap is not explained by the report: in the engine, lower deaths give about half of the yearly benefit, while the report says about a third (p.127), and the report does not give the case's year-by-year cash flow to compare. Female deaths run $8,000 to $12,000 a year high and gradual bull replacement 16% low. The direction and order of the cases are what the Barkly results rely on, not the exact amounts.
 
 ## Which changes pay, and what they cost per tonne of CO2e
 
@@ -226,7 +226,7 @@ Almost all of the gain comes from better breeding performance (reproduction and 
 
 ![Data lineage from published sources to the report](docs/diagrams/03-data-lineage.png)
 
-Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md). The Barkly model has 79 parameter entries, excluding the test case and benchmarks: 36 **Sourced**, 27 **Derived**, 16 **Assumptions**. The herd, price, carbon and enteric methane entries (31) are shown in the first diagram; stage 1 added 23 for manure and nitrous oxide (N), diesel, supplement and live export (D) and the economic layer (R); stage 2 added 8 for the year-by-year engine (Y); stage 3 added 17 for the interventions (I). Six published cost references (R07 to R12, adjusted to current dollars with the ABS CPI) are kept for comparison and are not model inputs. A further 32 entries describe the two published herds used only to check the engine: Northern Gulf (G01 to G20) and Katherine (J01 to J12). The Excel workbook adds stress test levels (T01 to T04), six cost items left blank for the user (K01 to K06) and a check tolerance (X01); they are counted separately.
+Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md). The Barkly model has 80 parameter entries, excluding the test case and benchmarks: 36 **Sourced**, 28 **Derived**, 16 **Assumptions**. The herd, price, carbon and enteric methane entries (31) are shown in the first diagram; stage 1 added 23 for manure and nitrous oxide (N), diesel, supplement and live export (D) and the economic layer (R); stage 2 added 8 for the year-by-year engine (Y), and one more engine option (Y09) came with the Katherine steer fix; stage 3 added 17 for the interventions (I). Six published cost references (R07 to R12, adjusted to current dollars with the ABS CPI) are kept for comparison and are not model inputs. A further 33 entries describe the two published herds used only to check the engine: Northern Gulf (G01 to G20) and Katherine (J01 to J13). The Excel workbook adds stress test levels (T01 to T04), six cost items left blank for the user (K01 to K06) and a check tolerance (X01); they are counted separately.
 
 ## Validation
 
@@ -276,7 +276,7 @@ The conclusions are about **differences between scenarios**. Absolute profit is 
 - **Implementation costs unknown:** the break-even cost says how much a program could cost, not what it would cost. Halving female deaths or calf loss has no proven method.
 - **Intervention responses come from other regions:** the phosphorus response is from deficient country elsewhere, and the bull lift is scaled down from the Katherine study because the Barkly starts at higher fertility (I08). None is calibrated to Barkly trial data except the phosphorus no-response case.
 - **Older steer class is derived:** the DCCEEW Barkly defaults have no steers over 2, so their weights are carried forward one year (I07).
-- **Katherine gaps:** the phosphorus case is 44% higher than published, so treat the size of the deficient-country phosphorus result with caution.
+- **Katherine gaps:** the phosphorus case is 32% higher than published, so treat the size of the deficient-country phosphorus result with caution.
 - **Carbon value:** illustrative only.
 - **Emissions module not yet cross-checked:** a next step is to validate it against the official Beef Cattle Herd Management Calculator (XLSX, updated 7 November 2024) published on the [DCCEEW method page](https://www.dcceew.gov.au/climate-change/emissions-reduction/accu-scheme/methods-closed/beef-cattle-herd-management).
 

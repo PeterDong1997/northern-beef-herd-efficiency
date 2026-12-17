@@ -11,12 +11,12 @@ produced - the case's emissions. The method closed on 30 September 2025, so no c
 is counted; the C01 carbon price is shown only as a reference line. The cost of abatement is
 the levelised cost: - annualised NPV / annualised avoided t CO2e, both at R01 over R02.
 
-The Katherine herd (J01 to J12) is the published representative herd of Chudleigh, Oxley and
+The Katherine herd (J01 to J13) is the published representative herd of Chudleigh, Oxley and
 Bowen (2019) [S22], used only to check that the engine ranks the same cases the same way
 (V09, V10). It is not a Barkly input. Katherine prices and costs are 2019 values, not adjusted.
 
-Register IDs: I01 to I17 (Barkly interventions), J01 to J12 (Katherine herd and cases),
-Y07 and Y08 (engine options added in stage 3).
+Register IDs: I01 to I17 (Barkly interventions), J01 to J13 (Katherine herd and cases),
+Y07 to Y09 (engine options added in stage 3).
 """
 from dataclasses import replace
 from functools import lru_cache
@@ -292,11 +292,11 @@ def katherine(value_per_ae=None, cost_scale=None) -> Params:
         bull_ratio=0.04, bull_replace=0.20, bull_price=2500,                   # J04 Table 137
         bull_salvage_share=28 / 37.8,
         ae_held={c: a * k for c, a in ae_held.items()},
-        ae_sold={c: a * k for c, a in {"steer2": 0.35, "steer3": 0.38, "heifer2": 0.33,
+        ae_sold={c: a * k for c, a in {"steer1": 0.24, "steer2": 0.35, "steer3": 0.38, "heifer2": 0.33,
                                         "heifer2_empty": 0.33, "cow": 0.53, "bull": 0.83}.items()},
         ae_lact=0.35 * k,
         # J06 Table 128 net prices; sold females also carry $2.50 a head (Table 131)
-        price={"steer2": 802.69, "steer3": 849.27, "heifer2": 670.67, "heifer2_empty": 670.67,
+        price={"steer1": 802.69, "steer2": 802.69, "steer3": 849.27, "heifer2": 670.67, "heifer2_empty": 670.67,
                "cow": 612.86, "bull": 1165.0},
         cost_held={k: v * c for k, v in {"f0": 17.29, "m0": 25.29, "f1": 19.10, "m1": 19.10,   # J07 Table 131
                                          "m2": 19.10, "cow2": 31.61, "cow": 29.11, "bull": 39.11}.items()},
@@ -322,10 +322,12 @@ KATH_COST_SCALE, KATH_VALUE_PER_AE = _back_solve()
 
 KATH_P_MINUS = {               # J10 Tables 147 and 151: phosphorus-deficient herd
     "preg": (0.55, 0.20, 0.60, 0.60, 0.60, 0.60, 0.60, 0.55, 0.55, 0.55),
-    "pte": (0.25, 0.05), "mort": 0.10, "sell_at_2": 0.0, "female": 593.24, "steer": 784.47, "mated": 5117}
+    "pte": (0.25, 0.05), "mort": 0.10, "female": 593.24, "steer": 784.47, "mated": 5117,
+    "sell_at_1": 0.0, "sell_at_2": 0.56}   # J13 Table 145: 56% sold at about 30 months, the rest a year later
 KATH_P_PLUS = {                # J10 Tables 149 and 151: phosphorus fed
     "preg": (0.70, 0.35, 0.70, 0.70, 0.70, 0.70, 0.70, 0.65, 0.65, 0.65),
-    "pte": (1.00, 0.50, 0.25), "mort": 0.03, "sell_at_2": 1.0, "female": 715.88, "steer": 820.98, "mated": 4616}
+    "pte": (1.00, 0.50, 0.25), "mort": 0.03, "female": 715.88, "steer": 820.98, "mated": 4616,
+    "sell_at_1": 0.35, "sell_at_2": 1.0}   # J13 Table 146: 35% sold at about 18 months, the rest a year later
 KATH_P_COST = {                # J10 Table 152: wet P lick plus dry N and P, $ per head a year
     "f0": 8.74, "m0": 8.74, "f1": 8.04 + 19.11, "m1": 8.04 + 19.11, "m2": 8.04 + 19.11,
     "cow2": 16.08 + 29.12, "cow": 16.08 + 29.12, "bull": 16.08 + 29.12}
@@ -348,7 +350,8 @@ def _kath_p_herd(d):
     pte = {a: d["pte"][min(a - 2, len(d["pte"]) - 1)] for a in ages}
     p = replace(p, name="Katherine P herd", max_age=11, preg=preg, loss=loss, pte_cull=pte,
                 mort=dict.fromkeys(ages, d["mort"]), mort_ys=d["mort"], steer_sell_at_2=d["sell_at_2"],
-                price={**p.price, "steer2": d["steer"], "steer3": d["steer"], "heifer2": d["female"],
+                steer_sell_at_1=d["sell_at_1"],
+                price={**p.price, "steer1": d["steer"], "steer2": d["steer"], "steer3": d["steer"], "heifer2": d["female"],
                        "heifer2_empty": d["female"], "cow": d["female"]})
     k = step(p, steady_state(p))[0]["joined"] / d["mated"]
     return replace(p, ae_held={c: v * k for c, v in p.ae_held.items()},
@@ -407,7 +410,9 @@ def katherine_cases():
     p_start = steady_state(minus)
     p_base, _ = project(lambda t: minus, p_start)
     p_rows, _ = project(lambda t: minus.blend(plus, econ.ramp(t, *KATH_P_PHASE)), p_start,
-                        extra_cost=lambda t, f: sum(f[f"held_{c}"] * v for c, v in KATH_P_COST.items()))
+                        # J13 Breedcow charges per-head costs on cattle sold during the year too (J07)
+                        extra_cost=lambda t, f: KATH_COST_SCALE * sum(f[f"held_{c}"] * v
+                                                                     for c, v in KATH_P_COST.items()))
     out.append(("Fix phosphorus deficiency", 332_173, p_base, p_rows, appraise(p_base, p_rows)))
     return out
 

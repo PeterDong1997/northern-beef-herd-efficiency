@@ -912,7 +912,7 @@ def build_economics(wb, R):
 
 
 # ---------------------------------------------------------------- Year by year (values from herd.dynamic)
-YBY_NOTE = ("VALUES, NOT FORMULAS: written by the year-by-year engine (src/herd/dynamic.py, register Y01 to Y08) "
+YBY_NOTE = ("VALUES, NOT FORMULAS: written by the year-by-year engine (src/herd/dynamic.py, register Y01 to Y09) "
             "when the workbook is built. Inputs on this workbook do not change them; rebuild after changing the model.")
 YBY_CODES = ("S1", "S2", "S3")
 YBY_PATH = [("ae", "AE"), ("breeders_joined", "breeders joined"), ("weaners", "weaners"),
@@ -1019,7 +1019,7 @@ def build_year_by_year(wb):
 
 
 INT_NOTE = ("VALUES, NOT FORMULAS: written by the intervention library (src/herd/interventions.py, register I01 to I17 "
-            "and J01 to J12) when the workbook is built. Inputs on this workbook do not change them; rebuild after "
+            "and J01 to J13) when the workbook is built. Inputs on this workbook do not change them; rebuild after "
             "changing the model.")
 INT_COLUMNS = [("Intervention", None, None), ("Case", "case_type", None), ("Register", "register_ids", None),
                ("Annualised NPV ($ per year)", "annualised_npv", NUM0),
@@ -1097,7 +1097,7 @@ def build_interventions(wb):
     # C. Katherine check
     k0 = max(m_last + 3, m0 + 20)
     section(ws, k0, "C. Checking the engine against a published study: Katherine starting herd, 7,400 AE, 2019 prices "
-            "(register J01 to J12, V09, V10)", last)
+            "(register J01 to J13, V09, V10)", last)
     header(ws, k0 + 1, ["Case", "Report annualised ($)", "Engine annualised ($)", "Gap ($)", "Same sign",
                         "Report rank", "Engine rank"])
     ws.row_dimensions[k0 + 1].height = 30

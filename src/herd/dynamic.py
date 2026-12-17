@@ -25,7 +25,7 @@ Year timing (one model year, opening herd to opening herd):
 3. Youngstock age one year. Steers are sold at 2, or a share is held and sold at 3.
 4. Bulls follow the number of cows joined.
 
-Register IDs: Y01 to Y08 (engine), G01 to G20 (Northern Gulf base herd and cases).
+Register IDs: Y01 to Y09 (engine), G01 to G20 (Northern Gulf base herd and cases).
 """
 from dataclasses import dataclass, field, replace
 from typing import Callable
@@ -34,7 +34,7 @@ from herd import econ
 from herd.model import BASE, W, Scenario, ae
 
 HELD = ("f0", "m0", "f1", "m1", "m2", "cow2", "cow", "bull")
-SOLD = ("steer2", "steer3", "heifer2", "heifer2_empty", "cow", "bull")
+SOLD = ("steer1", "steer2", "steer3", "heifer2", "heifer2_empty", "cow", "bull")
 
 
 @dataclass
@@ -47,7 +47,7 @@ class Params:
     mort: dict                        # breeder deaths per year
     pte_cull: dict                    # share of empties culled at pregnancy test
     mort_ys: float                    # youngstock deaths per year
-    steer_sell_at_2: float            # share of steers sold at 2; the rest are sold at 3
+    steer_sell_at_2: float            # share of steers kept to 2 that are sold at 2; the rest are sold at 3
     bull_ratio: float
     bull_replace: float               # share of bulls bought each year
     bull_price: float                 # $ per bull bought
@@ -62,6 +62,7 @@ class Params:
     target_ae: float
     mort_ys_female: float | None = None   # Y07 female weaner and yearling deaths; None: same as mort_ys
     breedcow_order: bool = False      # Y08 True: empties sold at test before deaths; calves weaned per cow mated
+    steer_sell_at_1: float = 0.0      # Y09 share of steers sold at 1 (as yearlings); the rest are kept to 2
 
     def ys_female(self):
         return self.mort_ys if self.mort_ys_female is None else self.mort_ys_female
@@ -156,6 +157,8 @@ def _year(p: Params, s: State, joined_2: float, extra_sold: dict | None = None):
         held["cow2" if a == 2 else "cow"] += on_hand
     joined = sum(n.values())
     ys, ysf = 1 - p.mort_ys, 1 - p.ys_female()
+    s1 = s.m0 * ys
+    sold["steer1"] = s1 * p.steer_sell_at_1      # Y09
     s2 = s.m1 * ys
     sold["steer2"] = s2 * p.steer_sell_at_2
     sold["steer3"] = s.m2 * ys
@@ -169,7 +172,7 @@ def _year(p: Params, s: State, joined_2: float, extra_sold: dict | None = None):
                 + sum(sold[c] * p.ae_sold[c] for c in SOLD) + weaners * p.ae_lact)
     revenue = sum(sold[c] * p.price[c] for c in SOLD)
     costs = sum(held[c] * p.cost_held[c] for c in HELD) + bought * p.bull_price
-    new = State(f0=weaners / 2, m0=weaners / 2, f1=s.f0 * ysf, m1=s.m0 * ys, h2=s.f1 * ysf,
+    new = State(f0=weaners / 2, m0=weaners / 2, f1=s.f0 * ysf, m1=s1 * (1 - p.steer_sell_at_1), h2=s.f1 * ysf,
                 m2=s2 * (1 - p.steer_sell_at_2), cows=nxt, bulls=bulls)
     flows = {
         "ae": ae_total, "joined": joined, "weaners": weaners, "weaning_rate": weaners / joined if joined else 0.0,
@@ -327,7 +330,7 @@ def from_scenario(sc: Scenario) -> Params:
         ae_held={"f0": ae("cow_lt1"), "m0": ae("steer_lt1"), "f1": ae("cow_1_2"), "m1": ae("steer_1_2"),
                  "m2": ae("steer_1_2"), "cow2": ae("cow_2_3"), "cow": ae("cow_gt3"), "bull": ae("bull_gt1")},
         ae_sold=dict.fromkeys(SOLD, 0.0), ae_lact=0.0,
-        price={"steer2": steer, "steer3": steer, "heifer2": heifer, "heifer2_empty": cull,
+        price={"steer1": 0.0, "steer2": steer, "steer3": steer, "heifer2": heifer, "heifer2_empty": cull,
                "cow": cull, "bull": 0.0},
         cost_held=dict.fromkeys(HELD, sc.cost_per_head),
         # Y03 opening and closing herd value: mean DCCEEW liveweight (E04) or sale weight (M07)
@@ -363,7 +366,7 @@ def northern_gulf() -> Params:
     s = NG_AE_SCALE
     ae_held = {"f0": 0.20, "m0": 0.20, "f1": 0.47, "m1": 0.49, "m2": 0.68,     # G08 Table 7, p.33
                "cow2": 0.65, "cow": 0.90, "bull": 1.43}
-    ae_sold = {"steer2": 0.29, "steer3": 0.30, "heifer2": 0.26, "heifer2_empty": 0.26,
+    ae_sold = {"steer1": 0.0, "steer2": 0.29, "steer3": 0.30, "heifer2": 0.26, "heifer2_empty": 0.26,
                "cow": 0.45, "bull": 0.71}
     p_supp = {"f0": 3.33, "m0": 3.33, "f1": 8.33, "m1": 8.33, "m2": 8.33,     # G13 Table 20, p.50
               "cow2": 11.83, "cow": 11.83, "bull": 0.0}
@@ -384,7 +387,7 @@ def northern_gulf() -> Params:
         ae_sold={k: v * s for k, v in ae_sold.items()}, ae_lact=0.35 * s,
         # G10 to G12 net $ per head, Table 10 selling formula (p.36); G12 heifers back-solved
         # G15 cows culled at test or sold at the maximum age are counted as sold, not on hand
-        price={"steer2": 837.69, "steer3": 829.22, "heifer2": 678.50, "heifer2_empty": 678.50,
+        price={"steer1": 0.0, "steer2": 837.69, "steer3": 829.22, "heifer2": 678.50, "heifer2_empty": 678.50,
                "cow": 661.76, "bull": 1221.0},
         cost_held={k: (husbandry if k != "bull" else 0.0) + v for k, v in p_supp.items()},   # G13, G14
         value={"f0": 0.20 * s * NG_VALUE_PER_AE, "m0": 0.20 * s * NG_VALUE_PER_AE,
