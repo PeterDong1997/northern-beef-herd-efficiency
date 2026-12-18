@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 from herd.decompose import decompose
 from herd.model import run, SCENARIOS, BASE, ACHIEVABLE, GWP_CH4, annual_ch4_kg, ae, W
+from herd import emissions as em
 OUT = Path(__file__).resolve().parents[2] / "data" / "processed"
 OUT.mkdir(parents=True, exist_ok=True)
 res = [run(s) for s in SCENARIOS]
@@ -29,17 +30,21 @@ for label,(p,vals) in tests.items():
     for lvl,v in zip(["low","base","high"],vals):
         if v is None:
             continue
-        b=run(replace(BASE,**{p:v})); s=run(replace(BASE,cull_empty=SCENARIOS[3].cull_empty,**ACHIEVABLE,**{p:v}))
+        bc=replace(BASE,**{p:v}); sc=replace(BASE,cull_empty=SCENARIOS[3].cull_empty,**ACHIEVABLE,**{p:v})
+        b=run(bc); s=run(sc)
+        i_b=em.intensity(em.inventory(bc,res=b)); i_s=em.intensity(em.inventory(sc,res=s))  # all sources, AR5
         rows.append({"parameter":label,"level":lvl,"value":v,"delta_gm":s["gross_margin"]-b["gross_margin"],
                      "delta_gm_per_ae":(s["gross_margin"]-b["gross_margin"])/BASE.total_ae,
-                     "delta_intensity_pct":(s["intensity_kgco2e_per_kglw"]/b["intensity_kgco2e_per_kglw"]-1)*100,
+                     "delta_intensity_pct":(i_s/i_b-1)*100,
                      "baseline_gm_per_ae":b["gm_per_ae"]})
 pd.DataFrame(rows).to_csv(OUT / "fact_sensitivity.csv", index=False)
 # fact_carbon: ACCU price scenarios, illustrative intensity-based abatement S3 vs S0
 b,s = res[0],res[3]
-abate = (b["intensity_kgco2e_per_kglw"]-s["intensity_kgco2e_per_kglw"])*s["lw_produced_t"]  # t CO2e (kg/kg * t)
-rows=[{"accu_price":p,"absolute_change_t":s["t_co2e"]-b["t_co2e"],"intensity_based_abatement_t":abate,
-       "illustrative_value_intensity_basis":abate*p,"value_absolute_basis":max(0,b["t_co2e"]-s["t_co2e"])*p} for p in (0,25,BASE.accu_price,50,87.72)]  # C02
+inv_b, inv_s = em.inventory(SCENARIOS[0], res=b), em.inventory(SCENARIOS[3], res=s)   # all sources, AR5
+abate = (em.intensity(inv_b)-em.intensity(inv_s))*s["lw_produced_t"]  # t CO2e (kg/kg * t)
+rows=[{"accu_price":p,"absolute_change_t":inv_s["total"]-inv_b["total"],"intensity_based_abatement_t":abate,
+       "illustrative_value_intensity_basis":abate*p,"value_absolute_basis":max(0,inv_b["total"]-inv_s["total"])*p,
+       "emissions_scope":"all sources"} for p in (0,25,BASE.accu_price,50,87.72)]  # C02
 pd.DataFrame(rows).to_csv(OUT / "fact_carbon.csv", index=False)
 # fact_waterfall: S0 to S3 split into reproduction and culling effects
 pd.DataFrame(decompose()).to_csv(OUT / "fact_waterfall.csv", index=False)

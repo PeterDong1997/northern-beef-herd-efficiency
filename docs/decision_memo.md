@@ -20,8 +20,8 @@ The comparison is between the baseline (S0: median breeding performance, half of
 | Modelled annual measure | S0 | S3 | Change |
 |---|---|---|---|
 | Liveweight produced per AE (kg) | 110 | 128 | +16% |
-| Emissions intensity (kg CO2e per kg liveweight) | 15.4 | 13.4 | -13% |
-| Total enteric methane emissions (t CO2e) | 84,761 | 85,287 | +0.6% |
+| Emissions intensity, all on-farm sources (kg CO2e per kg liveweight) | 16.2 | 14.1 | -13% |
+| Total emissions, all on-farm sources (t CO2e) | 89,204 | 89,738 | +0.6% |
 | Gross margin per AE, change from S0 | n/a | +$65 | +$65 |
 
 Total emissions stay almost flat because the station remains fully stocked. Intensity falls because higher weaning rates and fewer breeder deaths produce more liveweight.
@@ -30,7 +30,7 @@ Total emissions stay almost flat because the station remains fully stocked. Inte
 |---|---|---|---|
 | Gross margin per AE | +$66 | -$1 | +$65 |
 | Liveweight produced per AE (kg) | +15 | +2 | +17 |
-| Emissions intensity (kg CO2e per kg liveweight) | -1.8 | -0.2 | -2.0 |
+| Emissions intensity, all on-farm sources (kg CO2e per kg liveweight) | -1.9 | -0.2 | -2.1 |
 
 Almost all the gain comes from breeding performance (reproduction and breeder survival): about 90% of the liveweight and emissions intensity gains, and all of the gross margin gain (culling all empties slightly reduces it). Culling policy matters less as fertility improves: culling all empty cows adds 5 kg of liveweight per AE at median performance but 2 kg at achievable performance, because there are about half as many empty cows.
 
@@ -59,7 +59,7 @@ Per tonne of CO2e avoided, most changes that cut emissions intensity pay for the
 
 ## Carbon
 
-On an absolute basis, the modelled carbon abatement is zero because total emissions do not fall. On an illustrative intensity basis, it is about 12,700 t CO2e a year, worth about $0.48 million at $37.75 per ACCU. This is not eligible revenue for a new project under any open method (projects already registered under the closed herd management method can still earn credits during their crediting period). The intensity-basis figure follows the logic of the closed method, but the new method is expected to emphasise direct, verifiable methane abatement, so herd efficiency may be credited differently or not at all.
+On an absolute basis, the modelled carbon abatement is zero because total emissions do not fall. On an illustrative intensity basis, it is about 13,400 t CO2e a year, worth about $0.51 million at $37.75 per ACCU. This is not eligible revenue for a new project under any open method (projects already registered under the closed herd management method can still earn credits during their crediting period). The intensity-basis figure follows the logic of the closed method, but the new method is expected to emphasise direct, verifiable methane abatement, so herd efficiency may be credited differently or not at all.
 
 ## Key risks and limitations
 

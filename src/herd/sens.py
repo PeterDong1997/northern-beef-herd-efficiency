@@ -1,10 +1,13 @@
 from dataclasses import replace
 from herd.model import run, SCENARIOS, BASE, ACHIEVABLE
+from herd import emissions as em
 import pandas as pd
 
 def delta(**kw):
-    b = run(replace(BASE, **kw)); s = run(replace(BASE, cull_empty=SCENARIOS[3].cull_empty, **ACHIEVABLE, **kw))
-    return s["gross_margin"]-b["gross_margin"], (s["intensity_kgco2e_per_kglw"]/b["intensity_kgco2e_per_kglw"]-1)*100, b["gm_per_ae"]
+    bc = replace(BASE, **kw); sc = replace(BASE, cull_empty=SCENARIOS[3].cull_empty, **ACHIEVABLE, **kw)
+    b = run(bc); s = run(sc)
+    i_b = em.intensity(em.inventory(bc, res=b)); i_s = em.intensity(em.inventory(sc, res=s))   # all sources, AR5
+    return s["gross_margin"]-b["gross_margin"], (i_s/i_b-1)*100, b["gm_per_ae"]
 base_dgm, base_di, base_gm = delta()
 tests = {
  "Steer price 3.20 / 4.80": [dict(p_steer=3.2), dict(p_steer=4.8)],

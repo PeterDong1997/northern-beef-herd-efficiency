@@ -32,11 +32,11 @@ All figures are modelled data for a representative breeding station on the Barkl
 
 Baseline S0 is Northern Downs median breeding performance with half of empty cows culled. S3 is achievable performance (the better quarter of producers in the Cash Cow study) with all empty cows culled.
 
-1. **Better breeding pays on productivity, not carbon.** At the same 50,000 AE, S3 lifts liveweight produced per AE 16% (110 to 128 kg), cuts emissions intensity 13% (15.4 to 13.4 kg CO2e per kg liveweight) and adds $65 of gross margin per AE, about $3.2 million a year. Total emissions rise 0.6% because the land stays fully stocked. Almost all the gain comes from reproduction and breeder survival; culling all empty cows on its own loses money.
+1. **Better breeding pays on productivity, not carbon.** At the same 50,000 AE, S3 lifts liveweight produced per AE 16% (110 to 128 kg), cuts emissions intensity 13% (16.2 to 14.1 kg CO2e per kg liveweight, all on-farm sources) and adds $65 of gross margin per AE, about $3.2 million a year. Total emissions rise 0.6% because the land stays fully stocked. Almost all the gain comes from reproduction and breeder survival; culling all empty cows on its own loses money.
 2. **Time takes about a quarter of the value, so the budget is a ceiling.** Phased in from year 2 to year 10 and discounted at 5%, S3 is worth about $36 million over 30 years, or $87 per breeder joined per year ($83 when the herd is followed year by year). Waiting for the herd to respond removes about 27% of the value. That ceiling has to cover the whole package of measures, not one of them.
 3. **Test before feeding phosphorus.** The Barkly downs trial found no response, so feeding it would lose about $1.36 million a year. On deficient country it returns about $0.90 million a year and pays back in year 8. One test settles the largest swing in the results.
 4. **Bulls are the cheapest proven step; deaths and calf loss only below their break-even.** Fertility-selected bulls return about $0.27 million a year with no large deficit, paying back in year 11. Halving female deaths pays only if a method costs under $35.06 per female a year, and halving calf loss under $14.35; no proven method exists for either. Culling all empties on its own, holding steers to 3 and feeding first-calf heifers lose money at base prices.
-5. **Carbon is small and uncertain.** On an illustrative intensity basis the S3 change avoids about 12,700 t CO2e a year, worth about $0.48 million at $37.75 per ACCU, against a $3.2 million gain in gross margin; on an absolute basis it is zero. Culling all empties is the only case with a positive cost per tonne (about $23). If carrying capacity is trimmed so total emissions stay at the S0 level, S3 keeps about 97% of its margin gain.
+5. **Carbon is small and uncertain.** On an illustrative intensity basis the S3 change avoids about 13,400 t CO2e a year, worth about $0.51 million at $37.75 per ACCU, against a $3.2 million gain in gross margin; on an absolute basis it is zero. Culling all empties is the only case with a positive cost per tonne (about $23). If carrying capacity is trimmed so total emissions stay at the S0 level, S3 keeps about 97% of its margin gain.
 
 ## Which changes to start with
 
@@ -113,9 +113,79 @@ The next step is to calibrate with station records (see [calibrating](#calibrati
 | [Same 100 cows](docs/diagrams/02-hundred-cows.png) | One year for 100 mature cows in S0 and S3 | Why the same cows turn off more calves and liveweight |
 | [Data lineage](docs/diagrams/03-data-lineage.png) | Published sources to the register, the model and the outputs | How every figure can be traced |
 
-## Improving cow performance: what it is worth after costs and time
+## How the model works
 
-The scenario tables below compare steady states. A station does not get there in a year: heifers have to be retained, bred and calve before pregnancy and survival rates show up in sales. The economic layer (`src/herd/econ.py`, register R01 to R06) ramps each change in from the first year of effect to the year of full effect, then discounts 30 years of the change in gross margin at a 5% real rate, the rate used in the Northern Gulf report [S17].
+1. **Cohort:** follow a group of 2-year-old heifers to age 10, applying pregnancy, calf loss, mortality and culling each year.
+2. **Self-replacing herd:** female calves supply the replacement heifers, and the surplus is sold. The model stops with an error if there are too few.
+3. **Scale:** size the herd to a fixed 50,000 AE.
+4. **Methane:** estimate enteric methane with the DCCEEW (Department of Climate Change, Energy, the Environment and Water) Methodological Guidance, Release V1.2 (Chapter 3 equations, Appendix A defaults for NT: Barkly), at 20.7 g CH4 per kg dry matter intake and a 100-year GWP of 28 (IPCC AR5). Each factor, equation number and page is listed in the [assumptions register](docs/assumptions_register.md#enteric-methane-e).
+5. **Other emissions:** add manure methane and nitrous oxide from the same intake, crude protein and liveweight gain, plus diesel per AE (`src/herd/emissions.py`).
+6. **Gross margin:** cattle sales less direct cattle costs and bull purchases.
+7. **Value over time:** phase each change in, then discount 30 years of it (`src/herd/econ.py`).
+8. **Year by year:** project the herd through the transition and compare two 30-year runs, as Investan does (`src/herd/dynamic.py`).
+9. **Interventions and abatement cost:** run each change through the engine, then divide its annualised NPV by the emissions it avoids (`src/herd/interventions.py`).
+
+![One year for 100 mature cows in S0 and S3](docs/diagrams/02-hundred-cows.png)
+
+Culling empty cows adds no calves on its own. It changes which cows stay for next year. In S1, where it is the only change, the weaning rate does not improve.
+
+## Scenarios
+
+Emissions in this table count all on-farm sources (enteric and manure methane, nitrous oxide and diesel, AR5); the split by source is in [the next section](#emissions-boundary-and-benchmarks).
+
+| Scenario | Definition | Liveweight per AE (kg) | Emissions intensity (kg CO2e per kg liveweight) | Total emissions (t CO2e) | Gross margin change per AE from S0 |
+|---|---|---|---|---|---|
+| S0 | Northern Downs median performance, half of empty cows culled | 110 | 16.2 | 89,204 | Baseline |
+| S1 | S0 with all empty cows culled | 115 | 15.5 | 89,257 | -$3 |
+| S2 | Achievable performance, half of empty cows culled | 126 | 14.3 | 89,719 | +$66 |
+| S3 | Achievable performance, all empty cows culled | 128 | 14.1 | 89,738 | +$65 |
+| NF | Northern Forest median performance, no empty cows culled | 73 | 24.2 | 88,054 | -$120 |
+
+"Achievable" means the level reached by the better quarter of producers in the Cash Cow study of northern breeding herds. NF represents a harsher region, so it is a contrast rather than a management option.
+
+| Modelled change | Breeding performance effect (reproduction and breeder survival), S0 to S2 | Culling effect, S2 to S3 | Total, S0 to S3 |
+|---|---|---|---|
+| Gross margin per AE | +$66 | -$1 | +$65 |
+| Liveweight produced per AE (kg) | +15 | +2 | +17 |
+| Emissions intensity, all on-farm sources (kg CO2e per kg liveweight) | -1.9 | -0.2 | -2.1 |
+
+Figures are rounded, so the parts may not add exactly to the totals in the five business conclusions. The Excel workbook's Summary, Scenarios and Costs sheets show enteric methane only; its Emissions sheet has all sources.
+
+Almost all of the gain comes from better breeding performance (reproduction and breeder survival): about 90% of the liveweight and emissions intensity gains, and all of the gross margin gain (culling all empties slightly reduces it). Culling policy matters less as fertility improves: culling all empty cows adds 5 kg of liveweight per AE at median performance but 2 kg at achievable performance, because there are about half as many empty cows.
+
+## Emissions boundary and benchmarks
+
+| Source (S0, AR5) | t CO2e a year | Share |
+|---|---|---|
+| Enteric methane | 84,761 | 95.0% |
+| Manure methane | 1,078 | 1.2% |
+| Nitrous oxide (direct, volatilised; no leaching on the Barkly) | 1,454 | 1.6% |
+| Diesel (14 L per AE, a low back-calculated value) | 1,910 | 2.1% |
+| **Total** | **89,204** | |
+
+Methods follow the DCCEEW National Inventory methodological guidance, Chapter 4, with Northern Territory defaults (register N01 to N12, D01 to D04). Urea and other supplement are not counted (D03).
+
+Emissions intensity on three published bases:
+
+| Benchmark | Basis | Published | Model S0 | Model S3 |
+|---|---|---|---|---|
+| Kimberley beef, FY2018 and FY2019 (AN23111, Table 2) | All sources, AR5, live export included | 19.2 | 16.2 | 14.1 |
+| Australian beef, 2010 (Wiedemann et al. 2015) | All sources, AR4, live export herd excluded | 13.1 | 11.5 | 9.7 |
+| Ash et al. 2015, Table 7 baseline | Enteric methane only, GWP 21 | 21.9 (VRD), 18.7 (NQ) | 11.5 | 10.0 |
+
+Units are kg CO2e per kg liveweight (Ash: per kg of beef turned off). Wiedemann includes southern and grain-finished systems; Ash used an older methane equation that gives roughly 1.45 times the current inventory value for the same intake, and a different package of changes (their reduction was 24% to 27%, against 13% here). So the comparisons test the order of magnitude and direction, not the exact level.
+
+The model sits below the Kimberley study mainly because of nitrous oxide: 1.6% of the total here against 9% there. This model uses the DCCEEW direct factor for dung and urine in dry tropical zones (0.002) and no leaching. Raising that factor to 0.006 lifts the nitrous oxide share to 4.3% and S0 intensity to 16.6. The reason for the remaining gap has not been identified yet.
+
+**Live export:** with all steers counted as live export, removing them and their share of breeder emissions takes S0 intensity from 16.2 to 12.8. Allocation of breeder emissions between live export steers and other sales is a modelling choice (D04).
+
+**Total emissions held at S0** (Ash et al. 2015 call this "methane = baseline"): S3 needs 49,702 AE instead of 50,000, and keeps 97% of its gross margin gain. Ash et al. found the same constraint cut the gain by about 10% (Northern Queensland) to 25% (Victoria River District).
+
+## Value over time: phase-in and the herd in transition
+
+### Phase-in and break-even cost
+
+The scenarios above compare steady states. A station does not get there in a year: heifers have to be retained, bred and calve before pregnancy and survival rates show up in sales. The economic layer (`src/herd/econ.py`, register R01 to R06) ramps each change in from the first year of effect to the year of full effect, then discounts 30 years of the change in gross margin at a 5% real rate, the rate used in the Northern Gulf report [S17].
 
 | Change from S0 | Gross margin change at full effect | Phase-in (first to full year) | 30-year NPV | Break-even cost per breeder per year | Share of the value if the change came at once |
 |---|---|---|---|---|---|
@@ -133,13 +203,13 @@ How sensitive the S3 break-even is (one change at a time):
 
 **What this means.** The ceiling is high, but it is a ceiling for a large package. For comparison, the Northern Gulf report found that halving calf loss alone is worth about $9 to $10 per breeder per year and suggested spending no more than $7.50 (2019 prices). S3 changes pregnancy, calf loss and mortality across every age class at once, and this model does not identify a program that delivers all of it. Read $87 as the budget for a whole set of measures, each of which must be costed and shown to work, not as a return from any one of them. Culling all empty cows on its own (S1) loses a little money at median performance, as in the scenario table, so it is not a shortcut.
 
-The table above ramps the steady-state gain. The year-by-year engine in the next section follows the herd through the transition instead, and puts the S3 value about 4% lower.
+The table above ramps the steady-state gain. The year-by-year engine below follows the herd through the transition instead, and puts the S3 value about 4% lower.
 
-## Year by year: the herd in transition
+### Year by year
 
-`src/herd/dynamic.py` (register Y01 to Y09) projects the herd one year at a time for 30 years: cows by age, weaners, yearlings, steers and bulls, with sales and costs each year. Each year it joins the number of heifers that the new settings need and never goes over 50,000 AE; when the herd would go over, it sells the oldest cows first, then joins fewer heifers. Held at constant settings it gives exactly the stage 1 steady state for every scenario (tested).
+`src/herd/dynamic.py` (register Y01 to Y09) projects the herd one year at a time for 30 years: cows by age, weaners, yearlings, steers and bulls, with sales and costs each year. Each year it joins the number of heifers that the new settings need and never goes over 50,000 AE; when the herd would go over, it sells the oldest cows first, then joins fewer heifers. Held at constant settings it gives exactly the steady state for every scenario (tested).
 
-| Change from S0 | Stage 1 ramp, annualised NPV | Year-by-year engine, annualised NPV | Engine as share of ramp | Lowest AE in transition |
+| Change from S0 | Phase-in ramp, annualised NPV | Year-by-year engine, annualised NPV | Engine as share of ramp | Lowest AE in transition |
 |---|---|---|---|---|
 | S1: cull all empty cows | -$157,000 | -$80,000 | 51% of the loss | 49,600 |
 | S2: achievable performance | +$2.40 million | +$2.25 million | 94% | 49,800 |
@@ -149,7 +219,20 @@ Engine figures leave out the change in year-30 herd value; with it, S1 is -$104,
 
 **What the transition shows.** Culling every empty cow (S1) brings in extra cash in years 1 to 4 (up to $0.5 million in year 2) from the extra cows sold, then loses money in every year from year 5, because fewer cows are left to breed replacements; the herd dips to about 49,600 AE in year 7. The cash looks good early and the decision is still a loss. Better breeding (S2, S3) dips under 50,000 AE only briefly in years 2 and 3.
 
-**Change in stage 3.** Until version 1.3 of the register the engine held back heifers before selling cows when the herd was over capacity. That left long gaps in the herd's age structure when a change added AE in year 1, so stage 3 changed the rule to sell the oldest cows first (Y01). S1 moved from -$122,000 to -$80,000 a year; S2 and S3 changed by less than 1%.
+## Validation
+
+These checks compare model output with published benchmarks that are not model inputs. They run in pytest.
+
+| Check | Target | Model | Tolerance | Result |
+|---|---|---|---|---|
+| S0 weaning rate | 72 to 77% | 70.0% | 5 percentage points either side of the range | Pass |
+| NF weaning rate | 53% | 48.2% | 5 percentage points | Pass |
+| Liveweight per AE before improvement (NF) | 75 kg | 72.7 kg | 10% | Pass |
+| Liveweight per AE after improvement (S3) | 128 kg | 127.5 kg | 5% | Pass |
+
+The "before improvement" check is for plausibility only, because its target comes from a single property. Both weaning rates sit below their published figures, most likely because the Cash Cow mortality rate for pregnant cows is applied to all breeders and calf loss is counted on top.
+
+The year-by-year engine has two more checks against published Breedcow and Investan results (V07 to V10), below.
 
 ### Reproducing a published case
 
@@ -184,51 +267,16 @@ The engine was also run on the Katherine region starting herd in Chudleigh, Oxle
 | Sell all steers at 3, same $/kg / 10 c/kg less | -$2,100 / -$42,200 | -$8,800 / -$50,300 |
 | Feed first-calf heifers | -$70,000 | -$70,400 |
 
-All twelve have the same sign, and the rank correlation is 0.98. The phosphorus case is 32% high. An earlier version sold every steer at the oldest age and was 44% high; the report's turnoff tables split steers into two age groups (J13), and with that split the engine sells 902 and 1,209 steers a year against the published 903 and 1,209. The peak deficit is within 2% of the published figure, but payback comes in year 3 rather than year 2, because cumulative cash is still about $5,000 short at the end of year 2. The rest of the gap is not explained by the report: in the engine, lower deaths give about half of the yearly benefit, while the report says about a third (p.127), and the report does not give the case's year-by-year cash flow to compare. Female deaths run $8,000 to $12,000 a year high and gradual bull replacement 16% low. The direction and order of the cases are what the Barkly results rely on, not the exact amounts.
+All twelve have the same sign, and the rank correlation is 0.98. The phosphorus case is 32% high. The engine splits steer sales into the report's two age groups (J13) and sells 902 and 1,209 steers a year against the published 903 and 1,209. The peak deficit is within 2% of the published figure, but payback comes in year 3 rather than year 2, because cumulative cash is still about $5,000 short at the end of year 2. The rest of the gap is not explained by the report: in the engine, lower deaths give about half of the yearly benefit, while the report says about a third (p.127), and the report does not give the case's year-by-year cash flow to compare. Female deaths run $8,000 to $12,000 a year high and gradual bull replacement 16% low. The direction and order of the cases are what the Barkly results rely on, not the exact amounts.
 
-## Emissions boundary and benchmarks
+## Sensitivity
 
-| Source (S0, AR5) | t CO2e a year | Share |
-|---|---|---|
-| Enteric methane | 84,761 | 95.0% |
-| Manure methane | 1,078 | 1.2% |
-| Nitrous oxide (direct, volatilised; no leaching on the Barkly) | 1,454 | 1.6% |
-| Diesel (14 L per AE, a low back-calculated value) | 1,910 | 2.1% |
-| **Total** | **89,204** | |
+Steer price, cull cow price, direct cost, young stock mortality, cull age, steer sale weight and bull ratio (3% vs 4%) were each varied one at a time. Comparing S3 with S0:
 
-Methods follow the DCCEEW National Inventory methodological guidance, Chapter 4, with Northern Territory defaults (register N01 to N12, D01 to D04). Urea and other supplement are not counted (D03).
+- the gross margin gain ranges from $52 to $78 per AE ($2.6 million to $3.9 million)
+- the reduction in emissions intensity ranges from 12.8% to 13.4%
 
-Emissions intensity on three published bases:
-
-| Benchmark | Basis | Published | Model S0 | Model S3 |
-|---|---|---|---|---|
-| Kimberley beef, FY2018 and FY2019 (AN23111, Table 2) | All sources, AR5, live export included | 19.2 | 16.2 | 14.1 |
-| Australian beef, 2010 (Wiedemann et al. 2015) | All sources, AR4, live export herd excluded | 13.1 | 11.5 | 9.7 |
-| Ash et al. 2015, Table 7 baseline | Enteric methane only, GWP 21 | 21.9 (VRD), 18.7 (NQ) | 11.5 | 10.0 |
-
-Units are kg CO2e per kg liveweight (Ash: per kg of beef turned off). Wiedemann includes southern and grain-finished systems; Ash used an older methane equation that gives roughly 1.45 times the current inventory value for the same intake, and a different package of changes (their reduction was 24% to 27%, against 13% here). So the comparisons test the order of magnitude and direction, not the exact level.
-
-The model sits below the Kimberley study mainly because of nitrous oxide: 1.6% of the total here against 9% there. This model uses the DCCEEW direct factor for dung and urine in dry tropical zones (0.002) and no leaching. Raising that factor to 0.006 lifts the nitrous oxide share to 4.3% and S0 intensity to 16.6. The reason for the remaining gap has not been identified yet.
-
-**Live export:** with all steers counted as live export, removing them and their share of breeder emissions takes S0 intensity from 16.2 to 12.8. Allocation of breeder emissions between live export steers and other sales is a modelling choice (D04).
-
-**Total emissions held at S0** (Ash et al. 2015 call this "methane = baseline"): S3 needs 49,702 AE instead of 50,000, and keeps 97% of its gross margin gain. Ash et al. found the same constraint cut the gain by about 10% (Northern Queensland) to 25% (Victoria River District).
-
-## How the model works
-
-1. **Cohort:** follow a group of 2-year-old heifers to age 10, applying pregnancy, calf loss, mortality and culling each year.
-2. **Self-replacing herd:** female calves supply the replacement heifers, and the surplus is sold. The model stops with an error if there are too few.
-3. **Scale:** size the herd to a fixed 50,000 AE.
-4. **Methane:** estimate enteric methane with the DCCEEW (Department of Climate Change, Energy, the Environment and Water) Methodological Guidance, Release V1.2 (Chapter 3 equations, Appendix A defaults for NT: Barkly), at 20.7 g CH4 per kg dry matter intake and a 100-year GWP of 28 (IPCC AR5). Each factor, equation number and page is listed in the [assumptions register](docs/assumptions_register.md#enteric-methane-e).
-5. **Other emissions:** add manure methane and nitrous oxide from the same intake, crude protein and liveweight gain, plus diesel per AE (`src/herd/emissions.py`).
-6. **Gross margin:** cattle sales less direct cattle costs and bull purchases.
-7. **Value over time:** phase each change in, then discount 30 years of it (`src/herd/econ.py`).
-8. **Year by year:** project the herd through the transition and compare two 30-year runs, as Investan does (`src/herd/dynamic.py`).
-9. **Interventions and abatement cost:** run each change through the engine, then divide its annualised NPV by the emissions it avoids (`src/herd/interventions.py`).
-
-![One year for 100 mature cows in S0 and S3](docs/diagrams/02-hundred-cows.png)
-
-Culling empty cows adds no calves on its own. It changes which cows stay for next year. In S1, where it is the only change, the weaning rate does not improve.
+The conclusions are about **differences between scenarios**. Absolute profit is much more sensitive to price and cost inputs and should not be quoted.
 
 ## The station year
 
@@ -243,65 +291,15 @@ Breeders are handled in only two mustering rounds a year, so every record and ev
 
 Timing varies by property and season. Full detail: [operations calendar](docs/operations_calendar.md) and [data capture plan](docs/data_capture_plan.md).
 
-## Scenarios
+## Calibrating with station records
 
-Emissions in this table are enteric methane only, for comparison with earlier versions; all sources are in the section above.
-
-| Scenario | Definition | Liveweight per AE (kg) | Emissions intensity (kg CO2e per kg liveweight) | Total emissions (t CO2e) | Gross margin change per AE from S0 |
-|---|---|---|---|---|---|
-| S0 | Northern Downs median performance, half of empty cows culled | 110 | 15.4 | 84,761 | Baseline |
-| S1 | S0 with all empty cows culled | 115 | 14.7 | 84,814 | -$3 |
-| S2 | Achievable performance, half of empty cows culled | 126 | 13.6 | 85,268 | +$66 |
-| S3 | Achievable performance, all empty cows culled | 128 | 13.4 | 85,287 | +$65 |
-| NF | Northern Forest median performance, no empty cows culled | 73 | 23.0 | 83,628 | -$120 |
-
-"Achievable" means the level reached by the better quarter of producers in the Cash Cow study of northern breeding herds. NF represents a harsher region, so it is a contrast rather than a management option.
-
-| Modelled change | Breeding performance effect (reproduction and breeder survival), S0 to S2 | Culling effect, S2 to S3 | Total, S0 to S3 |
-|---|---|---|---|
-| Gross margin per AE | +$66 | -$1 | +$65 |
-| Liveweight produced per AE (kg) | +15 | +2 | +17 |
-| Emissions intensity (kg CO2e per kg liveweight) | -1.8 | -0.2 | -2.0 |
-
-Figures are rounded, so the parts may not add exactly to the totals in the five business conclusions.
-
-Almost all of the gain comes from better breeding performance (reproduction and breeder survival): about 90% of the liveweight and emissions intensity gains, and all of the gross margin gain (culling all empties slightly reduces it). Culling policy matters less as fertility improves: culling all empty cows adds 5 kg of liveweight per AE at median performance but 2 kg at achievable performance, because there are about half as many empty cows.
+`src/herd/records.py` checks muster records against the seven validation rules in the [data capture plan](docs/data_capture_plan.md) and estimates pregnancy rates, calf loss, cow mortality and the culling of empty cows, each with its count and a 95% confidence interval. It has only been run on **synthetic** records ([data/synthetic/](data/synthetic/README.md)), generated from the S0 inputs with a few planted errors. These records are not from any real property. With about 300 cows the estimates are noisy, so read each one with its count.
 
 ## Data and assumptions
 
 ![Data lineage from published sources to the report](docs/diagrams/03-data-lineage.png)
 
-Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md). The Barkly model has 80 parameter entries, excluding the test case and benchmarks: 36 **Sourced**, 28 **Derived**, 16 **Assumptions**. The herd, price, carbon and enteric methane entries (31) are shown in the first diagram; stage 1 added 23 for manure and nitrous oxide (N), diesel, supplement and live export (D) and the economic layer (R); stage 2 added 8 for the year-by-year engine (Y), and one more engine option (Y09) came with the Katherine steer fix; stage 3 added 17 for the interventions (I). Six published cost references (R07 to R12, adjusted to current dollars with the ABS CPI) are kept for comparison and are not model inputs. A further 33 entries describe the two published herds used only to check the engine: Northern Gulf (G01 to G20) and Katherine (J01 to J13). The Excel workbook adds stress test levels (T01 to T04), six cost items left blank for the user (K01 to K06) and a check tolerance (X01); they are counted separately.
-
-## Validation
-
-These checks compare model output with published benchmarks that are not model inputs. They run in pytest.
-
-| Check | Target | Model | Tolerance | Result |
-|---|---|---|---|---|
-| S0 weaning rate | 72 to 77% | 70.0% | 5 percentage points either side of the range | Pass |
-| NF weaning rate | 53% | 48.2% | 5 percentage points | Pass |
-| Liveweight per AE before improvement (NF) | 75 kg | 72.7 kg | 10% | Pass |
-| Liveweight per AE after improvement (S3) | 128 kg | 127.5 kg | 5% | Pass |
-
-The "before improvement" check is for plausibility only, because its target comes from a single property. Both weaning rates sit below their published figures.
-
-The year-by-year engine has two more checks against published Breedcow and Investan results (V07 to V10): the Northern Gulf cases and the Katherine cases above.
-
-## Calibrating with station records
-
-`src/herd/records.py` checks muster records against the seven validation rules in the [data capture plan](docs/data_capture_plan.md) and estimates pregnancy rates, calf loss, cow mortality and the culling of empty cows, each with its count and a 95% confidence interval. It has only been run on **synthetic** records ([data/synthetic/](data/synthetic/README.md)), generated from the S0 inputs with a few planted errors. These records are not from any real property. With about 300 cows the estimates are noisy, so read each one with its count.
-
-## Sensitivity
-
-Steer price, cull cow price, direct cost, young stock mortality, cull age, steer sale weight and bull ratio (3% vs 4%) were each varied one at a time. Comparing S3 with S0:
-
-- the gross margin gain ranges from $52 to $78 per AE ($2.6 million to $3.9 million)
-- the reduction in emissions intensity ranges from 12.8% to 13.4%
-
-**Power BI gap:** the Power BI report leaves out the bull ratio test (3% vs 4%). It is in `data/processed/fact_sensitivity.csv` and in `python -m herd.sens`, but not on the dashboard's sensitivity page.
-
-The conclusions are about **differences between scenarios**. Absolute profit is much more sensitive to price and cost inputs and should not be quoted.
+Every model parameter has an ID in the [assumptions register](docs/assumptions_register.md), with its source, page and status. The Barkly model has 80 inputs, excluding the test case and benchmarks: 36 **Sourced**, 28 **Derived** and 16 **Assumptions**. Six published cost references (R07 to R12, adjusted to current dollars with the ABS CPI) are kept for comparison and are not model inputs. A further 33 entries describe the two published herds used only to check the engine: Northern Gulf (G01 to G20) and Katherine (J01 to J13). The Excel workbook adds stress test levels (T01 to T04), six cost items left blank for the user (K01 to K06) and a check tolerance (X01); they are counted separately. How the model and the register changed over time is in the [development notes](docs/development_notes.md).
 
 ## Limitations
 
@@ -364,7 +362,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 
 Then open `powerbi/northern_beef_herd_efficiency.pbix` in Power BI Desktop. The CSV file paths may need updating in Power Query.
 
-The dashboard's sensitivity page shows the original set; bull ratio is in the CSV only, until the next dashboard refresh.
+The dashboard was built from an earlier export. Refresh it in Power BI Desktop to load the current CSVs; its sensitivity page does not show the bull ratio test, which is in `fact_sensitivity.csv`.
 
 ## How this was built
 
