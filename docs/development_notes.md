@@ -25,7 +25,7 @@ All figures are modelled data for a representative Barkly breeding station, not 
 
 ## Known gaps in the outputs
 
-- **Power BI:** the report file keeps the data from its last refresh, and it can only be refreshed in Power BI Desktop. Until then it shows the enteric-only intensity and lacks the bull ratio test (3% vs 4%), which is in `fact_sensitivity.csv`.
+- **Power BI:** the six-page project (`powerbi/northern_beef_herd_efficiency.pbip`) is written by `src/herd/powerbi.py` without Power BI Desktop. Its files are checked by tests, but the queries and measures have only run once it is refreshed in Desktop. The earlier three-page `.pbix` stays in the folder until the project is saved over it.
 
 ## Problems found and how they were handled
 

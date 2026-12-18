@@ -1,0 +1,132 @@
+table fact_intervention_validation
+	lineageTag: a3e0c774-38b9-5aab-8cae-e0aa28ecd09c
+
+	measure 'Model annualised NPV' = SUM ( fact_intervention_validation[model_annualised_npv] )
+		formatString: \$#,0
+		lineageTag: f0f5358e-4e27-5c6d-b503-567db1b86908
+
+	measure 'Published annualised NPV' = SUM ( fact_intervention_validation[published_annualised_npv] )
+		formatString: \$#,0
+		lineageTag: bd6b0ecd-3c04-56b8-942b-bb4c25af71a5
+
+	measure 'Same sign cases' =
+			VAR Cases = COUNTROWS ( fact_intervention_validation )
+			VAR SameSign = COUNTROWS ( FILTER ( fact_intervention_validation, fact_intervention_validation[same_sign] = TRUE () ) )
+			RETURN
+			    FORMAT ( SameSign + 0, "0" ) & " of " & FORMAT ( Cases, "0" )
+		lineageTag: 01166a99-8f9c-57da-96af-04d2ab880b60
+
+	measure 'Same rank cases' =
+			VAR Cases = COUNTROWS ( fact_intervention_validation )
+			VAR SameRank = COUNTROWS ( FILTER ( fact_intervention_validation, fact_intervention_validation[model_rank] = fact_intervention_validation[published_rank] ) )
+			RETURN
+			    FORMAT ( SameRank + 0, "0" ) & " of " & FORMAT ( Cases, "0" )
+		lineageTag: 0a2ac2f0-1d0b-5f2a-b351-7425cb98b2b6
+
+	column case
+		dataType: string
+		lineageTag: 0f9e00d2-b836-5e8c-9ad0-38c1ac633b01
+		summarizeBy: none
+		sourceColumn: case
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: 7d5bef41-5e76-5c9e-b7cd-e22f526344e6
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_annualised_npv
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 5de5d3ad-de1a-55ba-85a1-85498ffe7713
+		summarizeBy: none
+		sourceColumn: model_annualised_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column published_annualised_npv
+		dataType: int64
+		formatString: \$#,0
+		lineageTag: 9825060b-da8c-59e4-95fc-ff082811668c
+		summarizeBy: none
+		sourceColumn: published_annualised_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column same_sign
+		dataType: boolean
+		lineageTag: e30beb54-fce1-5552-a347-a644398cbccc
+		summarizeBy: none
+		sourceColumn: same_sign
+
+		annotation SummarizationSetBy = Automatic
+
+	column gap
+		dataType: double
+		formatString: \$#,0
+		lineageTag: c235909d-1dee-501a-96d1-bc25b7b702d7
+		summarizeBy: none
+		sourceColumn: gap
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_peak_deficit
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 1a53bfbe-24bc-5051-88ba-126ec6c915ad
+		summarizeBy: none
+		sourceColumn: model_peak_deficit
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_payback_year
+		dataType: double
+		lineageTag: 6c8910c2-c314-56d5-a0a1-0f50c9be1f6f
+		summarizeBy: none
+		sourceColumn: model_payback_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 905b140d-da31-5f58-962c-b04af44e98b9
+		summarizeBy: none
+		sourceColumn: model_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column published_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 44e7c06b-83b1-5939-9418-b7fe4e0cc8d8
+		summarizeBy: none
+		sourceColumn: published_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_intervention_validation = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_intervention_validation.csv"),
+				    Logical = Table.TransformColumns(Source, {{"same_sign", each _ = "True", type logical}}),
+				    Typed = Table.TransformColumnTypes(Logical, {
+				        {"case", type text},
+				        {"source", type text},
+				        {"model_annualised_npv", type number},
+				        {"published_annualised_npv", Int64.Type},
+				        {"gap", type number},
+				        {"model_peak_deficit", type number},
+				        {"model_payback_year", type number},
+				        {"model_rank", Int64.Type},
+				        {"published_rank", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

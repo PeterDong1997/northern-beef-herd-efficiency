@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "03a0699456c75005be47",
+  "position": {
+    "x": 1140,
+    "y": 315,
+    "z": 5,
+    "height": 105,
+    "width": 370,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dynamic_appraisal"
+                    }
+                  },
+                  "Property": "Share of steady-state value kept"
+                }
+              },
+              "queryRef": "fact_dynamic_appraisal.Share of steady-state value kept",
+              "nativeQueryRef": "Share of steady-state value kept",
+              "displayName": "Share of full value kept while phasing in"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

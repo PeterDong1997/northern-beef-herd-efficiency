@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "f1ad0ef1ef4e53c5b38f",
+  "position": {
+    "x": 335,
+    "y": 270,
+    "z": 3,
+    "height": 180,
+    "width": 300,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_scenario"
+                    }
+                  },
+                  "Property": "GM per AE vs Baseline"
+                }
+              },
+              "queryRef": "fact_scenario.GM per AE vs Baseline",
+              "nativeQueryRef": "GM per AE vs Baseline",
+              "displayName": "Gross margin change per AE vs S0"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

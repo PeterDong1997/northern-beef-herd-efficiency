@@ -1,0 +1,98 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "a20f4ef7b6c654859f9f",
+  "position": {
+    "x": 20,
+    "y": 680,
+    "z": 5,
+    "height": 280,
+    "width": 1880,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_macc"
+                    }
+                  },
+                  "Property": "intervention"
+                }
+              },
+              "queryRef": "fact_macc.intervention",
+              "nativeQueryRef": "intervention",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_macc"
+                    }
+                  },
+                  "Property": "MACC avoided t a year"
+                }
+              },
+              "queryRef": "fact_macc.MACC avoided t a year",
+              "nativeQueryRef": "MACC avoided t a year",
+              "displayName": "Avoided t CO2e a year"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_macc"
+                  }
+                },
+                "Property": "intervention"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Emissions avoided a year by intervention (t CO2e, annualised)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

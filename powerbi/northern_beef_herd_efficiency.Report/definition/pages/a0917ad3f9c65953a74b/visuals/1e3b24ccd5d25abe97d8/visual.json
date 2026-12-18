@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "1e3b24ccd5d25abe97d8",
+  "position": {
+    "x": 20,
+    "y": 970,
+    "z": 7,
+    "height": 90,
+    "width": 1880,
+    "tabOrder": 7
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "The base S3 gain is $64.67 per AE. On an absolute emissions basis the carbon value is zero, because total emissions do not fall.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Representative enterprise, modelled data. Compare differences between scenarios, not absolute profit.",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontStyle": "italic"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

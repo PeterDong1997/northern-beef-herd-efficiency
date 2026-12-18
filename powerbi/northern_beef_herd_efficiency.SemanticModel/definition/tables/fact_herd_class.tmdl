@@ -1,0 +1,93 @@
+table fact_herd_class
+	lineageTag: 83788e34-054b-5814-979b-e73b183ecb6c
+
+	measure 'Enteric t CO2e by class' = SUM ( fact_herd_class[t_co2e] )
+		formatString: #,0
+		lineageTag: 18b807ac-5f85-5656-975c-199f59d0803d
+
+	column scenario
+		dataType: string
+		lineageTag: 266bad3e-594a-572c-8768-45c63d46bdb8
+		summarizeBy: none
+		sourceColumn: scenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column class
+		dataType: string
+		lineageTag: 70e15ef1-b53f-5a67-b687-7058387b39a2
+		summarizeBy: none
+		sourceColumn: class
+
+		annotation SummarizationSetBy = Automatic
+
+	column head
+		dataType: int64
+		formatString: 0
+		lineageTag: f6e8f171-ada8-5e14-8c3f-d1b1a2865afd
+		summarizeBy: sum
+		sourceColumn: head
+
+		annotation SummarizationSetBy = Automatic
+
+	column t_ch4
+		dataType: double
+		lineageTag: 2be02aac-2478-5cdc-b725-83de3333d32d
+		summarizeBy: sum
+		sourceColumn: t_ch4
+
+		annotation SummarizationSetBy = Automatic
+
+	column t_co2e
+		dataType: double
+		lineageTag: dfab3e63-d9f9-5c8d-b96a-1de7651b50b9
+		summarizeBy: sum
+		sourceColumn: t_co2e
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_code
+		dataType: string
+		lineageTag: d3f625c5-879d-5c19-b1db-6e0641ab061f
+		summarizeBy: none
+		sourceColumn: scenario_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column class_label
+		dataType: string
+		lineageTag: a58d0cb3-122b-5dfb-85b7-ec25c713273a
+		summarizeBy: none
+		sourceColumn: class_label
+		sortByColumn: class_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column class_order
+		dataType: int64
+		formatString: 0
+		lineageTag: c0a582b1-3703-5433-9ef0-065a600e187b
+		summarizeBy: none
+		sourceColumn: class_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_herd_class = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_herd_class.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"scenario", type text},
+				        {"class", type text},
+				        {"head", Int64.Type},
+				        {"t_ch4", type number},
+				        {"t_co2e", type number}
+				    }, "en-US"),
+				    Add_scenario_code = Table.AddColumn(Typed, "scenario_code", each Text.Start([scenario], 2), type text),
+				    Add_class_label = Table.AddColumn(Add_scenario_code, "class_label", each Record.FieldOrDefault([cow_lt1 = "Female weaners (under 1)", steer_lt1 = "Male weaners (under 1)", cow_1_2 = "Females 1 to 2 years", steer_1_2 = "Steers 1 to 2 years", cow_2_3 = "Cows 2 to 3 years", steer_2_3 = "Steers 2 to 3 years", cow_gt3 = "Cows over 3 years", bull_gt1 = "Bulls over 1 year"], [class], [class]), type text),
+				    Add_class_order = Table.AddColumn(Add_class_label, "class_order", each Number.From(Record.FieldOrDefault([cow_lt1 = "1", steer_lt1 = "2", cow_1_2 = "3", steer_1_2 = "4", cow_2_3 = "5", steer_2_3 = "6", cow_gt3 = "7", bull_gt1 = "8"], [class], "9")), Int64.Type)
+				in
+				    Add_class_order
+
+	annotation PBI_ResultType = Table

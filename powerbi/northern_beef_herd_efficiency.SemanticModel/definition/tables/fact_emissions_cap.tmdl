@@ -1,0 +1,139 @@
+table fact_emissions_cap
+	lineageTag: a74884e6-9ed4-5a42-98e6-d7c386950bf9
+
+	measure 'Gain kept under cap' = AVERAGE ( fact_emissions_cap[gain_kept_share] )
+		formatString: 0.0%
+		lineageTag: 71e03103-d9ad-5eef-ba00-cb013fc64a12
+
+	measure 'AE given up under cap' = SUM ( fact_emissions_cap[ae_change] )
+		formatString: #,0
+		lineageTag: 9f4de258-b2ad-589c-b7a3-fcc6446c5675
+
+	column scenario
+		dataType: string
+		lineageTag: f0c43e19-ebd6-5702-a583-3ab677d9cc98
+		summarizeBy: none
+		sourceColumn: scenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column scope
+		dataType: string
+		lineageTag: 1fb967d9-c087-5ed3-a81b-49d962a0d61f
+		summarizeBy: none
+		sourceColumn: scope
+
+		annotation SummarizationSetBy = Automatic
+
+	column gwp
+		dataType: string
+		lineageTag: 00f8ef18-2b9a-5559-adfd-7b58af07f6df
+		summarizeBy: none
+		sourceColumn: gwp
+
+		annotation SummarizationSetBy = Automatic
+
+	column ae_cap
+		dataType: double
+		lineageTag: 208a0d68-1460-5034-8349-87af2167a1d6
+		summarizeBy: none
+		sourceColumn: ae_cap
+
+		annotation SummarizationSetBy = Automatic
+
+	column ae_change
+		dataType: double
+		lineageTag: 93811971-5a24-5935-bcd7-8e05f372e5d4
+		summarizeBy: none
+		sourceColumn: ae_change
+
+		annotation SummarizationSetBy = Automatic
+
+	column emissions_s0_t
+		dataType: double
+		lineageTag: 2080ca56-776b-5301-b4df-e034a04266a9
+		summarizeBy: none
+		sourceColumn: emissions_s0_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column emissions_uncapped_t
+		dataType: double
+		lineageTag: 78795551-c34c-55fd-b4d6-c520057b383a
+		summarizeBy: none
+		sourceColumn: emissions_uncapped_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column emissions_capped_t
+		dataType: double
+		lineageTag: 34fb3326-07c8-5a13-ad5f-aa72fe999374
+		summarizeBy: none
+		sourceColumn: emissions_capped_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_gm_uncapped
+		dataType: double
+		lineageTag: 1588cca5-3ce2-5bda-97fc-2c34121ebee6
+		summarizeBy: none
+		sourceColumn: delta_gm_uncapped
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_gm_capped
+		dataType: double
+		lineageTag: d77f528a-93b9-53be-928d-c3a2a4c2f00b
+		summarizeBy: none
+		sourceColumn: delta_gm_capped
+
+		annotation SummarizationSetBy = Automatic
+
+	column gain_kept_share
+		dataType: double
+		lineageTag: 83fa28a8-7828-51f3-bd82-59a8f3b8e6ab
+		summarizeBy: none
+		sourceColumn: gain_kept_share
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_lw_t_capped
+		dataType: double
+		lineageTag: bb42d683-0ddd-55b1-80b1-bf83299fa24d
+		summarizeBy: none
+		sourceColumn: delta_lw_t_capped
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_code
+		dataType: string
+		lineageTag: 6ced1215-ef32-5a6c-8d06-2e37286fcf44
+		summarizeBy: none
+		sourceColumn: scenario_code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_emissions_cap = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_emissions_cap.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"scenario", type text},
+				        {"scope", type text},
+				        {"gwp", type text},
+				        {"ae_cap", type number},
+				        {"ae_change", type number},
+				        {"emissions_s0_t", type number},
+				        {"emissions_uncapped_t", type number},
+				        {"emissions_capped_t", type number},
+				        {"delta_gm_uncapped", type number},
+				        {"delta_gm_capped", type number},
+				        {"gain_kept_share", type number},
+				        {"delta_lw_t_capped", type number}
+				    }, "en-US"),
+				    Add_scenario_code = Table.AddColumn(Typed, "scenario_code", each [scenario], type text)
+				in
+				    Add_scenario_code
+
+	annotation PBI_ResultType = Table

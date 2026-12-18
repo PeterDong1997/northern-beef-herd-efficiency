@@ -1,0 +1,122 @@
+table fact_macc
+	lineageTag: 92fc54e6-9777-564b-bc76-e62ba74ae0b9
+
+	measure 'Cost per t CO2e' = AVERAGE ( fact_macc[cost_per_t] )
+		formatString: \$#,0
+		lineageTag: b5bc8072-9c2b-5d06-8839-98362e71df6f
+
+	measure 'MACC avoided t a year' = SUM ( fact_macc[annualised_avoided_t] )
+		formatString: #,0
+		lineageTag: 55aacf90-32a5-5be2-90b1-f650ab8dface
+
+	measure 'Carbon price' = MAX ( fact_macc[reference_carbon_price] )
+		formatString: \$#,0.00
+		lineageTag: c6e48dbe-5203-5a5a-8307-afb9684df71f
+
+	measure 'Cases below carbon price' = COUNTROWS ( FILTER ( fact_macc, fact_macc[cost_per_t] <= fact_macc[reference_carbon_price] ) )
+		formatString: 0
+		lineageTag: 5aad3292-5002-557b-ab2c-629c351b082e
+
+	column intervention
+		dataType: string
+		lineageTag: 02e5348b-2a0d-5638-9692-c53a46f3cce6
+		summarizeBy: none
+		sourceColumn: intervention
+		sortByColumn: macc_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column case_type
+		dataType: string
+		lineageTag: f20dd558-5bca-5df8-abcf-529d9a3ee35c
+		summarizeBy: none
+		sourceColumn: case_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_per_t
+		dataType: double
+		lineageTag: cc98bf65-73b4-5a47-9848-73fe65eefae7
+		summarizeBy: none
+		sourceColumn: cost_per_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column annualised_avoided_t
+		dataType: double
+		lineageTag: c6024b6c-6837-582f-89c2-0b586f539b10
+		summarizeBy: none
+		sourceColumn: annualised_avoided_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column cumulative_avoided_t_start
+		dataType: double
+		lineageTag: 306f5d89-5ca6-50c8-a7dd-60059ccd3d69
+		summarizeBy: none
+		sourceColumn: cumulative_avoided_t_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column cumulative_avoided_t_end
+		dataType: double
+		lineageTag: 6832a0d2-9d62-5c56-9857-79f31b8506f2
+		summarizeBy: none
+		sourceColumn: cumulative_avoided_t_end
+
+		annotation SummarizationSetBy = Automatic
+
+	column annualised_npv
+		dataType: double
+		lineageTag: e3e49ced-acfa-5305-a1d2-038cabc74835
+		summarizeBy: none
+		sourceColumn: annualised_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_per_t_with_4pc_discount
+		dataType: double
+		lineageTag: 400fca5f-9041-5bf8-8af1-0d1dbd88babe
+		summarizeBy: none
+		sourceColumn: cost_per_t_with_4pc_discount
+
+		annotation SummarizationSetBy = Automatic
+
+	column reference_carbon_price
+		dataType: double
+		lineageTag: 5ae73dc6-f028-5b37-822c-80c6b1ccd3e9
+		summarizeBy: none
+		sourceColumn: reference_carbon_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column macc_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 14108a26-cb31-54e0-bf9f-c63772a0fa88
+		summarizeBy: none
+		sourceColumn: macc_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_macc = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_macc.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"intervention", type text},
+				        {"case_type", type text},
+				        {"cost_per_t", type number},
+				        {"annualised_avoided_t", type number},
+				        {"cumulative_avoided_t_start", type number},
+				        {"cumulative_avoided_t_end", type number},
+				        {"annualised_npv", type number},
+				        {"cost_per_t_with_4pc_discount", type number},
+				        {"reference_carbon_price", type number}
+				    }, "en-US"),
+				    Add_macc_order = Table.AddIndexColumn(Typed, "macc_order", 1, 1, Int64.Type)
+				in
+				    Add_macc_order
+
+	annotation PBI_ResultType = Table

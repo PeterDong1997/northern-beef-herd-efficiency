@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "d17212c51b5c531fb1c2",
+  "position": {
+    "x": 1140,
+    "y": 200,
+    "z": 3,
+    "height": 105,
+    "width": 370,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dynamic_appraisal"
+                    }
+                  },
+                  "Property": "Dynamic NPV"
+                }
+              },
+              "queryRef": "fact_dynamic_appraisal.Dynamic NPV",
+              "nativeQueryRef": "Dynamic NPV",
+              "displayName": "NPV over 30 years ($)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

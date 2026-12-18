@@ -1,0 +1,117 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "515b0b1c6bf25021b4c8",
+  "position": {
+    "x": 20,
+    "y": 560,
+    "z": 9,
+    "height": 400,
+    "width": 1880,
+    "tabOrder": 9
+  },
+  "visual": {
+    "visualType": "lineClusteredColumnComboChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_intervention_years"
+                    }
+                  },
+                  "Property": "year"
+                }
+              },
+              "queryRef": "fact_intervention_years.year",
+              "nativeQueryRef": "year",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_intervention_years"
+                    }
+                  },
+                  "Property": "Intervention net cash change"
+                }
+              },
+              "queryRef": "fact_intervention_years.Intervention net cash change",
+              "nativeQueryRef": "Intervention net cash change",
+              "displayName": "Change in net cash ($)"
+            }
+          ]
+        },
+        "Y2": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_intervention_years"
+                    }
+                  },
+                  "Property": "Intervention cumulative net cash"
+                }
+              },
+              "queryRef": "fact_intervention_years.Intervention cumulative net cash",
+              "nativeQueryRef": "Intervention cumulative net cash",
+              "displayName": "Cumulative, 5% interest ($)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_intervention_years"
+                  }
+                },
+                "Property": "year"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Selected intervention by year: change in net cash (columns) and cumulative position (line)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

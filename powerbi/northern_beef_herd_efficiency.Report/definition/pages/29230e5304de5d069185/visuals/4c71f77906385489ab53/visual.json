@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "4c71f77906385489ab53",
+  "position": {
+    "x": 1140,
+    "y": 430,
+    "z": 7,
+    "height": 105,
+    "width": 370,
+    "tabOrder": 7
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dynamic_appraisal"
+                    }
+                  },
+                  "Property": "Peak cash deficit"
+                }
+              },
+              "queryRef": "fact_dynamic_appraisal.Peak cash deficit",
+              "nativeQueryRef": "Peak cash deficit",
+              "displayName": "Peak cash deficit ($)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

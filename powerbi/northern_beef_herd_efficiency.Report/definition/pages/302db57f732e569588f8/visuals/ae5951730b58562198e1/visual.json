@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "ae5951730b58562198e1",
+  "position": {
+    "x": 1595,
+    "y": 270,
+    "z": 7,
+    "height": 180,
+    "width": 300,
+    "tabOrder": 7
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_scenario"
+                    }
+                  },
+                  "Property": "Emissions vs Baseline %"
+                }
+              },
+              "queryRef": "fact_scenario.Emissions vs Baseline %",
+              "nativeQueryRef": "Emissions vs Baseline %",
+              "displayName": "Total emissions change vs S0"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

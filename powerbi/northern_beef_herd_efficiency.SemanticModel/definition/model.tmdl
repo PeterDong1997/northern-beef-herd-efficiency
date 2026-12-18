@@ -1,0 +1,30 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-AU
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DataFolder", "fnCsv", "fact_scenario", "fact_waterfall", "fact_interventions", "fact_macc", "fact_dynamic_path", "fact_dynamic_appraisal", "fact_intervention_years", "fact_emissions_scope", "fact_emissions_cap", "fact_benchmark", "fact_herd_class", "fact_intervention_validation", "fact_dynamic_reproduction", "fact_sensitivity", "fact_carbon", "dim_scenario"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fact_scenario
+ref table fact_waterfall
+ref table fact_interventions
+ref table fact_macc
+ref table fact_dynamic_path
+ref table fact_dynamic_appraisal
+ref table fact_intervention_years
+ref table fact_emissions_scope
+ref table fact_emissions_cap
+ref table fact_benchmark
+ref table fact_herd_class
+ref table fact_intervention_validation
+ref table fact_dynamic_reproduction
+ref table fact_sensitivity
+ref table fact_carbon
+ref table dim_scenario

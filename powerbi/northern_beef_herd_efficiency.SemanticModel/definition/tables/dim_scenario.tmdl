@@ -1,0 +1,41 @@
+table dim_scenario
+	lineageTag: 79589d3f-8c74-5e55-a71a-a611701a32c9
+
+	column scenario_code
+		dataType: string
+		lineageTag: a7507664-b628-5941-b924-d2adb1ac97e7
+		summarizeBy: none
+		sourceColumn: scenario_code
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_name
+		dataType: string
+		lineageTag: 9b133a9a-f7a9-5612-8566-1b4c7584c48a
+		summarizeBy: none
+		sourceColumn: scenario_name
+		sortByColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column sort_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 22b2ec16-acc6-56b5-9752-eab022fae526
+		summarizeBy: none
+		sourceColumn: sort_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_scenario = m
+		mode: import
+		source =
+				let
+				    Source = Table.SelectColumns(fact_scenario, {"scenario_code", "scenario"}),
+				    Renamed = Table.RenameColumns(Source, {{"scenario", "scenario_name"}}),
+				    Indexed = Table.AddIndexColumn(Renamed, "sort_order", 1, 1, Int64.Type)
+				in
+				    Indexed
+
+	annotation PBI_ResultType = Table

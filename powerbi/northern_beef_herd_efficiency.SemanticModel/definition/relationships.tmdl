@@ -1,0 +1,23 @@
+relationship 257c8051-8f91-5c70-9255-97df0c238bd0
+	fromColumn: fact_scenario.scenario_code
+	toColumn: dim_scenario.scenario_code
+
+relationship 13d2e388-0ad8-56e5-835c-c8509ab081f5
+	fromColumn: fact_herd_class.scenario_code
+	toColumn: dim_scenario.scenario_code
+
+relationship 7db9e346-887e-52f2-9664-da0f0ec66212
+	fromColumn: fact_emissions_scope.scenario_code
+	toColumn: dim_scenario.scenario_code
+
+relationship 2fa7ddd9-08fa-5d61-9a16-48d7a7c5e86b
+	fromColumn: fact_emissions_cap.scenario_code
+	toColumn: dim_scenario.scenario_code
+
+relationship 59e84817-50dc-5fed-b3ec-32f84458b1b2
+	fromColumn: fact_dynamic_path.scenario_code
+	toColumn: dim_scenario.scenario_code
+
+relationship a527a090-24f7-5630-93e5-c9d78ed4feb1
+	fromColumn: fact_dynamic_appraisal.scenario_code
+	toColumn: dim_scenario.scenario_code

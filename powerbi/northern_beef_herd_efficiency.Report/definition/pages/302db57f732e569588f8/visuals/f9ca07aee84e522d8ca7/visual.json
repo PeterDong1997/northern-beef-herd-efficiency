@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "f9ca07aee84e522d8ca7",
+  "position": {
+    "x": 20,
+    "y": 965,
+    "z": 10,
+    "height": 100,
+    "width": 1880,
+    "tabOrder": 10
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Select a scenario above: the cards compare it with S0, the Northern Downs median baseline. The two charts show fixed comparisons and do not change with the selection. Carrying capacity is 50,000 AE in every scenario.",
+                    "textStyle": {
+                      "fontSize": "16pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Representative enterprise, modelled data. Compare differences between scenarios, not absolute profit.",
+                    "textStyle": {
+                      "fontSize": "16pt",
+                      "fontStyle": "italic"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

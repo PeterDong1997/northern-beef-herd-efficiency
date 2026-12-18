@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "northern_beef_herd_efficiency"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "dd32cf82-3392-57ef-9fce-9281fdf0d4b4"
+  }
+}

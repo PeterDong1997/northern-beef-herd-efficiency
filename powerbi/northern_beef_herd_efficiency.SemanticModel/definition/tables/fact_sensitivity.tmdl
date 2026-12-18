@@ -1,0 +1,85 @@
+table fact_sensitivity
+	lineageTag: 15185679-b39c-5bf6-92d0-291791929ef8
+
+	measure 'Change from base GM gain per AE' =
+			VAR Current = SUM ( fact_sensitivity[delta_gm_per_ae] )
+			VAR Base = CALCULATE ( SUM ( fact_sensitivity[delta_gm_per_ae] ), fact_sensitivity[level] = "base" )
+			RETURN
+			    IF ( NOT ISBLANK ( Current ), Current - Base )
+		formatString: +\$#,0.00;-\$#,0.00;\$0.00
+		lineageTag: 7cadc787-6820-50f0-a52a-a2c462227888
+
+	column parameter
+		dataType: string
+		lineageTag: c1902c61-732a-5b60-862a-0a2cbb5a6396
+		summarizeBy: none
+		sourceColumn: parameter
+
+		annotation SummarizationSetBy = Automatic
+
+	column level
+		dataType: string
+		lineageTag: 53d21a62-45f9-52f9-95c3-a189ec48ad3d
+		summarizeBy: none
+		sourceColumn: level
+
+		annotation SummarizationSetBy = Automatic
+
+	column value
+		dataType: double
+		lineageTag: a730b679-87b4-5ddb-97e7-89b5cce27530
+		summarizeBy: sum
+		sourceColumn: value
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_gm
+		dataType: double
+		lineageTag: 917ace71-245d-5e70-b0e8-8a6ba55cf785
+		summarizeBy: sum
+		sourceColumn: delta_gm
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_gm_per_ae
+		dataType: double
+		lineageTag: 50aacf62-80e1-5bb4-b8c4-cee0412b5224
+		summarizeBy: sum
+		sourceColumn: delta_gm_per_ae
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_intensity_pct
+		dataType: double
+		lineageTag: d1b4848e-211f-5a16-a739-5d091cafbb01
+		summarizeBy: sum
+		sourceColumn: delta_intensity_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column baseline_gm_per_ae
+		dataType: double
+		lineageTag: 6e28a642-8e7d-5820-b94f-2b8d5d3697f8
+		summarizeBy: sum
+		sourceColumn: baseline_gm_per_ae
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_sensitivity = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_sensitivity.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"parameter", type text},
+				        {"level", type text},
+				        {"value", type number},
+				        {"delta_gm", type number},
+				        {"delta_gm_per_ae", type number},
+				        {"delta_intensity_pct", type number},
+				        {"baseline_gm_per_ae", type number}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

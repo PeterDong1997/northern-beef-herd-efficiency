@@ -1,0 +1,77 @@
+table fact_carbon
+	lineageTag: 6e63a85d-5593-5c1c-b2e8-cd639b2feae8
+
+	measure 'Carbon value intensity basis' = SUM ( fact_carbon[illustrative_value_intensity_basis] )
+		formatString: \$#,0
+		lineageTag: b4c6ce7e-22ab-5766-8270-165892263384
+
+	measure 'Carbon value absolute basis' = SUM ( fact_carbon[value_absolute_basis] )
+		formatString: \$#,0
+		lineageTag: eae0e87d-f5aa-5363-9e0d-8aef7478886a
+
+	column accu_price
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 7790d017-8bff-5152-950a-ada262111e04
+		summarizeBy: none
+		sourceColumn: accu_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column absolute_change_t
+		dataType: double
+		lineageTag: afa56e78-182c-5e5b-bfbd-8f352260ed63
+		summarizeBy: sum
+		sourceColumn: absolute_change_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column intensity_based_abatement_t
+		dataType: double
+		lineageTag: 12904612-2bed-5a2a-b8f0-e4a5ae5ea38a
+		summarizeBy: sum
+		sourceColumn: intensity_based_abatement_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column illustrative_value_intensity_basis
+		dataType: double
+		lineageTag: 2eb9e51c-bd9d-5d85-a90e-143c2d24f4cc
+		summarizeBy: sum
+		sourceColumn: illustrative_value_intensity_basis
+
+		annotation SummarizationSetBy = Automatic
+
+	column value_absolute_basis
+		dataType: double
+		lineageTag: 67e2f1c8-12f4-57c8-b4a2-ae199608690a
+		summarizeBy: sum
+		sourceColumn: value_absolute_basis
+
+		annotation SummarizationSetBy = Automatic
+
+	column emissions_scope
+		dataType: string
+		lineageTag: d96efbc9-5323-5308-8bd5-9f9168446d1c
+		summarizeBy: none
+		sourceColumn: emissions_scope
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_carbon = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_carbon.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"accu_price", type number},
+				        {"absolute_change_t", type number},
+				        {"intensity_based_abatement_t", type number},
+				        {"illustrative_value_intensity_basis", type number},
+				        {"value_absolute_basis", type number},
+				        {"emissions_scope", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

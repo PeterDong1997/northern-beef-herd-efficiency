@@ -1,0 +1,107 @@
+table fact_emissions_scope
+	lineageTag: 3da40b1d-c8f2-578c-bdc4-bf924d7db0d6
+
+	measure 'Emissions by source t CO2e' = SUM ( fact_emissions_scope[t_co2e] )
+		formatString: #,0
+		lineageTag: 18e8ad1c-b9b0-5801-9562-8d8e6f40f3cc
+
+	measure 'Enteric share' =
+			DIVIDE (
+			    CALCULATE ( SUM ( fact_emissions_scope[t_co2e] ), fact_emissions_scope[source] = "enteric" ),
+			    SUM ( fact_emissions_scope[t_co2e] )
+			)
+		formatString: 0.0%
+		lineageTag: 20f3f454-9f9c-524a-bab2-71b5321ab5e3
+
+	column scenario
+		dataType: string
+		lineageTag: af9ed83c-e57b-597f-89ce-0f32a9798598
+		summarizeBy: none
+		sourceColumn: scenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column gwp_set
+		dataType: string
+		lineageTag: 038bcaa2-242e-54e3-8412-8a6ef028a6b0
+		summarizeBy: none
+		sourceColumn: gwp_set
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: f1ed0103-ef25-51b5-ab89-f0ebc0d88c82
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column t_co2e
+		dataType: double
+		lineageTag: 57a5f2ae-ba0d-5668-a9f8-867a505121cb
+		summarizeBy: sum
+		sourceColumn: t_co2e
+
+		annotation SummarizationSetBy = Automatic
+
+	column share_of_total
+		dataType: double
+		lineageTag: 39c662f0-5a83-53a4-82f5-a4935a96b9de
+		summarizeBy: sum
+		sourceColumn: share_of_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column intensity_total
+		dataType: double
+		lineageTag: bfd885df-1b02-5c21-97e5-90a61a8af26e
+		summarizeBy: sum
+		sourceColumn: intensity_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column intensity_total_excl_live_export
+		dataType: double
+		lineageTag: 7799baf9-cd0c-5560-993e-5be0c8feb919
+		summarizeBy: sum
+		sourceColumn: intensity_total_excl_live_export
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_code
+		dataType: string
+		lineageTag: 5de1f087-78a1-5c47-adcb-963535348197
+		summarizeBy: none
+		sourceColumn: scenario_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_label
+		dataType: string
+		lineageTag: cdf7f737-e532-59fb-859a-c44a1c0bd93e
+		summarizeBy: none
+		sourceColumn: source_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_emissions_scope = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_emissions_scope.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"scenario", type text},
+				        {"gwp_set", type text},
+				        {"source", type text},
+				        {"t_co2e", type number},
+				        {"share_of_total", type number},
+				        {"intensity_total", type number},
+				        {"intensity_total_excl_live_export", type number}
+				    }, "en-US"),
+				    Add_scenario_code = Table.AddColumn(Typed, "scenario_code", each Text.Start([scenario], 2), type text),
+				    Add_source_label = Table.AddColumn(Add_scenario_code, "source_label", each Record.FieldOrDefault([enteric = "Enteric methane", manure_ch4 = "Manure methane", n2o = "Nitrous oxide", diesel = "Diesel"], [source], [source]), type text)
+				in
+				    Add_source_label
+
+	annotation PBI_ResultType = Table

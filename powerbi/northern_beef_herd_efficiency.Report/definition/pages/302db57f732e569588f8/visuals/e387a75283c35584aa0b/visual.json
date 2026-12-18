@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "e387a75283c35584aa0b",
+  "position": {
+    "x": 650,
+    "y": 270,
+    "z": 4,
+    "height": 180,
+    "width": 300,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_scenario"
+                    }
+                  },
+                  "Property": "Intensity"
+                }
+              },
+              "queryRef": "fact_scenario.Intensity",
+              "nativeQueryRef": "Intensity",
+              "displayName": "Emissions intensity, all on-farm sources (kg CO2e per kg LW)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

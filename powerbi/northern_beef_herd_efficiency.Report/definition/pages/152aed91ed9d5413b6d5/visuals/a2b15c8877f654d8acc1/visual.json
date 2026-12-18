@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "a2b15c8877f654d8acc1",
+  "position": {
+    "x": 1530,
+    "y": 100,
+    "z": 3,
+    "height": 180,
+    "width": 370,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "Intervention cases"
+                }
+              },
+              "queryRef": "fact_interventions.Intervention cases",
+              "nativeQueryRef": "Intervention cases",
+              "displayName": "Cases tested"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

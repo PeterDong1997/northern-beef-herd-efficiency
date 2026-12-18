@@ -340,7 +340,7 @@ data/processed/  generated CSVs of modelled data
 data/synthetic/  synthetic muster records
 docs/            decision memo, operations calendar, data capture plan,
                  assumptions register, model development notes, diagrams
-powerbi/         Power BI dashboard
+powerbi/         Power BI dashboard (project built by src/herd/powerbi.py)
 model/           Excel workbook (built by src/herd/workbook.py)
 ```
 
@@ -360,9 +360,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/python -m herd.workbook                    # rebuilds model/herd_efficiency_model.xlsx
 ```
 
-Then open `powerbi/northern_beef_herd_efficiency.pbix` in Power BI Desktop. The CSV file paths may need updating in Power Query.
-
-The report file holds the data from its last refresh. Select **Refresh** in Power BI Desktop after `herd.export` to load the current CSVs: the Overview page then shows emissions intensity on all on-farm sources, and the sensitivity page adds the bull ratio test.
+Then open `powerbi/northern_beef_herd_efficiency.pbip` in Power BI Desktop, set the **DataFolder** parameter to your `data/processed` folder and select **Refresh**. The six pages follow the order of this README. [`powerbi/README.md`](powerbi/README.md) gives the steps and the figures each page should show.
 
 ## How this was built
 

@@ -1,0 +1,199 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "039bcb935051520abea7",
+  "position": {
+    "x": 20,
+    "y": 720,
+    "z": 5,
+    "height": 240,
+    "width": 1880,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "intervention"
+                }
+              },
+              "queryRef": "fact_interventions.intervention",
+              "nativeQueryRef": "intervention",
+              "displayName": "Intervention"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "case_type"
+                }
+              },
+              "queryRef": "fact_interventions.case_type",
+              "nativeQueryRef": "case_type",
+              "displayName": "Case"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "annualised_npv"
+                }
+              },
+              "queryRef": "fact_interventions.annualised_npv",
+              "nativeQueryRef": "annualised_npv",
+              "displayName": "Annualised NPV ($)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "payback_year"
+                }
+              },
+              "queryRef": "fact_interventions.payback_year",
+              "nativeQueryRef": "payback_year",
+              "displayName": "Payback year"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "peak_deficit"
+                }
+              },
+              "queryRef": "fact_interventions.peak_deficit",
+              "nativeQueryRef": "peak_deficit",
+              "displayName": "Peak deficit ($)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "peak_deficit_year"
+                }
+              },
+              "queryRef": "fact_interventions.peak_deficit_year",
+              "nativeQueryRef": "peak_deficit_year",
+              "displayName": "Peak deficit year"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "break_even_per_female_yr"
+                }
+              },
+              "queryRef": "fact_interventions.break_even_per_female_yr",
+              "nativeQueryRef": "break_even_per_female_yr",
+              "displayName": "Break-even ($ per female a year)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "annualised_avoided_t"
+                }
+              },
+              "queryRef": "fact_interventions.annualised_avoided_t",
+              "nativeQueryRef": "annualised_avoided_t",
+              "displayName": "Avoided t CO2e a year"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "cost_per_t"
+                }
+              },
+              "queryRef": "fact_interventions.cost_per_t",
+              "nativeQueryRef": "cost_per_t",
+              "displayName": "Cost per t CO2e ($)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_interventions"
+                  }
+                },
+                "Property": "annualised_npv"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Payback, cash deficit and break-even by intervention'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

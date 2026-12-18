@@ -12,3 +12,7 @@ private/
 
 # Private study notes
 excel_practice_zh.md
+
+# Power BI Desktop local files for the .pbip project
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf

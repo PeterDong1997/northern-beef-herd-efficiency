@@ -1,0 +1,113 @@
+table fact_intervention_years
+	lineageTag: 80cc1c4f-964b-5648-b4a9-4303b813ac14
+
+	measure 'Intervention cumulative net cash' = SUM ( fact_intervention_years[cumulative_with_interest] )
+		formatString: \$#,0
+		lineageTag: 79d8ad50-a5bd-5e68-af07-f1b0b4846de7
+
+	measure 'Intervention net cash change' = SUM ( fact_intervention_years[delta_net_cash] )
+		formatString: \$#,0
+		lineageTag: 8d2fcc69-ca48-520c-a3ee-fb57d3eeb541
+
+	column intervention
+		dataType: string
+		lineageTag: 05128ae5-ae35-53ab-b875-0575ce914287
+		summarizeBy: none
+		sourceColumn: intervention
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 1aa7212d-acee-543b-b0ab-c8cb5369ab7a
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column ae
+		dataType: double
+		lineageTag: 0148153d-c5c7-5039-b0a0-fe294b02dd1d
+		summarizeBy: sum
+		sourceColumn: ae
+
+		annotation SummarizationSetBy = Automatic
+
+	column breeders_joined
+		dataType: double
+		lineageTag: a76e1b57-9056-5b63-b6fe-544d89d339e6
+		summarizeBy: sum
+		sourceColumn: breeders_joined
+
+		annotation SummarizationSetBy = Automatic
+
+	column breeders_joined_s0
+		dataType: double
+		lineageTag: 1585cf80-da11-534b-8306-d5c4a8c406ab
+		summarizeBy: sum
+		sourceColumn: breeders_joined_s0
+
+		annotation SummarizationSetBy = Automatic
+
+	column weaning_rate
+		dataType: double
+		lineageTag: 6430b224-e742-543f-94a6-39937c8dbad8
+		summarizeBy: sum
+		sourceColumn: weaning_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_net_cash
+		dataType: double
+		lineageTag: b0192891-39de-5f16-850c-e668d7e86862
+		summarizeBy: sum
+		sourceColumn: delta_net_cash
+
+		annotation SummarizationSetBy = Automatic
+
+	column cumulative_with_interest
+		dataType: double
+		lineageTag: aad469e1-353f-5668-9b4c-84323be8ee79
+		summarizeBy: sum
+		sourceColumn: cumulative_with_interest
+
+		annotation SummarizationSetBy = Automatic
+
+	column avoided_t_co2e
+		dataType: double
+		lineageTag: d5ed870e-4d5a-5b09-9670-07acde0a795a
+		summarizeBy: sum
+		sourceColumn: avoided_t_co2e
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_total_t_co2e
+		dataType: double
+		lineageTag: 7f13a40e-de41-59e7-8b63-b0bcc82c93ca
+		summarizeBy: sum
+		sourceColumn: delta_total_t_co2e
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_intervention_years = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_intervention_years.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"intervention", type text},
+				        {"year", Int64.Type},
+				        {"ae", type number},
+				        {"breeders_joined", type number},
+				        {"breeders_joined_s0", type number},
+				        {"weaning_rate", type number},
+				        {"delta_net_cash", type number},
+				        {"cumulative_with_interest", type number},
+				        {"avoided_t_co2e", type number},
+				        {"delta_total_t_co2e", type number}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

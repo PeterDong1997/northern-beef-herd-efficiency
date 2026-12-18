@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "a6e77b8fa23d5314a8ba",
+  "position": {
+    "x": 20,
+    "y": 100,
+    "z": 1,
+    "height": 520,
+    "width": 1100,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_intervention_validation"
+                    }
+                  },
+                  "Property": "case"
+                }
+              },
+              "queryRef": "fact_intervention_validation.case",
+              "nativeQueryRef": "case",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_intervention_validation"
+                    }
+                  },
+                  "Property": "Model annualised NPV"
+                }
+              },
+              "queryRef": "fact_intervention_validation.Model annualised NPV",
+              "nativeQueryRef": "Model annualised NPV",
+              "displayName": "This model"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_intervention_validation"
+                    }
+                  },
+                  "Property": "Published annualised NPV"
+                }
+              },
+              "queryRef": "fact_intervention_validation.Published annualised NPV",
+              "nativeQueryRef": "Published annualised NPV",
+              "displayName": "Published"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Katherine interventions: annualised NPV, this model against the published study ($ a year)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

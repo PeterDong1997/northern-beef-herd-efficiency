@@ -1,0 +1,106 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "47ef2d6905405748ada4",
+  "position": {
+    "x": 1140,
+    "y": 280,
+    "z": 4,
+    "height": 340,
+    "width": 760,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dynamic_reproduction"
+                    }
+                  },
+                  "Property": "case"
+                }
+              },
+              "queryRef": "fact_dynamic_reproduction.case",
+              "nativeQueryRef": "case",
+              "displayName": "Northern Gulf case"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dynamic_reproduction"
+                    }
+                  },
+                  "Property": "model_annualised_npv"
+                }
+              },
+              "queryRef": "fact_dynamic_reproduction.model_annualised_npv",
+              "nativeQueryRef": "model_annualised_npv",
+              "displayName": "Model ($ a year)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dynamic_reproduction"
+                    }
+                  },
+                  "Property": "published_annualised_npv"
+                }
+              },
+              "queryRef": "fact_dynamic_reproduction.published_annualised_npv",
+              "nativeQueryRef": "published_annualised_npv",
+              "displayName": "Published ($ a year)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dynamic_reproduction"
+                    }
+                  },
+                  "Property": "annualised_gap"
+                }
+              },
+              "queryRef": "fact_dynamic_reproduction.annualised_gap",
+              "nativeQueryRef": "annualised_gap",
+              "displayName": "Gap ($)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Northern Gulf published cases reproduced (Tables 80 and 82)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

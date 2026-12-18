@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "29230e5304de5d069185",
+  "displayName": "30-year projection",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "795e3d44fd2c58cb86ee",
+      "target": "b7e716d600775b1fa2da",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+table fact_benchmark
+	lineageTag: a1c22dc9-8c63-5c64-b1f1-a13f209da5ae
+
+	measure 'Published intensity' = SUM ( fact_benchmark[published] )
+		formatString: 0.0
+		lineageTag: 865cc858-2aff-5dbb-aa48-ff13765d7151
+
+	measure 'Model S0 intensity' = SUM ( fact_benchmark[model_s0] )
+		formatString: 0.0
+		lineageTag: 6e6a4722-e86a-50a9-a48e-922b6d128e32
+
+	column id
+		dataType: string
+		lineageTag: 74d995df-b5b4-5679-b2f5-15297eeab11f
+		summarizeBy: none
+		sourceColumn: id
+
+		annotation SummarizationSetBy = Automatic
+
+	column study
+		dataType: string
+		lineageTag: ad76c3cd-c48d-577f-87af-fac9247e3582
+		summarizeBy: none
+		sourceColumn: study
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: bdb4768d-30a0-542a-b5c7-2a8d5241ca96
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column published
+		dataType: double
+		formatString: 0.0
+		lineageTag: c7c4722f-d535-5fe1-9c18-8866f3939b43
+		summarizeBy: none
+		sourceColumn: published
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit
+		dataType: string
+		lineageTag: 04e9ed4a-393e-5288-982d-1072de83cae7
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column gwp_set
+		dataType: string
+		lineageTag: 4a370aba-b9bc-5f18-933b-3b443a0e80ee
+		summarizeBy: none
+		sourceColumn: gwp_set
+
+		annotation SummarizationSetBy = Automatic
+
+	column scope
+		dataType: string
+		lineageTag: 31ffd6cc-42ca-517e-9568-d2bf062d0bba
+		summarizeBy: none
+		sourceColumn: scope
+
+		annotation SummarizationSetBy = Automatic
+
+	column live_export_excluded
+		dataType: boolean
+		lineageTag: 58f83c0b-9d7d-5ce6-9d5d-3b1f210a97f1
+		summarizeBy: none
+		sourceColumn: live_export_excluded
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_s0
+		dataType: double
+		formatString: 0.0
+		lineageTag: 6dbaeab7-4597-5c11-8437-3fa550da14d0
+		summarizeBy: none
+		sourceColumn: model_s0
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_s3
+		dataType: double
+		formatString: 0.0
+		lineageTag: c44edbc6-bdbd-5a9d-b6c9-15ed1a50a164
+		summarizeBy: none
+		sourceColumn: model_s3
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_s0_minus_published
+		dataType: double
+		lineageTag: f90e0202-474e-595f-8d76-6846524f5e21
+		summarizeBy: none
+		sourceColumn: model_s0_minus_published
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_change_s0_to_s3_pct
+		dataType: double
+		lineageTag: f543d04c-100f-56e2-86ee-5b0821369f78
+		summarizeBy: none
+		sourceColumn: model_change_s0_to_s3_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column published_change_pct
+		dataType: double
+		lineageTag: ce1a68e7-e552-50df-a90e-7cedfe419a3a
+		summarizeBy: none
+		sourceColumn: published_change_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column basis_note
+		dataType: string
+		lineageTag: d7b18eb0-f75a-5cd6-b440-691b84896aec
+		summarizeBy: none
+		sourceColumn: basis_note
+
+		annotation SummarizationSetBy = Automatic
+
+	column benchmark_label
+		dataType: string
+		lineageTag: ab950b05-749d-5e62-a5c8-8e48d1b35db3
+		summarizeBy: none
+		sourceColumn: benchmark_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_benchmark = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_benchmark.csv"),
+				    Logical = Table.TransformColumns(Source, {{"live_export_excluded", each _ = "True", type logical}}),
+				    Typed = Table.TransformColumnTypes(Logical, {
+				        {"id", type text},
+				        {"study", type text},
+				        {"region", type text},
+				        {"published", type number},
+				        {"unit", type text},
+				        {"gwp_set", type text},
+				        {"scope", type text},
+				        {"model_s0", type number},
+				        {"model_s3", type number},
+				        {"model_s0_minus_published", type number},
+				        {"model_change_s0_to_s3_pct", type number},
+				        {"published_change_pct", type number},
+				        {"basis_note", type text}
+				    }, "en-US"),
+				    Add_benchmark_label = Table.AddColumn(Typed, "benchmark_label", each [region] & ", " & [gwp_set] & " " & [scope], type text)
+				in
+				    Add_benchmark_label
+
+	annotation PBI_ResultType = Table

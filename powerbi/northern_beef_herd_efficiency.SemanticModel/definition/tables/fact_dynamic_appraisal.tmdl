@@ -1,0 +1,179 @@
+table fact_dynamic_appraisal
+	lineageTag: 7a522e25-b97e-53b2-8434-9323f8221a40
+
+	measure 'Dynamic NPV' = SUM ( fact_dynamic_appraisal[dynamic_npv] )
+		formatString: \$#,0
+		lineageTag: 9959a343-6ec1-5c13-8046-74a3f00e5855
+
+	measure 'Dynamic annualised NPV' = SUM ( fact_dynamic_appraisal[dynamic_annualised_npv] )
+		formatString: \$#,0
+		lineageTag: 48bacba4-0591-5b04-8851-35211b8e2b1c
+
+	measure 'Share of steady-state value kept' = AVERAGE ( fact_dynamic_appraisal[dynamic_share_of_stage1] )
+		formatString: 0.0%
+		lineageTag: ef7b8423-ee55-53a2-ac40-207d1c342bdf
+
+	measure 'Peak cash deficit' = MIN ( fact_dynamic_appraisal[peak_deficit] )
+		formatString: \$#,0
+		lineageTag: 38ef65df-50f7-52bb-be4b-606864523e81
+
+	measure Payback =
+			VAR Deficit = MIN ( fact_dynamic_appraisal[peak_deficit] )
+			VAR PaybackYear = MIN ( fact_dynamic_appraisal[payback_year] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT HASONEVALUE ( fact_dynamic_appraisal[scenario] ), "Pick one scenario",
+			        Deficit >= 0, "No cash deficit",
+			        ISBLANK ( PaybackYear ), "No payback in 30 years",
+			        "Year " & FORMAT ( PaybackYear, "0" )
+			    )
+		lineageTag: 4b97ddeb-aae6-5dc0-b4a3-358f870d7156
+
+	column scenario
+		dataType: string
+		lineageTag: ad348437-65e7-5510-bd32-987d75a790d8
+		summarizeBy: none
+		sourceColumn: scenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column dynamic_npv
+		dataType: double
+		lineageTag: 4d01d218-f9a8-573c-b02c-18b19017ffc0
+		summarizeBy: none
+		sourceColumn: dynamic_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column dynamic_annualised_npv
+		dataType: double
+		lineageTag: 00d1c251-809c-5b0b-ac3f-9d6b35d1ff4e
+		summarizeBy: none
+		sourceColumn: dynamic_annualised_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column dynamic_npv_excl_closing_herd
+		dataType: double
+		lineageTag: ea2e7778-0c59-5615-a5e2-8a340cd28968
+		summarizeBy: none
+		sourceColumn: dynamic_npv_excl_closing_herd
+
+		annotation SummarizationSetBy = Automatic
+
+	column dynamic_annualised_excl_closing_herd
+		dataType: double
+		lineageTag: c6b5d60d-dd8f-5785-9750-e05378b1c655
+		summarizeBy: none
+		sourceColumn: dynamic_annualised_excl_closing_herd
+
+		annotation SummarizationSetBy = Automatic
+
+	column closing_herd_value_change
+		dataType: double
+		lineageTag: 25265078-1e94-59b4-8f0c-8f3e9c60a6fd
+		summarizeBy: none
+		sourceColumn: closing_herd_value_change
+
+		annotation SummarizationSetBy = Automatic
+
+	column stage1_npv
+		dataType: double
+		lineageTag: 810da88b-0070-5fb8-9c81-9701a2adebf0
+		summarizeBy: none
+		sourceColumn: stage1_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column stage1_annualised_npv
+		dataType: double
+		lineageTag: cb6898b6-4231-53df-9f80-d80c42a2214d
+		summarizeBy: none
+		sourceColumn: stage1_annualised_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column dynamic_share_of_stage1
+		dataType: double
+		lineageTag: 3f7024c3-d7d7-56dd-b7b2-7bf01f01e053
+		summarizeBy: none
+		sourceColumn: dynamic_share_of_stage1
+
+		annotation SummarizationSetBy = Automatic
+
+	column peak_deficit
+		dataType: double
+		lineageTag: d1f549d4-b277-55ee-bf96-ec2d08009058
+		summarizeBy: none
+		sourceColumn: peak_deficit
+
+		annotation SummarizationSetBy = Automatic
+
+	column peak_deficit_year
+		dataType: string
+		lineageTag: 4677b6c2-a341-5dd1-97fd-31019a28c4dd
+		summarizeBy: none
+		sourceColumn: peak_deficit_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column payback_year
+		dataType: double
+		lineageTag: bc8b625e-9f88-5b80-b64b-bc8dd87caea0
+		summarizeBy: none
+		sourceColumn: payback_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column min_ae
+		dataType: double
+		lineageTag: 7c59306d-5b56-5a52-8d73-8f2ddc504641
+		summarizeBy: none
+		sourceColumn: min_ae
+
+		annotation SummarizationSetBy = Automatic
+
+	column years_short_of_heifers
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ea644e2-6a95-53c4-aba8-92fd5018ce75
+		summarizeBy: none
+		sourceColumn: years_short_of_heifers
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_code
+		dataType: string
+		lineageTag: 06907612-3897-5471-a2c2-4b6c77f9324f
+		summarizeBy: none
+		sourceColumn: scenario_code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_dynamic_appraisal = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_dynamic_appraisal.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"scenario", type text},
+				        {"dynamic_npv", type number},
+				        {"dynamic_annualised_npv", type number},
+				        {"dynamic_npv_excl_closing_herd", type number},
+				        {"dynamic_annualised_excl_closing_herd", type number},
+				        {"closing_herd_value_change", type number},
+				        {"stage1_npv", type number},
+				        {"stage1_annualised_npv", type number},
+				        {"dynamic_share_of_stage1", type number},
+				        {"peak_deficit", type number},
+				        {"peak_deficit_year", type text},
+				        {"payback_year", type number},
+				        {"min_ae", type number},
+				        {"years_short_of_heifers", Int64.Type}
+				    }, "en-US"),
+				    Add_scenario_code = Table.AddColumn(Typed, "scenario_code", each [scenario], type text)
+				in
+				    Add_scenario_code
+
+	annotation PBI_ResultType = Table

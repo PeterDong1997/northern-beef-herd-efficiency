@@ -1,0 +1,117 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "45533dfc72165072b5a4",
+  "position": {
+    "x": 20,
+    "y": 100,
+    "z": 1,
+    "height": 600,
+    "width": 1100,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "intervention"
+                }
+              },
+              "queryRef": "fact_interventions.intervention",
+              "nativeQueryRef": "intervention",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "case_type"
+                }
+              },
+              "queryRef": "fact_interventions.case_type",
+              "nativeQueryRef": "case_type"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "Avoided t CO2e a year"
+                }
+              },
+              "queryRef": "fact_interventions.Avoided t CO2e a year",
+              "nativeQueryRef": "Avoided t CO2e a year",
+              "displayName": "Avoided t CO2e a year (annualised)"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "Annualised NPV"
+                }
+              },
+              "queryRef": "fact_interventions.Annualised NPV",
+              "nativeQueryRef": "Annualised NPV",
+              "displayName": "Annualised NPV ($ a year)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Annualised NPV against emissions avoided, 30 years at 5%'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

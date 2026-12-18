@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "e4198fc757215e50ba67",
+  "position": {
+    "x": 1140,
+    "y": 100,
+    "z": 2,
+    "height": 180,
+    "width": 370,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_interventions"
+                    }
+                  },
+                  "Property": "Win-win cases"
+                }
+              },
+              "queryRef": "fact_interventions.Win-win cases",
+              "nativeQueryRef": "Win-win cases",
+              "displayName": "Cases that pay and cut emissions"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

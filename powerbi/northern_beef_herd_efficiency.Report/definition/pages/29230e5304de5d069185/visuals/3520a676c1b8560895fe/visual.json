@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "3520a676c1b8560895fe",
+  "position": {
+    "x": 1530,
+    "y": 315,
+    "z": 6,
+    "height": 105,
+    "width": 370,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dynamic_appraisal"
+                    }
+                  },
+                  "Property": "Payback"
+                }
+              },
+              "queryRef": "fact_dynamic_appraisal.Payback",
+              "nativeQueryRef": "Payback",
+              "displayName": "Payback"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

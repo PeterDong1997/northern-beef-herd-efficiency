@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "e6f835ecee87535abe2c",
+  "position": {
+    "x": 20,
+    "y": 970,
+    "z": 6,
+    "height": 90,
+    "width": 1880,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Blank payback: cumulative cash never returns above zero within 30 years. Blank break-even: the case already has a cost.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Representative enterprise, modelled data. Compare differences between scenarios, not absolute profit.",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontStyle": "italic"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,127 @@
+table fact_dynamic_path
+	lineageTag: 493680d2-0fc9-50d4-95cd-b541b8b446fe
+
+	measure 'Cumulative net cash' = SUM ( fact_dynamic_path[cumulative_with_interest] )
+		formatString: \$#,0
+		lineageTag: 3d68a6f1-54b7-5169-aef7-ddc92d56736c
+
+	column scenario
+		dataType: string
+		lineageTag: edb8a642-05cc-5405-900b-d1061693ddf0
+		summarizeBy: none
+		sourceColumn: scenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: b6e4d4a5-30c0-5cab-8ae9-72e9382a0fed
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column ae
+		dataType: double
+		lineageTag: e7958569-967c-5c08-b28a-e0e08777a142
+		summarizeBy: sum
+		sourceColumn: ae
+
+		annotation SummarizationSetBy = Automatic
+
+	column ae_s0
+		dataType: double
+		lineageTag: a64bcdee-e099-5645-8cb7-5a9284b3fa30
+		summarizeBy: sum
+		sourceColumn: ae_s0
+
+		annotation SummarizationSetBy = Automatic
+
+	column breeders_joined
+		dataType: double
+		lineageTag: 2616cbf8-e951-51c4-9a26-632c781b2521
+		summarizeBy: sum
+		sourceColumn: breeders_joined
+
+		annotation SummarizationSetBy = Automatic
+
+	column breeders_joined_s0
+		dataType: double
+		lineageTag: 8328b573-d182-58a2-8938-01b34b5a48ce
+		summarizeBy: sum
+		sourceColumn: breeders_joined_s0
+
+		annotation SummarizationSetBy = Automatic
+
+	column weaners
+		dataType: double
+		lineageTag: afe38705-9def-5624-a81f-036608762810
+		summarizeBy: sum
+		sourceColumn: weaners
+
+		annotation SummarizationSetBy = Automatic
+
+	column weaners_s0
+		dataType: double
+		lineageTag: 5502d943-ae9a-51bf-aaad-d05bf88eb103
+		summarizeBy: sum
+		sourceColumn: weaners_s0
+
+		annotation SummarizationSetBy = Automatic
+
+	column heifer_shortfall
+		dataType: double
+		lineageTag: bfd74d70-8e9c-5638-8ca4-ab2373bf0684
+		summarizeBy: sum
+		sourceColumn: heifer_shortfall
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_net_cash
+		dataType: double
+		lineageTag: 7ba2d091-12d8-5aec-b679-8bb8d5dae1dd
+		summarizeBy: sum
+		sourceColumn: delta_net_cash
+
+		annotation SummarizationSetBy = Automatic
+
+	column cumulative_with_interest
+		dataType: double
+		lineageTag: 1e858f7f-3fdb-5cf5-906f-d9b51fce82a9
+		summarizeBy: sum
+		sourceColumn: cumulative_with_interest
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_code
+		dataType: string
+		lineageTag: d8f655e0-3970-5fbe-9cb9-c9b75e400813
+		summarizeBy: none
+		sourceColumn: scenario_code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_dynamic_path = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_dynamic_path.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"scenario", type text},
+				        {"year", Int64.Type},
+				        {"ae", type number},
+				        {"ae_s0", type number},
+				        {"breeders_joined", type number},
+				        {"breeders_joined_s0", type number},
+				        {"weaners", type number},
+				        {"weaners_s0", type number},
+				        {"heifer_shortfall", type number},
+				        {"delta_net_cash", type number},
+				        {"cumulative_with_interest", type number}
+				    }, "en-US"),
+				    Add_scenario_code = Table.AddColumn(Typed, "scenario_code", each [scenario], type text)
+				in
+				    Add_scenario_code
+
+	annotation PBI_ResultType = Table

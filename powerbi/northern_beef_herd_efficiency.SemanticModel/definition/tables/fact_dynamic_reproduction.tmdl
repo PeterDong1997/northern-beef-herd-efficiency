@@ -1,0 +1,155 @@
+table fact_dynamic_reproduction
+	lineageTag: 9c8bacf3-6f30-565e-b1cd-77a000db45ee
+
+	column case
+		dataType: string
+		lineageTag: 7e58d0dd-863b-5d7a-ac82-d94ea09a8ea3
+		summarizeBy: none
+		sourceColumn: case
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: 2f69bf71-b3b7-58b9-a777-fe52ab952134
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_npv
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 3aab4784-d853-5487-be7a-524972a49126
+		summarizeBy: none
+		sourceColumn: model_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_annualised_npv
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 09fcad6e-25ec-5115-8628-aaaf541933df
+		summarizeBy: none
+		sourceColumn: model_annualised_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_peak_deficit
+		dataType: double
+		lineageTag: bd7d3399-b3d1-5c54-ac82-b209224dfdc2
+		summarizeBy: none
+		sourceColumn: model_peak_deficit
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_peak_deficit_year
+		dataType: string
+		lineageTag: 0a3377d9-2e13-593e-8190-b59205c4ead4
+		summarizeBy: none
+		sourceColumn: model_peak_deficit_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_payback_year
+		dataType: double
+		lineageTag: 7a5c5e54-d5c8-5d18-980f-e43f9f28fb10
+		summarizeBy: none
+		sourceColumn: model_payback_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_irr
+		dataType: double
+		lineageTag: c7e452aa-f94a-561f-9ec8-245e7c470f4c
+		summarizeBy: none
+		sourceColumn: model_irr
+
+		annotation SummarizationSetBy = Automatic
+
+	column published_npv
+		dataType: int64
+		formatString: \$#,0
+		lineageTag: b7bc3183-0502-5e08-bc6e-72f9fa77e61c
+		summarizeBy: none
+		sourceColumn: published_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column published_annualised_npv
+		dataType: int64
+		formatString: \$#,0
+		lineageTag: 313f0b14-f007-586b-b78a-c0cf5bb8d3ad
+		summarizeBy: none
+		sourceColumn: published_annualised_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column published_peak_deficit
+		dataType: int64
+		formatString: 0
+		lineageTag: b66631b9-92fb-5ec2-b0c6-3256cd94343e
+		summarizeBy: none
+		sourceColumn: published_peak_deficit
+
+		annotation SummarizationSetBy = Automatic
+
+	column published_peak_deficit_year
+		dataType: string
+		lineageTag: a2ac5b05-8ebe-5806-90b2-afe487909642
+		summarizeBy: none
+		sourceColumn: published_peak_deficit_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column published_payback_year
+		dataType: double
+		lineageTag: bc06e3d3-fce9-5991-825a-1762767145d1
+		summarizeBy: none
+		sourceColumn: published_payback_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column same_sign
+		dataType: boolean
+		lineageTag: 0245a970-3d2c-593c-a369-24f2011fa50e
+		summarizeBy: none
+		sourceColumn: same_sign
+
+		annotation SummarizationSetBy = Automatic
+
+	column annualised_gap
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 1280c3b5-a569-565e-97cc-0966c8fd5fae
+		summarizeBy: none
+		sourceColumn: annualised_gap
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_dynamic_reproduction = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_dynamic_reproduction.csv"),
+				    Logical = Table.TransformColumns(Source, {{"same_sign", each _ = "True", type logical}}),
+				    Typed = Table.TransformColumnTypes(Logical, {
+				        {"case", type text},
+				        {"source", type text},
+				        {"model_npv", type number},
+				        {"model_annualised_npv", type number},
+				        {"model_peak_deficit", type number},
+				        {"model_peak_deficit_year", type text},
+				        {"model_payback_year", type number},
+				        {"model_irr", type number},
+				        {"published_npv", Int64.Type},
+				        {"published_annualised_npv", Int64.Type},
+				        {"published_peak_deficit", Int64.Type},
+				        {"published_peak_deficit_year", type text},
+				        {"published_payback_year", type number},
+				        {"annualised_gap", type number}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

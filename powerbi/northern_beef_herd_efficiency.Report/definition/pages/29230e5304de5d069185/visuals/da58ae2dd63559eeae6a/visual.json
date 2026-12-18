@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "da58ae2dd63559eeae6a",
+  "position": {
+    "x": 1530,
+    "y": 200,
+    "z": 4,
+    "height": 105,
+    "width": 370,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_dynamic_appraisal"
+                    }
+                  },
+                  "Property": "Dynamic annualised NPV"
+                }
+              },
+              "queryRef": "fact_dynamic_appraisal.Dynamic annualised NPV",
+              "nativeQueryRef": "Dynamic annualised NPV",
+              "displayName": "Annualised NPV ($ a year)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "adc6a456e6b256cbacfe",
+  "position": {
+    "x": 1140,
+    "y": 100,
+    "z": 2,
+    "height": 160,
+    "width": 370,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_intervention_validation"
+                    }
+                  },
+                  "Property": "Same sign cases"
+                }
+              },
+              "queryRef": "fact_intervention_validation.Same sign cases",
+              "nativeQueryRef": "Same sign cases",
+              "displayName": "Cases with the same sign"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

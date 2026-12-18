@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "d936dd50a2d85ce79e6a",
+  "position": {
+    "x": 1600,
+    "y": 100,
+    "z": 3,
+    "height": 180,
+    "width": 300,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_macc"
+                    }
+                  },
+                  "Property": "Carbon price"
+                }
+              },
+              "queryRef": "fact_macc.Carbon price",
+              "nativeQueryRef": "Carbon price",
+              "displayName": "ACCU reference price ($ per t)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

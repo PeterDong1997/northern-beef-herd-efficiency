@@ -1,0 +1,242 @@
+table fact_interventions
+	lineageTag: 9a0b3727-3ed6-51a6-8ced-73e5846945f9
+
+	measure 'Annualised NPV' = SUM ( fact_interventions[annualised_npv] )
+		formatString: \$#,0
+		lineageTag: 9e889d64-b964-5be1-9cd7-b2beb7e519b8
+
+	measure 'Avoided t CO2e a year' = SUM ( fact_interventions[annualised_avoided_t] )
+		formatString: #,0
+		lineageTag: f244c003-7c91-5d9b-883b-0bc2820011f3
+
+	measure 'Win-win cases' =
+			COUNTROWS (
+			    FILTER (
+			        fact_interventions,
+			        fact_interventions[annualised_npv] > 0
+			            && fact_interventions[annualised_avoided_t] > 0
+			    )
+			)
+		formatString: 0
+		lineageTag: 6ee3e4cc-38c6-5946-87c2-739cada5e0b8
+
+	measure 'Intervention cases' = COUNTROWS ( fact_interventions )
+		formatString: 0
+		lineageTag: edbf0a44-034c-5d51-8968-4b612420158d
+
+	column intervention
+		dataType: string
+		lineageTag: 8b732583-cafc-5472-9ea7-45642e7097f4
+		summarizeBy: none
+		sourceColumn: intervention
+
+		annotation SummarizationSetBy = Automatic
+
+	column case_type
+		dataType: string
+		lineageTag: ca46b313-b7c0-54df-8d07-dfc7f6c2fe9c
+		summarizeBy: none
+		sourceColumn: case_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column register_ids
+		dataType: string
+		lineageTag: a9c743ee-735d-5ff4-b23b-e78588fa6f95
+		summarizeBy: none
+		sourceColumn: register_ids
+
+		annotation SummarizationSetBy = Automatic
+
+	column annualised_npv
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 6aa06d4f-6163-598c-8de9-8c4440fc941c
+		summarizeBy: none
+		sourceColumn: annualised_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column npv
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 5a4c9700-7cee-536f-a12a-0c3fb8407937
+		summarizeBy: none
+		sourceColumn: npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column peak_deficit
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 60769447-ceb0-5a76-9864-a4307dbf7bc5
+		summarizeBy: none
+		sourceColumn: peak_deficit
+
+		annotation SummarizationSetBy = Automatic
+
+	column peak_deficit_year
+		dataType: string
+		lineageTag: 26eea445-1683-583f-84ea-437ac8603196
+		summarizeBy: none
+		sourceColumn: peak_deficit_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column payback_year
+		dataType: double
+		formatString: 0
+		lineageTag: bc513d57-7dbd-549e-952e-4598436ce204
+		summarizeBy: none
+		sourceColumn: payback_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column irr
+		dataType: double
+		lineageTag: dc84932d-a66d-5c17-a272-31ce0e620037
+		summarizeBy: none
+		sourceColumn: irr
+
+		annotation SummarizationSetBy = Automatic
+
+	column break_even_per_female_yr
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 1ed0f152-1b4f-5241-8bf8-2a60909e5264
+		summarizeBy: none
+		sourceColumn: break_even_per_female_yr
+
+		annotation SummarizationSetBy = Automatic
+
+	column weaning_rate_year30
+		dataType: double
+		lineageTag: 3e4d5256-ce2e-59af-b72f-cf3849c1cc83
+		summarizeBy: none
+		sourceColumn: weaning_rate_year30
+
+		annotation SummarizationSetBy = Automatic
+
+	column breeders_joined_year30
+		dataType: double
+		lineageTag: 7e5cd942-57ab-5aeb-9cba-8c9b9c83383f
+		summarizeBy: none
+		sourceColumn: breeders_joined_year30
+
+		annotation SummarizationSetBy = Automatic
+
+	column annualised_avoided_t
+		dataType: double
+		formatString: #,0
+		lineageTag: d2f8db98-af5c-5a30-9fac-3cf05a8c9b6a
+		summarizeBy: none
+		sourceColumn: annualised_avoided_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column avoided_t_year30
+		dataType: double
+		lineageTag: 61112a92-ad3c-5d24-9477-c92ba26699e2
+		summarizeBy: none
+		sourceColumn: avoided_t_year30
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_total_t_year30
+		dataType: double
+		lineageTag: 86de15cf-1c1e-5edb-922e-b8dc44e0d80f
+		summarizeBy: none
+		sourceColumn: delta_total_t_year30
+
+		annotation SummarizationSetBy = Automatic
+
+	column intensity_year30_kg_per_kg
+		dataType: double
+		lineageTag: 9a0065b6-6f29-5e2a-97dd-643a94c76d9b
+		summarizeBy: none
+		sourceColumn: intensity_year30_kg_per_kg
+
+		annotation SummarizationSetBy = Automatic
+
+	column base_intensity_kg_per_kg
+		dataType: double
+		lineageTag: f233dfbb-9d6a-5803-ae56-95fb4dad4d9d
+		summarizeBy: none
+		sourceColumn: base_intensity_kg_per_kg
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_per_t
+		dataType: double
+		formatString: \$#,0
+		lineageTag: bcc4a536-d9c0-5239-868c-adec5edf498a
+		summarizeBy: none
+		sourceColumn: cost_per_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column annualised_avoided_t_with_4pc_discount
+		dataType: double
+		lineageTag: cdfb9ec9-2d40-546b-ad28-09f3f450298c
+		summarizeBy: none
+		sourceColumn: annualised_avoided_t_with_4pc_discount
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_per_t_with_4pc_discount
+		dataType: double
+		lineageTag: 8ffc4d33-a3e9-5add-80b1-eacef49b94be
+		summarizeBy: none
+		sourceColumn: cost_per_t_with_4pc_discount
+
+		annotation SummarizationSetBy = Automatic
+
+	column reference_carbon_price
+		dataType: double
+		lineageTag: feab9e58-023e-57f1-9619-9fca8d94d618
+		summarizeBy: none
+		sourceColumn: reference_carbon_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column note
+		dataType: string
+		lineageTag: 14325521-fc6b-505e-ba4e-098c9313ef11
+		summarizeBy: none
+		sourceColumn: note
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_interventions = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_interventions.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"intervention", type text},
+				        {"case_type", type text},
+				        {"register_ids", type text},
+				        {"annualised_npv", type number},
+				        {"npv", type number},
+				        {"peak_deficit", type number},
+				        {"peak_deficit_year", type text},
+				        {"payback_year", type number},
+				        {"irr", type number},
+				        {"break_even_per_female_yr", type number},
+				        {"weaning_rate_year30", type number},
+				        {"breeders_joined_year30", type number},
+				        {"annualised_avoided_t", type number},
+				        {"avoided_t_year30", type number},
+				        {"delta_total_t_year30", type number},
+				        {"intensity_year30_kg_per_kg", type number},
+				        {"base_intensity_kg_per_kg", type number},
+				        {"cost_per_t", type number},
+				        {"annualised_avoided_t_with_4pc_discount", type number},
+				        {"cost_per_t_with_4pc_discount", type number},
+				        {"reference_carbon_price", type number},
+				        {"note", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,304 @@
+table fact_scenario
+	lineageTag: ba2fb6a3-5967-56de-b7a1-f6a24fb88946
+
+	measure 'LW per AE' = AVERAGE ( fact_scenario[kg_lw_per_ae] )
+		formatString: #,0.0
+		lineageTag: 2ce87caa-2a45-5a30-b854-97dc8e2c147f
+
+	measure 'GM per AE' = AVERAGE ( fact_scenario[gm_per_ae] )
+		formatString: \$#,0.00
+		lineageTag: d6872e09-fec1-5696-adc2-d6009d73bf6c
+
+	measure 'Emission t CO2e' = SUM ( fact_scenario[t_co2e] )
+		formatString: #,0
+		lineageTag: 9506b69e-4bd1-5998-b3f8-895b5a56f310
+
+	measure Intensity = DIVIDE ( SUM ( fact_scenario[t_co2e] ), SUM ( fact_scenario[lw_produced_t] ) )
+		formatString: 0.00
+		lineageTag: 089b586d-07a1-5ca6-89a8-fe0dfd113eee
+
+	measure 'Intensity enteric only' = DIVIDE ( SUM ( fact_scenario[t_co2e_enteric] ), SUM ( fact_scenario[lw_produced_t] ) )
+		formatString: 0.00
+		lineageTag: abc568c1-0f56-5978-8a10-7927b54ad15f
+
+	measure 'Intensity S0' = CALCULATE ( [Intensity], REMOVEFILTERS ( fact_scenario ), REMOVEFILTERS ( dim_scenario ), fact_scenario[scenario_code] = "S0" )
+		formatString: 0.00
+		lineageTag: 70ba2008-1300-5642-a4b0-85c8442d26d2
+
+	measure 'GM per AE S0' = CALCULATE ( [GM per AE], REMOVEFILTERS ( fact_scenario ), REMOVEFILTERS ( dim_scenario ), fact_scenario[scenario_code] = "S0" )
+		formatString: \$#,0.00
+		lineageTag: 0ed20e42-4772-55cd-bc77-45027ecbb41d
+
+	measure 'Emission t CO2e S0' = CALCULATE ( [Emission t CO2e], REMOVEFILTERS ( fact_scenario ), REMOVEFILTERS ( dim_scenario ), fact_scenario[scenario_code] = "S0" )
+		formatString: #,0
+		lineageTag: 00a5060d-d31f-55db-85f9-f4138c7d9dae
+
+	measure 'Intensity vs Baseline %' =
+			VAR Current = [Intensity]
+			VAR Base = [Intensity S0]
+			RETURN
+			    IF ( NOT ISBLANK ( Current ), DIVIDE ( Current, Base ) - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: d4e1dfff-2262-5fcc-8447-602911dacb53
+
+	measure 'GM per AE vs Baseline' =
+			VAR Current = [GM per AE]
+			RETURN
+			    IF ( NOT ISBLANK ( Current ), Current - [GM per AE S0] )
+		formatString: +\$#,0;-\$#,0;\$0
+		lineageTag: 42cea357-5eef-54a3-9ac7-a0626507a0d4
+
+	measure 'Emissions vs Baseline %' =
+			VAR Current = [Emission t CO2e]
+			VAR Base = [Emission t CO2e S0]
+			RETURN
+			    IF ( NOT ISBLANK ( Current ), DIVIDE ( Current, Base ) - 1 )
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 646db125-fb31-55e9-9cb5-189436d9484d
+
+	column scenario
+		dataType: string
+		lineageTag: 78b38a95-2ef5-5649-aee8-a293aea5c55b
+		summarizeBy: none
+		sourceColumn: scenario
+
+		annotation SummarizationSetBy = Automatic
+
+	column self_replacing
+		dataType: boolean
+		lineageTag: de8b4cef-976e-5225-a04d-c68bfaf539ff
+		summarizeBy: none
+		sourceColumn: self_replacing
+
+		annotation SummarizationSetBy = Automatic
+
+	column breeders_joined
+		dataType: int64
+		formatString: 0
+		lineageTag: 26d72482-1636-5699-a6c2-a0dd2bb4765d
+		summarizeBy: sum
+		sourceColumn: breeders_joined
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_head
+		dataType: int64
+		formatString: 0
+		lineageTag: 2908ba27-fee5-569b-b5ee-bc1dc2160150
+		summarizeBy: sum
+		sourceColumn: total_head
+
+		annotation SummarizationSetBy = Automatic
+
+	column weaners
+		dataType: int64
+		formatString: 0
+		lineageTag: c6ff6261-3bec-52c6-8652-ec3ad834452b
+		summarizeBy: sum
+		sourceColumn: weaners
+
+		annotation SummarizationSetBy = Automatic
+
+	column weaning_rate
+		dataType: double
+		lineageTag: f45f125a-1e34-5700-bd55-e339eee0dd1f
+		summarizeBy: sum
+		sourceColumn: weaning_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column breeder_deaths
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a254503-f335-5739-bbff-6f3d55dad13b
+		summarizeBy: sum
+		sourceColumn: breeder_deaths
+
+		annotation SummarizationSetBy = Automatic
+
+	column youngstock_deaths
+		dataType: int64
+		formatString: 0
+		lineageTag: a7b21cd8-411b-55ab-867b-ab4661c9e9ec
+		summarizeBy: sum
+		sourceColumn: youngstock_deaths
+
+		annotation SummarizationSetBy = Automatic
+
+	column steers_sold
+		dataType: int64
+		formatString: 0
+		lineageTag: 372af7ff-27de-5d19-9b1b-c11e6a97fa71
+		summarizeBy: sum
+		sourceColumn: steers_sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column surplus_heifers_sold
+		dataType: int64
+		formatString: 0
+		lineageTag: 2be2a056-63b5-5cfc-880b-fcfc068fbf2c
+		summarizeBy: sum
+		sourceColumn: surplus_heifers_sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column cull_cows_sold
+		dataType: int64
+		formatString: 0
+		lineageTag: c0076554-ec00-58c3-8103-8d7096ad7087
+		summarizeBy: sum
+		sourceColumn: cull_cows_sold
+
+		annotation SummarizationSetBy = Automatic
+
+	column lw_produced_t
+		dataType: double
+		lineageTag: e7ef18e6-0bf9-50e9-8b9d-f04dd3a27098
+		summarizeBy: sum
+		sourceColumn: lw_produced_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column kg_lw_per_ae
+		dataType: double
+		lineageTag: 1b768b1e-f74a-5044-a1c4-9775709b393f
+		summarizeBy: sum
+		sourceColumn: kg_lw_per_ae
+
+		annotation SummarizationSetBy = Automatic
+
+	column t_ch4
+		dataType: double
+		lineageTag: ee37a33f-a7d1-5825-8b7a-cbef4ef16b87
+		summarizeBy: sum
+		sourceColumn: t_ch4
+
+		annotation SummarizationSetBy = Automatic
+
+	column t_co2e
+		dataType: double
+		lineageTag: 49624bf1-55f5-5e8d-9365-229691251e93
+		summarizeBy: sum
+		sourceColumn: t_co2e
+
+		annotation SummarizationSetBy = Automatic
+
+	column intensity_kgco2e_per_kglw
+		dataType: double
+		lineageTag: 85654eb6-0151-5d43-b6b1-c3bed868cfa9
+		summarizeBy: sum
+		sourceColumn: intensity_kgco2e_per_kglw
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue
+		dataType: double
+		lineageTag: 18582ad7-8085-5106-9a53-fc6c7325c07a
+		summarizeBy: sum
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column direct_costs
+		dataType: double
+		lineageTag: 702b867c-6dbd-5f2f-9035-b49753e5b262
+		summarizeBy: sum
+		sourceColumn: direct_costs
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_margin
+		dataType: double
+		lineageTag: d37afade-de3e-5f2c-b177-d3fe4c0ce1fe
+		summarizeBy: sum
+		sourceColumn: gross_margin
+
+		annotation SummarizationSetBy = Automatic
+
+	column gm_per_ae
+		dataType: double
+		lineageTag: 28f4b71a-67fe-5803-bc01-8da4ef475bca
+		summarizeBy: sum
+		sourceColumn: gm_per_ae
+
+		annotation SummarizationSetBy = Automatic
+
+	column empty_cows_tested
+		dataType: int64
+		formatString: 0
+		lineageTag: 61536293-ec6d-5143-b3cd-adf8b4045ae2
+		summarizeBy: sum
+		sourceColumn: empty_cows_tested
+
+		annotation SummarizationSetBy = Automatic
+
+	column empty_cows_culled
+		dataType: int64
+		formatString: 0
+		lineageTag: f2664526-041e-54e0-9f08-cc673be59bb2
+		summarizeBy: sum
+		sourceColumn: empty_cows_culled
+
+		annotation SummarizationSetBy = Automatic
+
+	column t_co2e_enteric
+		dataType: double
+		lineageTag: 8316670e-a5ec-57b8-9d59-97500481489a
+		summarizeBy: sum
+		sourceColumn: t_co2e_enteric
+
+		annotation SummarizationSetBy = Automatic
+
+	column intensity_enteric_kgco2e_per_kglw
+		dataType: double
+		lineageTag: 318f006f-bc7c-567d-aaf7-f7a3de04ac96
+		summarizeBy: sum
+		sourceColumn: intensity_enteric_kgco2e_per_kglw
+
+		annotation SummarizationSetBy = Automatic
+
+	column scenario_code
+		dataType: string
+		lineageTag: 6681c352-4164-5bfb-83cb-c15db111b94f
+		summarizeBy: none
+		sourceColumn: scenario_code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_scenario = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("fact_scenario.csv"),
+				    Logical = Table.TransformColumns(Source, {{"self_replacing", each _ = "True", type logical}}),
+				    Typed = Table.TransformColumnTypes(Logical, {
+				        {"scenario", type text},
+				        {"breeders_joined", Int64.Type},
+				        {"total_head", Int64.Type},
+				        {"weaners", Int64.Type},
+				        {"weaning_rate", type number},
+				        {"breeder_deaths", Int64.Type},
+				        {"youngstock_deaths", Int64.Type},
+				        {"steers_sold", Int64.Type},
+				        {"surplus_heifers_sold", Int64.Type},
+				        {"cull_cows_sold", Int64.Type},
+				        {"lw_produced_t", type number},
+				        {"kg_lw_per_ae", type number},
+				        {"t_ch4", type number},
+				        {"t_co2e", type number},
+				        {"intensity_kgco2e_per_kglw", type number},
+				        {"revenue", type number},
+				        {"direct_costs", type number},
+				        {"gross_margin", type number},
+				        {"gm_per_ae", type number},
+				        {"empty_cows_tested", Int64.Type},
+				        {"empty_cows_culled", Int64.Type},
+				        {"t_co2e_enteric", type number},
+				        {"intensity_enteric_kgco2e_per_kglw", type number}
+				    }, "en-US"),
+				    Add_scenario_code = Table.AddColumn(Typed, "scenario_code", each Text.Start([scenario], 2), type text)
+				in
+				    Add_scenario_code
+
+	annotation PBI_ResultType = Table

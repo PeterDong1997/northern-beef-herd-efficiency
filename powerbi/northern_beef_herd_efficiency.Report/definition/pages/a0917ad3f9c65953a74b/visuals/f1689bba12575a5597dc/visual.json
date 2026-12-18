@@ -1,0 +1,113 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "f1689bba12575a5597dc",
+  "position": {
+    "x": 1140,
+    "y": 640,
+    "z": 6,
+    "height": 320,
+    "width": 760,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_carbon"
+                    }
+                  },
+                  "Property": "accu_price"
+                }
+              },
+              "queryRef": "fact_carbon.accu_price",
+              "nativeQueryRef": "accu_price",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_carbon"
+                    }
+                  },
+                  "Property": "Carbon value intensity basis"
+                }
+              },
+              "queryRef": "fact_carbon.Carbon value intensity basis",
+              "nativeQueryRef": "Carbon value intensity basis",
+              "displayName": "Intensity basis (illustrative)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_carbon"
+                    }
+                  },
+                  "Property": "Carbon value absolute basis"
+                }
+              },
+              "queryRef": "fact_carbon.Carbon value absolute basis",
+              "nativeQueryRef": "Carbon value absolute basis",
+              "displayName": "Absolute emissions basis"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_carbon"
+                  }
+                },
+                "Property": "accu_price"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Illustrative carbon value at different ACCU prices ($ a year)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
