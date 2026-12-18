@@ -16,7 +16,7 @@ from openpyxl import load_workbook
 from herd import workbook
 from herd.model import SCENARIOS
 from herd.practice import make_practice_records
-from herd.workbook import RESULTS, TOLERANCE
+from herd.workbook import RESULTS, TOLERANCE, model_results
 from herd import dynamic, econ, interventions, stress
 from herd import emissions as em
 from herd.model import run
@@ -145,7 +145,7 @@ def test_python_reference_on_checks_matches_current_model(built):
         code = sc.name.split()[0]
         for cond in stress.CONDITIONS:
             try:
-                res = run(stress.apply_condition(sc, cond))
+                res = model_results(stress.apply_condition(sc, cond))
             except ValueError:
                 assert table[f"{code}|{cond}"][0] == "not self-replacing"
                 continue
@@ -211,7 +211,7 @@ def test_every_scenario_matches_python_within_tolerance(recalculated):
     ws = recalculated["Model"]
     rows = result_rows(ws)
     for sc, col in zip(SCENARIOS, "CDEFG"):
-        py = run(sc)
+        py = model_results(sc)
         for key, label, _fmt, is_count in RESULTS:
             excel = ws[f"{col}{rows[key]}"].value
             allowed = max(TOLERANCE * abs(py[key]), 0.5 if is_count else 0)
@@ -224,8 +224,8 @@ def test_stress_cases_match_python(recalculated):
     rows = result_rows(ws)
     s0, s3 = SCENARIOS[0], SCENARIOS[3]       # the chosen scenario defaults to S3
     for col, sc, cond in (("H", s0, "Low price"), ("I", s3, "Low price"), ("J", s0, "Poor season"), ("K", s3, "Poor season")):
-        py = run(stress.apply_condition(sc, cond))
-        for key in ("gm_per_ae", "kg_lw_per_ae", "intensity_kgco2e_per_kglw", "t_co2e"):
+        py = model_results(stress.apply_condition(sc, cond))
+        for key in ("gm_per_ae", "kg_lw_per_ae", "intensity_kgco2e_per_kglw", "t_co2e", "intensity_all", "t_co2e_all"):
             assert ws[f"{col}{rows[key]}"].value == pytest.approx(py[key], rel=TOLERANCE), (col, key)
 
 

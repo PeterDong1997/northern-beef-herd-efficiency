@@ -29,7 +29,7 @@
 
 ## Scope
 
-On-farm livestock and diesel emissions only: not a complete life cycle assessment or a natural capital assessment. The Summary, Scenarios and Stress test sheets count all on-farm sources at the GWP set chosen on Inputs section H; the Model sheet's own results block counts enteric methane only, and the Emissions sheet shows both. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values. If the chosen scenario cannot replace its own heifers in a stress condition (S1 in a poor season), the Stress test sheet shows n/a rather than a misleading number.
+On-farm livestock and diesel emissions only: not a complete life cycle assessment or a natural capital assessment. Every sheet that reports emissions counts all on-farm sources at the GWP set chosen on Inputs section H. The Model sheet's results block shows the all-source total and intensity first, with enteric methane as a line under them, and the Emissions sheet breaks the total down by source. The Cash Cow Northern Downs values are a proxy benchmark for the Barkly, not confirmed regional values. If the chosen scenario cannot replace its own heifers in a stress condition (S1 in a poor season), the Stress test sheet shows n/a rather than a misleading number.
 
 ## Testing
 

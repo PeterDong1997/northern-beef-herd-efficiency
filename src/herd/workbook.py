@@ -341,8 +341,10 @@ RESULTS = [
     ("cull_cows_sold", "Cull cows sold (head)", NUM0, True),
     ("lw_produced_t", "Liveweight produced (t)", NUM1, False),
     ("kg_lw_per_ae", "Liveweight produced per AE (kg)", NUM1, False),
-    ("t_ch4", "Enteric methane (t CH4)", NUM1, False),
-    ("t_co2e", "Enteric methane (t CO2e)", NUM0, False),
+    ("t_co2e_all", "Total emissions, all on-farm sources (t CO2e)", NUM0, False),
+    ("intensity_all", "Emissions intensity, all on-farm sources (kg CO2e per kg liveweight)", NUM2, False),
+    ("t_ch4", "Of which enteric methane (t CH4)", NUM1, False),
+    ("t_co2e", "Of which enteric methane (t CO2e)", NUM0, False),
     ("intensity_kgco2e_per_kglw", "Emissions intensity, enteric methane only (kg CO2e per kg liveweight)", NUM2, False),
     ("revenue", "Revenue ($)", NUM0, False),
     ("direct_costs", "Direct costs ($)", NUM0, False),
@@ -574,6 +576,9 @@ def build_model(wb, inp_refs):
         "cull_cows_sold": lambda c: f"={c}{R['sold_cows']}",
         "lw_produced_t": lambda c: f"={c}{R['lw_prod']}/1000",
         "kg_lw_per_ae": lambda c: f"={c}{R['lw_prod']}/{P('total_ae', c)}",
+        # all-source rows are linked to the Emissions sheet by link_model_totals() once that sheet exists
+        "t_co2e_all": lambda c: None,
+        "intensity_all": lambda c: None,
         "t_ch4": lambda c: f"={c}{R['t_ch4']}",
         "t_co2e": lambda c: f"={c}{R['t_co2e']}",
         "intensity_kgco2e_per_kglw": lambda c: f"={c}{R['t_co2e']}*1000/{c}{R['lw_prod']}",
@@ -1398,14 +1403,29 @@ def build_stress(wb, R, C, EM):
     return S
 
 
+def link_model_totals(wb, R, EM):
+    """Fill the Model results rows for all on-farm sources from the Emissions sheet (built after Model)."""
+    ws = wb["Model"]
+    for c in CASE_COLS:
+        put(ws, f"{c}{R['res_t_co2e_all']}", f"=Emissions!{c}{EM['total']}", fmt=NUM0)
+        put(ws, f"{c}{R['res_intensity_all']}", f"=Emissions!{c}{EM['intensity_total']}", fmt=NUM2)
+
+
 # ---------------------------------------------------------------- Checks
+def model_results(sc):
+    """Python run() for one case plus total emissions and intensity over all on-farm sources (AR5)."""
+    res = run(sc)
+    inv = em.inventory(sc, res=res)
+    return {**res, "t_co2e_all": inv["total"], "intensity_all": em.intensity(inv)}
+
+
 def python_reference():
     """Python run() results for every scenario under every condition."""
     ref = {}
     for sc, code in zip(SCENARIOS, CODES):
         for cond in stress.CONDITIONS:
             try:
-                res = run(stress.apply_condition(sc, cond))
+                res = model_results(stress.apply_condition(sc, cond))
                 ref[(code, cond)] = {k: res[k] for k, *_ in RESULTS}
             except ValueError:
                 ref[(code, cond)] = None   # not self-replacing: Python stops with an error
@@ -1603,6 +1623,7 @@ def build(path=OUT):
     refs = build_inputs(wb)
     R = build_model(wb, refs)
     EM = build_emissions(wb, R, refs)
+    link_model_totals(wb, R, EM)
     S = build_scenarios(wb, R, EM)
     X = build_economics(wb, R)
     build_year_by_year(wb)
