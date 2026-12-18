@@ -3,13 +3,13 @@
 All CSVs here are **modelled output for a representative enterprise**, not observed data from any real business.
 Regenerate with `python -m herd.export`. Compare scenarios; do not quote absolute profit.
 
-Emissions basis: `fact_scenario`, `fact_herd_class` and `fact_waterfall` count enteric methane only. `fact_emissions_scope`, `fact_carbon`, `fact_sensitivity` and the intervention files count all on-farm sources (enteric and manure methane, nitrous oxide and diesel). `fact_benchmark` uses each benchmark's own basis.
+Emissions basis: all on-farm sources (enteric and manure methane, nitrous oxide and diesel, AR5), unless a column says otherwise. In `fact_scenario`, `t_co2e` and `intensity_kgco2e_per_kglw` count all on-farm sources; `t_ch4`, `t_co2e_enteric` and `intensity_enteric_kgco2e_per_kglw` are enteric methane only. `fact_herd_class` and `dim_class` are enteric methane by class. `fact_benchmark` uses each benchmark's own basis.
 
 Herd and scenarios:
 
 - `dim_scenario_parameters.csv`: the inputs for each scenario (S0 to S3, NF).
 - `dim_class.csv`: liveweight, AE and enteric methane per head for each class of cattle.
-- `fact_scenario.csv`: herd numbers, liveweight, enteric methane and gross margin for each scenario.
+- `fact_scenario.csv`: herd numbers, liveweight, emissions and gross margin for each scenario.
 - `fact_herd_class.csv`: head and enteric methane by class and scenario.
 - `fact_waterfall.csv`: the S0 to S3 change split into the breeding performance effect (S0 to S2) and the culling effect (S2 to S3).
 - `fact_sensitivity.csv`: the S3 against S0 change in gross margin and emissions intensity, changing one input at a time.

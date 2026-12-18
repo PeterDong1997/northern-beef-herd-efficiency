@@ -8,8 +8,15 @@ from herd import emissions as em
 OUT = Path(__file__).resolve().parents[2] / "data" / "processed"
 OUT.mkdir(parents=True, exist_ok=True)
 res = [run(s) for s in SCENARIOS]
-# fact_scenario
-pd.DataFrame([{k:v for k,v in r.items() if not k.startswith("_")} for r in res]).to_csv(OUT / "fact_scenario.csv", index=False)
+# fact_scenario: t_co2e and intensity count all on-farm sources (AR5); the enteric-only values follow at the end
+rows=[]
+for sc,r in zip(SCENARIOS,res):
+    row={k:v for k,v in r.items() if not k.startswith("_")}
+    inv=em.inventory(sc,res=r)
+    row.update(t_co2e_enteric=row["t_co2e"],intensity_enteric_kgco2e_per_kglw=row["intensity_kgco2e_per_kglw"])
+    row.update(t_co2e=inv["total"],intensity_kgco2e_per_kglw=em.intensity(inv))
+    rows.append(row)
+pd.DataFrame(rows).to_csv(OUT / "fact_scenario.csv", index=False)
 # fact_herd_class: scenario x class
 rows=[]
 for r in res:

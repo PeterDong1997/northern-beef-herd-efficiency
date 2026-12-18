@@ -343,7 +343,7 @@ RESULTS = [
     ("kg_lw_per_ae", "Liveweight produced per AE (kg)", NUM1, False),
     ("t_ch4", "Enteric methane (t CH4)", NUM1, False),
     ("t_co2e", "Enteric methane (t CO2e)", NUM0, False),
-    ("intensity_kgco2e_per_kglw", "Emissions intensity (kg CO2e per kg liveweight)", NUM2, False),
+    ("intensity_kgco2e_per_kglw", "Emissions intensity, enteric methane only (kg CO2e per kg liveweight)", NUM2, False),
     ("revenue", "Revenue ($)", NUM0, False),
     ("direct_costs", "Direct costs ($)", NUM0, False),
     ("gross_margin", "Gross margin ($)", NUM0, False),
@@ -625,7 +625,7 @@ STAGE1_SINGLE = [
 def build_inputs_stage1(wb, ws, r):
     """Sections F to I of Inputs. r is the first free row."""
     refs = {}
-    section(ws, r, "F. Manure, nitrous oxide, diesel and economic parameters (stage 1; register N, D and R)")
+    section(ws, r, "F. Manure, nitrous oxide, diesel and economic parameters (register N, D and R)")
     header(ws, r + 1, ["ID", "Parameter", "Unit", "Value", "", "", "", "Source", "Status"])
     r += 2
     for key, nm, rid, label, unit, value, fmt, (kind, lo, hi, msg), source, status in STAGE1_SINGLE:
@@ -779,16 +779,19 @@ def build_emissions(wb, R, inp_refs):
         "Equation coefficients (0.212, 0.008, 0.140, 0.92, 6.25, 6.38, 0.032, 1.1E-4) are DCCEEW's and are written in the formulas.", F_NOTE)
     # --- C. per scenario
     r += 11
-    section(ws, r, "C. Each scenario (columns C to G = Model columns C to G). GWP set chosen on Inputs section H", 11)
+    section(ws, r, "C. Each case (columns C to K = Model columns C to K; H to K are the Stress test cases). GWP set chosen on Inputs section H", 11)
     header(ws, r + 1, ["Measure", "Unit"] + EM_CASES)
-    cols = [L(3 + i) for i in range(len(EM_CASES))]
+    for c in CASE_COLS[len(EM_CASES):]:      # stress test cases, labelled as on the Model sheet
+        put(ws, f"{c}{r + 1}", f"=Model!{c}5", F_BOLD, align=WRAP)
+    ws.row_dimensions[r + 1].height = 42
+    cols = CASE_COLS                       # Model columns C to K; H to K feed the Stress test sheet
     r += 2
 
-    def row(key, label, unit, fn, fmt):
+    def row(key, label, unit, fn, fmt, only=None):
         nonlocal r
         E[key] = r
         put(ws, f"A{r}", label); put(ws, f"B{r}", unit, F_NOTE)
-        for c in cols:
+        for c in (only or cols):
             put(ws, f"{c}{r}", fn(c), fmt=fmt)
         r += 1
 
@@ -835,13 +838,13 @@ def build_emissions(wb, R, inp_refs):
     section(ws, r, "D. Total emissions held at S0 (register R13): carrying capacity lowered until total emissions equal S0's", 11)
     r += 1
     row("ae_cap", "Carrying capacity that holds total emissions at S0", "AE",
-        lambda c: f"=Model!{c}{R['total_ae']}*$C${E['total']}/{c}{E['total']}", NUM0)
+        lambda c: f"=Model!{c}{R['total_ae']}*$C${E['total']}/{c}{E['total']}", NUM0, BASE_COLS)
     row("gm_cap", "Change in gross margin from S0, with the cap", "$",
-        lambda c: f"=Model!{c}{R['gm']}*{c}{E['ae_cap']}/Model!{c}{R['total_ae']}-Model!$C${R['gm']}", NUM0)
+        lambda c: f"=Model!{c}{R['gm']}*{c}{E['ae_cap']}/Model!{c}{R['total_ae']}-Model!$C${R['gm']}", NUM0, BASE_COLS)
     row("gm_uncap", "Change in gross margin from S0, without the cap", "$",
-        lambda c: f"=Model!{c}{R['gm']}-Model!$C${R['gm']}", NUM0)
+        lambda c: f"=Model!{c}{R['gm']}-Model!$C${R['gm']}", NUM0, BASE_COLS)
     row("gain_kept", "Share of the gain kept under the cap", "",
-        lambda c: f'=IF({c}{E["gm_uncap"]}<1,"n/a",{c}{E["gm_cap"]}/{c}{E["gm_uncap"]})', PCT)
+        lambda c: f'=IF({c}{E["gm_uncap"]}<1,"n/a",{c}{E["gm_cap"]}/{c}{E["gm_uncap"]})', PCT, BASE_COLS)
     put(ws, f"A{r}", "n/a where the change loses money without the cap. Exact because the herd and diesel use both scale with carrying capacity. Compare Ash et al. (2015) Table 7, 'methane = baseline'.", F_NOTE)
     ws.freeze_panes = "C4"
     return E
@@ -932,12 +935,12 @@ def build_year_by_year(wb):
     by_code = {r["scenario"]: r for r in rows}
 
     # A. Summary per scenario
-    section(ws, 5, "A. Change from S0 over 30 years: year-by-year engine against the stage 1 ramp (Economics sheet)", 8)
+    section(ws, 5, "A. Change from S0 over 30 years: year-by-year engine against the phase-in ramp (Economics sheet)", 8)
     header(ws, 6, ["Measure", "Unit", *YBY_CODES])
     summary = [
-        ("Annualised NPV, stage 1 ramp", "$ per year", lambda r: r["stage1_annualised_npv"], NUM0),
+        ("Annualised NPV, phase-in ramp", "$ per year", lambda r: r["stage1_annualised_npv"], NUM0),
         ("Annualised NPV, year-by-year engine", "$ per year", lambda r: r["dynamic_annualised_excl_closing_herd"], NUM0),
-        ("Engine as share of the stage 1 ramp", "", lambda r: r["dynamic_share_of_stage1"], PCT),
+        ("Engine as share of the phase-in ramp", "", lambda r: r["dynamic_share_of_stage1"], PCT),
         ("Annualised NPV, engine incl. change in year-30 herd value", "$ per year", lambda r: r["dynamic_annualised_npv"], NUM0),
         ("Break-even cost per breeder per year, engine", "$",
          lambda r: r["dynamic_annualised_excl_closing_herd"] / econ.evaluate(r["scenario"])["breeders_s0"], MONEY),
@@ -1133,7 +1136,7 @@ def stage1_reference():
 
 
 # ---------------------------------------------------------------- Scenarios
-def build_scenarios(wb, R):
+def build_scenarios(wb, R, EM):
     ws = wb.create_sheet("Scenarios")
     banner(ws, "Scenarios side by side",
            "Gross margin is shown only as a change from S0 (CLAUDE.md rule 5: deltas, not absolute profit).", 8)
@@ -1146,14 +1149,16 @@ def build_scenarios(wb, R):
     ws.row_dimensions[6].height = 62
     put(ws, "A6", "What the scenario is", F_NOTE)
     levels = [("kg_lw_per_ae", "Liveweight produced per AE", "kg", NUM1),
-              ("intensity_kgco2e_per_kglw", "Emissions intensity", "kg CO2e per kg liveweight", NUM2),
-              ("t_co2e", "Total emissions (enteric methane)", "t CO2e", NUM0),
+              ("intensity_kgco2e_per_kglw", "Emissions intensity, all on-farm sources", "kg CO2e per kg liveweight", NUM2),
+              ("t_co2e", "Total emissions, all on-farm sources", "t CO2e", NUM0),
               ("weaning_rate", "Weaning rate", "weaners per breeder joined", PCT)]
+    em_row = {"intensity_kgco2e_per_kglw": EM["intensity_total"], "t_co2e": EM["total"]}
     r = 7
     for key, label, unit, fmt in levels:
         put(ws, f"A{r}", label); put(ws, f"B{r}", unit, F_NOTE)
         for i, c in enumerate(BASE_COLS):
-            put(ws, f"{L(3 + i)}{r}", f"=Model!{c}{R['res_' + key]}", fmt=fmt)
+            src = f"=Emissions!{c}{em_row[key]}" if key in em_row else f"=Model!{c}{R['res_' + key]}"
+            put(ws, f"{L(3 + i)}{r}", src, fmt=fmt)
         S["lvl_" + key] = r
         r += 1
     put(ws, f"A{r}", "Self-replacing herd?");
@@ -1191,7 +1196,8 @@ def build_scenarios(wb, R):
             put(ws, f"{c}{r}", f, fmt=fmt)
         S["d_" + key] = r
         r += 1
-    put(ws, f"A{r}", "Intensity falls while total emissions barely move: the station stays fully stocked.", F_NOTE)
+    put(ws, f"A{r}", "Intensity falls while total emissions barely move: the station stays fully stocked. "
+        "Emissions count all on-farm sources (Emissions sheet, GWP set on Inputs section H).", F_NOTE)
     r += 2
 
     section(ws, r, "C. Where the S0 to S3 change comes from (two steps, in this order; the split depends on the order)", 8)
@@ -1204,10 +1210,10 @@ def build_scenarios(wb, R):
              ("int", "Emissions intensity", "kg CO2e per kg liveweight", "+0.00;-0.00;0.00", "intensity_kgco2e_per_kglw"),
              ("tot", "Total emissions", "t CO2e", "+#,##0;-#,##0;0", "t_co2e")]
     for key, label, unit, fmt, mkey in steps:
-        mr = R["res_" + mkey]
+        sh, mr = ("Emissions", em_row[mkey]) if mkey in em_row else ("Model", R["res_" + mkey])
         put(ws, f"A{r}", label); put(ws, f"B{r}", unit, F_NOTE)
-        put(ws, f"C{r}", f"=Model!E{mr}-Model!C{mr}", fmt=fmt)
-        put(ws, f"D{r}", f"=Model!F{mr}-Model!E{mr}", fmt=fmt)
+        put(ws, f"C{r}", f"={sh}!E{mr}-{sh}!C{mr}", fmt=fmt)
+        put(ws, f"D{r}", f"={sh}!F{mr}-{sh}!E{mr}", fmt=fmt)
         put(ws, f"E{r}", f"=C{r}+D{r}", F_BOLD, fmt)
         put(ws, f"F{r}", f"=IF(E{r}=0,0,C{r}/E{r})", fmt="0%")
         put(ws, f"G{r}", f"=IF(E{r}=0,0,D{r}/E{r})", fmt="0%")
@@ -1297,7 +1303,7 @@ def build_costs(wb, R, S):
 
 
 # ---------------------------------------------------------------- Stress test
-def build_stress(wb, R, C):
+def build_stress(wb, R, C, EM):
     ws = wb.create_sheet("Stress test")
     banner(ws, "Stress test: does the gain hold in a bad year?",
            "Static test of a steady-state model. It does not show destocking or recovery after a drought.", 6)
@@ -1344,12 +1350,24 @@ def build_stress(wb, R, C):
     ok = lambda c: f'AND({c}{S["sr_S0"]}="Yes",{c}{S["sr_SEL"]}="Yes")'
     items = [("gain", "Gross margin gain per AE", "$ per AE", DELTA_MONEY, "gm_per_ae", 0),
              ("lw", "Liveweight produced per AE", "kg", DELTA_NUM, "kg_lw_per_ae", 0),
-             ("int", "Emissions intensity", "kg CO2e per kg liveweight", "+0.00;-0.00;0.00", "intensity_kgco2e_per_kglw", 0),
-             ("tot", "Total emissions", "t CO2e", "+#,##0;-#,##0;0", "t_co2e", 0)]
+             ("int", "Emissions intensity, all on-farm sources", "kg CO2e per kg liveweight", "+0.00;-0.00;0.00", "intensity_kgco2e_per_kglw", 0),
+             ("tot", "Total emissions, all on-farm sources", "t CO2e", "+#,##0;-#,##0;0", "t_co2e", 0)]
+    em_row = {"intensity_kgco2e_per_kglw": EM["intensity_total"], "t_co2e": EM["total"]}
+
+    def em_ref(c, mkey, chosen):
+        er = em_row[mkey]
+        if not chosen:
+            return f"Emissions!{col_map[c][0]}{er}"
+        m = col_map[c][1]
+        return f"INDEX(Emissions!$C${er}:$G${er},MATCH(Chosen_Costs,{codes},0))" if m is None else f"Emissions!{m}{er}"
+
     for key, label, unit, fmt, mkey, _ in items:
         put(ws, f"A{r}", label); put(ws, f"B{r}", unit, F_NOTE)
         for c in "CDE":
-            put(ws, f"{c}{r}", f'=IF({ok(c)},{sel_ref(c, "res_" + mkey)}-{s0_ref(c, "res_" + mkey)},"n/a")', fmt=fmt)
+            if mkey in em_row:
+                put(ws, f"{c}{r}", f'=IF({ok(c)},{em_ref(c, mkey, True)}-{em_ref(c, mkey, False)},"n/a")', fmt=fmt)
+            else:
+                put(ws, f"{c}{r}", f'=IF({ok(c)},{sel_ref(c, "res_" + mkey)}-{s0_ref(c, "res_" + mkey)},"n/a")', fmt=fmt)
         S[key] = r
         r += 1
     put(ws, f"F{S['int']}", "Intensity and total emissions are shown together on purpose", F_NOTE)
@@ -1469,7 +1487,7 @@ def build_checks(wb, R, S, EM=None, X=None):
 def stage1_checks(ws, r, EM, X):
     """Rows comparing the Emissions and Economics sheets with Python (AR5, default phase-in)."""
     ref = stage1_reference()
-    put(ws, f"A{r}", "Stage 1: Emissions and Economics sheets (GWP set AR5, default phase-in)", F_BOLD)
+    put(ws, f"A{r}", "Emissions and Economics sheets (GWP set AR5, default phase-in)", F_BOLD)
     r += 1
     items = [(code, key, label, f"=Emissions!{L(3 + i)}{EM[key]}")
              for i, code in enumerate(CODES) for key, label, _fmt in EM_RESULTS]
@@ -1509,8 +1527,8 @@ def build_summary(wb, R, S, C, ST):
     put(ws, "C7", "change only", F_NOTE); put(ws, "D7", "change only", F_NOTE)
     put(ws, "E7", f"={gm}", F_BOLD, DELTA_MONEY); put(ws, "F7", "n/a", F_NOTE)
     rows = [(8, "Liveweight produced per AE", "kg", "kg_lw_per_ae", NUM1, DELTA_NUM),
-            (9, "Emissions intensity", "kg CO2e per kg liveweight", "intensity_kgco2e_per_kglw", NUM2, "+0.00;-0.00;0.00"),
-            (10, "Total emissions (enteric methane)", "t CO2e", "t_co2e", NUM0, "+#,##0;-#,##0;0")]
+            (9, "Emissions intensity, all on-farm sources", "kg CO2e per kg liveweight", "intensity_kgco2e_per_kglw", NUM2, "+0.00;-0.00;0.00"),
+            (10, "Total emissions, all on-farm sources", "t CO2e", "t_co2e", NUM0, "+#,##0;-#,##0;0")]
     for r, label, unit, mkey, fmt, dfmt in rows:
         put(ws, f"A{r}", label, F_BOLD if r in (9, 10) else F_BASE); put(ws, f"B{r}", unit, F_NOTE)
         put(ws, f"C{r}", f"=Scenarios!$C${S['lvl_' + mkey]}", fmt=fmt)
@@ -1584,13 +1602,13 @@ def build(path=OUT):
     wb.properties.title = "Herd efficiency model (simulated, representative data)"
     refs = build_inputs(wb)
     R = build_model(wb, refs)
-    S = build_scenarios(wb, R)
     EM = build_emissions(wb, R, refs)
+    S = build_scenarios(wb, R, EM)
     X = build_economics(wb, R)
     build_year_by_year(wb)
     build_interventions(wb)
     C = build_costs(wb, R, S)
-    ST = build_stress(wb, R, C)
+    ST = build_stress(wb, R, C, EM)
     build_checks(wb, R, S, EM, X)
     build_summary(wb, R, S, C, ST)
     build_practice(wb)

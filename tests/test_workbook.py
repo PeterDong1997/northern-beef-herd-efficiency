@@ -230,6 +230,26 @@ def test_stress_cases_match_python(recalculated):
 
 
 @NEEDS_LIBREOFFICE
+def test_summary_scenarios_and_stress_use_all_on_farm_sources(recalculated):
+    def row_of(ws, label):
+        return next(r[0].row for r in ws.iter_rows(min_col=1, max_col=1) if r[0].value == label)
+    sc = recalculated["Scenarios"]
+    r_int = row_of(sc, "Emissions intensity, all on-farm sources")
+    r_tot = row_of(sc, "Total emissions, all on-farm sources")
+    for col, s in zip("CDEFG", SCENARIOS):
+        inv = em.inventory(s)
+        assert sc[f"{col}{r_int}"].value == pytest.approx(em.intensity(inv), rel=TOLERANCE), s.name
+        assert sc[f"{col}{r_tot}"].value == pytest.approx(inv["total"], rel=TOLERANCE), s.name
+    st = recalculated["Stress test"]
+    s0, s3 = SCENARIOS[0], SCENARIOS[3]
+    r_int = row_of(st, "Emissions intensity, all on-farm sources")
+    for col, cond in (("C", "Normal"), ("D", "Low price"), ("E", "Poor season")):
+        b, s = (stress.apply_condition(x, cond) for x in (s0, s3))
+        expected = em.intensity(em.inventory(s)) - em.intensity(em.inventory(b))
+        assert st[f"{col}{r_int}"].value == pytest.approx(expected, rel=TOLERANCE), cond
+
+
+@NEEDS_LIBREOFFICE
 def test_checks_sheet_reports_all_pass(recalculated):
     ws = recalculated["Checks"]
     assert ws["B4"].value == "ALL PASS", ws["C4"].value

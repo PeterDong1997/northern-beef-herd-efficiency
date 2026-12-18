@@ -149,7 +149,7 @@ Emissions in this table count all on-farm sources (enteric and manure methane, n
 | Liveweight produced per AE (kg) | +15 | +2 | +17 |
 | Emissions intensity, all on-farm sources (kg CO2e per kg liveweight) | -1.9 | -0.2 | -2.1 |
 
-Figures are rounded, so the parts may not add exactly to the totals in the five business conclusions. The Excel workbook's Summary, Scenarios and Costs sheets show enteric methane only; its Emissions sheet has all sources.
+Figures are rounded, so the parts may not add exactly to the totals in the five business conclusions.
 
 Almost all of the gain comes from better breeding performance (reproduction and breeder survival): about 90% of the liveweight and emissions intensity gains, and all of the gross margin gain (culling all empties slightly reduces it). Culling policy matters less as fertility improves: culling all empty cows adds 5 kg of liveweight per AE at median performance but 2 kg at achievable performance, because there are about half as many empty cows.
 
@@ -362,7 +362,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 
 Then open `powerbi/northern_beef_herd_efficiency.pbix` in Power BI Desktop. The CSV file paths may need updating in Power Query.
 
-The dashboard was built from an earlier export. Refresh it in Power BI Desktop to load the current CSVs; its sensitivity page does not show the bull ratio test, which is in `fact_sensitivity.csv`.
+The report file holds the data from its last refresh. Select **Refresh** in Power BI Desktop after `herd.export` to load the current CSVs: the Overview page then shows emissions intensity on all on-farm sources, and the sensitivity page adds the bull ratio test.
 
 ## How this was built
 

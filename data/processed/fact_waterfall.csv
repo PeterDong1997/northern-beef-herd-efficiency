@@ -3,5 +3,5 @@ gm_per_ae,Gross margin per AE ($),1,Breeding performance effect,65.9433770492685
 gm_per_ae,Gross margin per AE ($),2,Culling effect,-1.2698601925423532
 kg_lw_per_ae,Liveweight produced per AE (kg),1,Breeding performance effect,15.319935145200944
 kg_lw_per_ae,Liveweight produced per AE (kg),2,Culling effect,1.9471100514785746
-intensity_kgco2e_per_kglw,Emissions intensity (kg CO2e per kg liveweight),1,Breeding performance effect,-1.79521761750469
-intensity_kgco2e_per_kglw,Emissions intensity (kg CO2e per kg liveweight),2,Culling effect,-0.20428697593490774
+intensity_kgco2e_per_kglw,"Emissions intensity, all on-farm sources (kg CO2e per kg liveweight)",1,Breeding performance effect,-1.8922605349909798
+intensity_kgco2e_per_kglw,"Emissions intensity, all on-farm sources (kg CO2e per kg liveweight)",2,Culling effect,-0.21513460933723927
