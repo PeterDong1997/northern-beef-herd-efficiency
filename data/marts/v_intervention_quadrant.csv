@@ -1,0 +1,11 @@
+intervention,case_type,annualised_npv,annualised_avoided_t,cost_per_t,payback_year,quadrant
+"Phosphorus supplement, no response",base,-1362459.2227627528,-8.586149376614912e-13,,,no emissions change
+"Phosphorus supplement, deficient-country response",sensitivity,903759.4391750246,8221.174688599507,-109.93069401971093,8.0,pays and cuts emissions
+"Sell all steers at 3, 13 c/kg discount",base,-275840.636407509,-211.50166298867262,,,costs and raises emissions
+"Sell all steers at 3, same $/kg",sensitivity,124613.08420701927,-211.50166298867262,,3.0,"pays, raises emissions"
+"Fertility-selected bulls, +4 points conception",base,270964.30146394204,801.4335962778829,-338.09950409165276,11.0,pays and cuts emissions
+"Fertility-selected bulls, +6 points conception",sensitivity,454248.8300880275,1198.377688487107,-379.0531436391263,10.0,pays and cuts emissions
+Cull all empty cows (S1),base,-103819.12264304816,4539.018125845502,22.872594857441626,,"costs, cuts emissions"
+Feed first-calf heifers before calving,base,-574604.5317479187,95.03017828084319,6046.54797184308,,"costs, cuts emissions"
+"Halve female deaths, $13.16 per female a year",reference cost,997519.6432898983,7400.592979313268,-134.78915082591968,3.0,pays and cuts emissions
+"Halve calf loss, $13.16 per female a year",reference cost,42586.411435425485,1936.4662862912455,-21.991816607862425,15.0,pays and cuts emissions

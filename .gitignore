@@ -5,6 +5,11 @@ __pycache__/
 .DS_Store
 private/
 
+# DuckDB warehouse: rebuilt from data/processed by python -m herd.warehouse
+data/warehouse/
+*.duckdb
+*.duckdb.wal
+
 # Power BI backup copies
 *.pbix.bak
 *.pbix~

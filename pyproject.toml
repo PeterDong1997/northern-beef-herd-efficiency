@@ -7,7 +7,8 @@ name = "herd"
 version = "0.1.0"
 requires-python = ">=3.10"
 # openpyxl writes the Excel workbook (formulas, validation, chart); see src/herd/workbook.py
-dependencies = ["pandas", "openpyxl"]
+# duckdb holds the star schema and SQL views; see src/herd/warehouse.py
+dependencies = ["pandas", "openpyxl", "duckdb>=1.0"]
 
 [project.optional-dependencies]
 dev = ["pytest"]

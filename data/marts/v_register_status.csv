@@ -1,0 +1,38 @@
+section,status_simple,register_rows
+Herd performance (H),sourced,3
+Herd performance (H),derived,5
+Model structure and herd management (M),assumption,8
+Model structure and herd management (M),derived,1
+Prices and costs (F),derived,4
+Prices and costs (F),assumption,1
+Carbon (C),sourced,1
+Carbon (C),derived,1
+Enteric methane (E),sourced,7
+Enteric methane (E),test_anchor,1
+Manure and nitrous oxide (N),sourced,9
+Manure and nitrous oxide (N),derived,3
+"Diesel, supplement and live export (D)",sourced,1
+"Diesel, supplement and live export (D)",derived,1
+"Diesel, supplement and live export (D)",assumption,1
+"Diesel, supplement and live export (D)",mixed,1
+Economic evaluation (R),sourced,3
+Economic evaluation (R),mixed,1
+Economic evaluation (R),derived,1
+Economic evaluation (R),assumption,2
+"Cost references, not model inputs (R07 to R12)",not_applicable,6
+Dynamic herd engine (Y),assumption,3
+Dynamic herd engine (Y),sourced,1
+Dynamic herd engine (Y),derived,5
+Northern Gulf reproduction (G),sourced,11
+Northern Gulf reproduction (G),mixed,1
+Northern Gulf reproduction (G),derived,8
+Intervention library (I),sourced,8
+Intervention library (I),mixed,3
+Intervention library (I),derived,6
+Katherine check (J),sourced,6
+Katherine check (J),mixed,5
+Katherine check (J),derived,2
+"Stress test conditions (T), Excel workbook only",assumption,4
+"Cost items (K), Excel workbook only",assumption,6
+"Workbook checks (X), Excel workbook only",assumption,1
+"Validation benchmarks (V), not model inputs",not_applicable,10
