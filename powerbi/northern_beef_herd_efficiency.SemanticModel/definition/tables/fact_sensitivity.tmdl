@@ -69,7 +69,7 @@ table fact_sensitivity
 		mode: import
 		source =
 				let
-				    Source = fnCsv("fact_sensitivity.csv"),
+				    Source = fnCsv("v_fact_sensitivity.csv"),
 				    Typed = Table.TransformColumnTypes(Source, {
 				        {"parameter", type text},
 				        {"level", type text},

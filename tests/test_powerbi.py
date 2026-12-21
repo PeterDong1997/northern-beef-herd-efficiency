@@ -15,6 +15,11 @@ from herd import powerbi as pb
 DATA = pb.DATA
 
 
+def read(table):
+    """The mart a Power BI table loads."""
+    return pd.read_csv(DATA / pb.csv_name(table))
+
+
 def test_committed_project_matches_generator(tmp_path):
     pb.build(tmp_path)
     for folder in (pb.SM, pb.RP):
@@ -92,25 +97,25 @@ def _filters(obj):
 
 def test_filter_values_exist_in_data():
     """Visual filters and slicer defaults name values that are in the CSVs, so no page opens empty."""
-    dim = set(pd.read_csv(DATA / "fact_scenario.csv").scenario.str[:2])
+    dim = set(read("fact_scenario").scenario.str[:2])
     n = 0
     for f in (pb.OUT / pb.RP / "definition/pages").glob("*/visuals/*/visual.json"):
         for table, col, vals in _filters(json.loads(f.read_text())):
-            have = dim if table == "dim_scenario" else set(pd.read_csv(DATA / f"{table}.csv")[col].astype(str))
+            have = dim if table == "dim_scenario" else set(read(table)[col].astype(str))
             assert set(vals) <= have, f"{table}.{col}: {set(vals) - have}"
             n += 1
     assert n >= 15
 
 
 def test_figures_the_report_should_show():
-    sc = pd.read_csv(DATA / "fact_scenario.csv").set_index(pd.read_csv(DATA / "fact_scenario.csv").scenario.str[:2])
+    sc = read("fact_scenario").set_index(read("fact_scenario").scenario.str[:2])
     intensity = sc.t_co2e / sc.lw_produced_t
     assert round(intensity["S3"], 1) == 14.1 and round(intensity["S0"], 2) == 16.18
     assert round(intensity["S3"] / intensity["S0"] - 1, 3) == -0.130
-    iv = pd.read_csv(DATA / "fact_interventions.csv")
+    iv = read("fact_interventions")
     assert ((iv.annualised_npv > 0) & (iv.annualised_avoided_t > 0)).sum() == 5
-    macc = pd.read_csv(DATA / "fact_macc.csv")
+    macc = read("fact_macc")
     assert (macc.cost_per_t <= macc.reference_carbon_price).sum() == 6
-    val = pd.read_csv(DATA / "fact_intervention_validation.csv")
+    val = read("fact_intervention_validation")
     assert val.same_sign.sum() == len(val) == 12
     assert (val.model_rank == val.published_rank).sum() == 9

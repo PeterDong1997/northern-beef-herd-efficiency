@@ -1,6 +1,6 @@
-"""Power BI project (PBIP) for the dashboard, generated from the CSVs in data/processed.
+"""Power BI project (PBIP) for the dashboard, generated from the CSVs in data/marts.
 
-Run ``python -m herd.powerbi`` after ``herd.export`` to rewrite ``powerbi/northern_beef_herd_efficiency.pbip``
+Run ``python -m herd.powerbi`` after ``herd.export`` and ``herd.warehouse`` to rewrite ``powerbi/northern_beef_herd_efficiency.pbip``
 and its two folders: the semantic model in TMDL (tables, Power Query, relationships, DAX measures) and the
 report pages in PBIR. Open the .pbip in Power BI Desktop, set the DataFolder parameter, refresh, and save.
 
@@ -16,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "data" / "processed"
+DATA = ROOT / "data" / "marts"   # reporting views exported by herd.warehouse
 OUT = ROOT / "powerbi"
 NAME = "northern_beef_herd_efficiency"
 SM = f"{NAME}.SemanticModel"
@@ -27,7 +27,12 @@ NS = uuid.UUID("6f1d3c1e-9f6a-4a4e-8d7e-3b9f6b1e2a10")
 TABLES = ["fact_scenario", "fact_waterfall", "fact_interventions", "fact_macc", "fact_dynamic_path",
           "fact_dynamic_appraisal", "fact_intervention_years", "fact_emissions_scope", "fact_emissions_cap",
           "fact_benchmark", "fact_herd_class", "fact_intervention_validation", "fact_dynamic_reproduction",
-          "fact_sensitivity", "fact_carbon"]
+          "fact_sensitivity", "fact_carbon", "v_register_status", "v_intervention_quadrant"]
+
+
+def csv_name(table):
+    """File in data/marts for a table: the old fact_* tables read the view of the same name with a v_ prefix."""
+    return f"v_{table}.csv" if table.startswith("fact_") else f"{table}.csv"
 
 CLASS_LABELS = {  # label, display order (youngest first, bulls last)
     "cow_lt1": ("Female weaners (under 1)", 1), "steer_lt1": ("Male weaners (under 1)", 2),
@@ -67,7 +72,8 @@ SORT_BY = {("fact_herd_class", "class_label"): "class_order", ("fact_macc", "int
            ("dim_scenario", "scenario_name"): "sort_order"}
 # Lookup-style tables: show values as they are in table visuals rather than summing them.
 NO_SUMMARY_TABLES = {"fact_interventions", "fact_intervention_validation", "fact_dynamic_reproduction",
-                     "fact_benchmark", "fact_macc", "fact_dynamic_appraisal", "fact_emissions_cap"}
+                     "fact_benchmark", "fact_macc", "fact_dynamic_appraisal", "fact_emissions_cap",
+                     "v_intervention_quadrant"}
 MONEY = "\\$#,0"
 COLUMN_FORMATS = {
     **{("fact_interventions", c): MONEY for c in ("annualised_npv", "npv", "peak_deficit", "break_even_per_female_yr", "cost_per_t")},
@@ -82,7 +88,7 @@ COLUMN_FORMATS = {
 M_TYPE = {"str": "type text", "object": "type text", "float64": "type number", "int64": "Int64.Type"}
 TMDL_TYPE = {"str": "string", "object": "string", "float64": "double", "int64": "int64", "bool": "boolean"}
 
-DEFAULT_FOLDER = "C:\\northern-beef-herd-efficiency\\data\\processed\\"
+DEFAULT_FOLDER = "C:\\northern-beef-herd-efficiency\\data\\marts\\"
 
 FN_CSV = """(fileName as text) as table =>
 let
@@ -194,7 +200,7 @@ def q(name):
 
 
 def table_columns(name):
-    df = pd.read_csv(DATA / f"{name}.csv")
+    df = pd.read_csv(DATA / csv_name(name))
     cols = [(c, TMDL_TYPE[str(df[c].dtype)]) for c in df.columns]
     cols += [(c, t) for c, t, _ in ADDED.get(name, [])]
     return df, cols
@@ -203,7 +209,7 @@ def table_columns(name):
 def m_query(name, df):
     bools = [c for c in df.columns if str(df[c].dtype) == "bool"]
     pairs = ",\n        ".join(f'{{"{c}", {M_TYPE[str(df[c].dtype)]}}}' for c in df.columns if c not in bools)
-    steps = [("Source", f'fnCsv("{name}.csv")')]
+    steps = [("Source", f'fnCsv("{csv_name(name)}")')]
     if bools:
         conv = ", ".join(f'{{"{c}", each _ = "True", type logical}}' for c in bools)
         steps.append(("Logical", f"Table.TransformColumns(Source, {{{conv}}})"))

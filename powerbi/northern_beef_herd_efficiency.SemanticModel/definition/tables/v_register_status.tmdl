@@ -1,0 +1,42 @@
+table v_register_status
+	lineageTag: 8397a331-b43f-5e25-a22c-f5ef8e80928d
+
+	column section
+		dataType: string
+		lineageTag: 91d6d9ea-fbac-5d01-b4b8-8634991bcc2d
+		summarizeBy: none
+		sourceColumn: section
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_simple
+		dataType: string
+		lineageTag: 0ae670cd-640d-514a-9f2a-59ed01ebd078
+		summarizeBy: none
+		sourceColumn: status_simple
+
+		annotation SummarizationSetBy = Automatic
+
+	column register_rows
+		dataType: int64
+		formatString: 0
+		lineageTag: e2faf54e-a073-5efe-a576-96a23a825576
+		summarizeBy: sum
+		sourceColumn: register_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_register_status = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("v_register_status.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"section", type text},
+				        {"status_simple", type text},
+				        {"register_rows", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

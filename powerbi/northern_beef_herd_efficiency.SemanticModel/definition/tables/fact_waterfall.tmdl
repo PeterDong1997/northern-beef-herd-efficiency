@@ -51,7 +51,7 @@ table fact_waterfall
 		mode: import
 		source =
 				let
-				    Source = fnCsv("fact_waterfall.csv"),
+				    Source = fnCsv("v_fact_waterfall.csv"),
 				    Typed = Table.TransformColumnTypes(Source, {
 				        {"metric_key", type text},
 				        {"metric", type text},

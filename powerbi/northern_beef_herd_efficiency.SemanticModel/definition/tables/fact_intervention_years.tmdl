@@ -94,7 +94,7 @@ table fact_intervention_years
 		mode: import
 		source =
 				let
-				    Source = fnCsv("fact_intervention_years.csv"),
+				    Source = fnCsv("v_fact_intervention_years.csv"),
 				    Typed = Table.TransformColumnTypes(Source, {
 				        {"intervention", type text},
 				        {"year", Int64.Type},

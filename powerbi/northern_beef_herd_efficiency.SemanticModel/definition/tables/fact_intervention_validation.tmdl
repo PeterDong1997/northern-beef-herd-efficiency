@@ -113,7 +113,7 @@ table fact_intervention_validation
 		mode: import
 		source =
 				let
-				    Source = fnCsv("fact_intervention_validation.csv"),
+				    Source = fnCsv("v_fact_intervention_validation.csv"),
 				    Logical = Table.TransformColumns(Source, {{"same_sign", each _ = "True", type logical}}),
 				    Typed = Table.TransformColumnTypes(Logical, {
 				        {"case", type text},

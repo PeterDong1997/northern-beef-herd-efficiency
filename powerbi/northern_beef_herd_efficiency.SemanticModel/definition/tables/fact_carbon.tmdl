@@ -62,7 +62,7 @@ table fact_carbon
 		mode: import
 		source =
 				let
-				    Source = fnCsv("fact_carbon.csv"),
+				    Source = fnCsv("v_fact_carbon.csv"),
 				    Typed = Table.TransformColumnTypes(Source, {
 				        {"accu_price", type number},
 				        {"absolute_change_t", type number},

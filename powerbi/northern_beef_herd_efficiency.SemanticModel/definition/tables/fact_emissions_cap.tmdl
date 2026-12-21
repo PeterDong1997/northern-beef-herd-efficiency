@@ -117,7 +117,7 @@ table fact_emissions_cap
 		mode: import
 		source =
 				let
-				    Source = fnCsv("fact_emissions_cap.csv"),
+				    Source = fnCsv("v_fact_emissions_cap.csv"),
 				    Typed = Table.TransformColumnTypes(Source, {
 				        {"scenario", type text},
 				        {"scope", type text},

@@ -1,4 +1,4 @@
-expression DataFolder = "C:\northern-beef-herd-efficiency\data\processed\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+expression DataFolder = "C:\northern-beef-herd-efficiency\data\marts\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
 	lineageTag: 76e39431-7708-5f92-87d6-ced5f427f2e1
 
 	annotation PBI_ResultType = Text

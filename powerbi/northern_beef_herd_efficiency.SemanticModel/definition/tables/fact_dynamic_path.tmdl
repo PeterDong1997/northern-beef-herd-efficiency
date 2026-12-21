@@ -106,7 +106,7 @@ table fact_dynamic_path
 		mode: import
 		source =
 				let
-				    Source = fnCsv("fact_dynamic_path.csv"),
+				    Source = fnCsv("v_fact_dynamic_path.csv"),
 				    Typed = Table.TransformColumnTypes(Source, {
 				        {"scenario", type text},
 				        {"year", Int64.Type},

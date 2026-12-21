@@ -76,7 +76,7 @@ table fact_herd_class
 		mode: import
 		source =
 				let
-				    Source = fnCsv("fact_herd_class.csv"),
+				    Source = fnCsv("v_fact_herd_class.csv"),
 				    Typed = Table.TransformColumnTypes(Source, {
 				        {"scenario", type text},
 				        {"class", type text},

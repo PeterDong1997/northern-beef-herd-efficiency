@@ -1,0 +1,77 @@
+table v_intervention_quadrant
+	lineageTag: 093bfb2f-705c-522b-91eb-b2d1bc9385c2
+
+	column intervention
+		dataType: string
+		lineageTag: 47244c77-65cc-5d37-998a-6a646cd4da1f
+		summarizeBy: none
+		sourceColumn: intervention
+
+		annotation SummarizationSetBy = Automatic
+
+	column case_type
+		dataType: string
+		lineageTag: cf0fc4dd-fcbb-58a1-8346-a40ac8d98eef
+		summarizeBy: none
+		sourceColumn: case_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column annualised_npv
+		dataType: double
+		lineageTag: d7f58856-d344-5d2b-b2dd-2d20e4d64839
+		summarizeBy: none
+		sourceColumn: annualised_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column annualised_avoided_t
+		dataType: double
+		lineageTag: d764a1e2-2e40-587a-98f3-50efc361ec46
+		summarizeBy: none
+		sourceColumn: annualised_avoided_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_per_t
+		dataType: double
+		lineageTag: 043b8412-5966-50c9-bb2b-dafa5e0258db
+		summarizeBy: none
+		sourceColumn: cost_per_t
+
+		annotation SummarizationSetBy = Automatic
+
+	column payback_year
+		dataType: double
+		lineageTag: 3f12bce5-9aab-52ab-a4d9-cf06a5814d91
+		summarizeBy: none
+		sourceColumn: payback_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quadrant
+		dataType: string
+		lineageTag: 5ecc23b5-c50c-51be-a27f-379f6a6fe534
+		summarizeBy: none
+		sourceColumn: quadrant
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_intervention_quadrant = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("v_intervention_quadrant.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"intervention", type text},
+				        {"case_type", type text},
+				        {"annualised_npv", type number},
+				        {"annualised_avoided_t", type number},
+				        {"cost_per_t", type number},
+				        {"payback_year", type number},
+				        {"quadrant", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

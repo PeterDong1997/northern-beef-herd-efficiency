@@ -270,7 +270,7 @@ table fact_scenario
 		mode: import
 		source =
 				let
-				    Source = fnCsv("fact_scenario.csv"),
+				    Source = fnCsv("v_fact_scenario.csv"),
 				    Logical = Table.TransformColumns(Source, {{"self_replacing", each _ = "True", type logical}}),
 				    Typed = Table.TransformColumnTypes(Logical, {
 				        {"scenario", type text},

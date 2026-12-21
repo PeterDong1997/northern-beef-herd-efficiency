@@ -211,7 +211,7 @@ table fact_interventions
 		mode: import
 		source =
 				let
-				    Source = fnCsv("fact_interventions.csv"),
+				    Source = fnCsv("v_fact_interventions.csv"),
 				    Typed = Table.TransformColumnTypes(Source, {
 				        {"intervention", type text},
 				        {"case_type", type text},

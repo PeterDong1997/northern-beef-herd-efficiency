@@ -131,7 +131,7 @@ table fact_dynamic_reproduction
 		mode: import
 		source =
 				let
-				    Source = fnCsv("fact_dynamic_reproduction.csv"),
+				    Source = fnCsv("v_fact_dynamic_reproduction.csv"),
 				    Logical = Table.TransformColumns(Source, {{"same_sign", each _ = "True", type logical}}),
 				    Typed = Table.TransformColumnTypes(Logical, {
 				        {"case", type text},

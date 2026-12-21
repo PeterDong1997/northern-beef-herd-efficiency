@@ -103,7 +103,7 @@ table fact_macc
 		mode: import
 		source =
 				let
-				    Source = fnCsv("fact_macc.csv"),
+				    Source = fnCsv("v_fact_macc.csv"),
 				    Typed = Table.TransformColumnTypes(Source, {
 				        {"intervention", type text},
 				        {"case_type", type text},
