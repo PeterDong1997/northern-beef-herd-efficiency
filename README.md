@@ -1,5 +1,7 @@
 # Northern beef breeding decisions: herd performance, interventions, emissions and carbon
 
+[![tests](https://github.com/PeterDong1997/northern-beef-herd-efficiency/actions/workflows/tests.yml/badge.svg)](https://github.com/PeterDong1997/northern-beef-herd-efficiency/actions/workflows/tests.yml)
+
 A decision framework for a northern breeding station: which herd changes pay once costs and time are counted, what each one does to emissions, and what it costs to avoid a tonne of CO2e.
 
 **With carrying capacity fixed, better breeder performance lifts liveweight output and cuts emissions intensity, while total emissions barely change. Most of the changes that cut emissions intensity also make money; the ones that lose money do so because of the herd change, not the carbon.**
@@ -330,13 +332,53 @@ The parts that do not depend on cattle can be reused: the cohort engine (`dynami
 - **Sheep (wool or meat):** dry sheep equivalents (DSE) instead of AE, the DCCEEW sheep methane equations, marking and weaning rates instead of pregnancy and calf loss, and wool income by age.
 - **Aquaculture (prawns, barramundi):** a crop or batch replaces the breeding cow, survival and feed conversion ratio replace reproduction, and the emissions boundary shifts from enteric methane to feed and pond energy. Pond area or biomass replaces AE as the capacity limit.
 
+## Data pipeline
+
+All data is modelled for a representative enterprise, not observed from any real business. The model writes CSVs, a DuckDB star schema holds them, SQL views shape the reporting tables, and Power BI reads the exported views.
+
+```
+Python model (src/herd)
+   |  python -m herd.export
+   v
+data/processed/*.csv          modelled CSVs, one file per table
+   |  python -m herd.warehouse
+   v
+data/warehouse/herd.duckdb    star schema (not committed): 7 dimensions, 1 bridge table and 15 facts, built by sql/schema.sql and sql/load.sql
+   |  sql/views.sql
+   v
+SQL views  ->  data/marts/*.csv    17 reporting views, committed
+   |  python -m herd.powerbi
+   v
+Power BI project (powerbi/)   reads data/marts
+```
+
+The star schema has dimensions for scenario, intervention, animal class, emission source, GWP set, year and the assumptions register (one row per register ID, with a simplified status), and facts that hold keys rather than names. Five fact tables have no dimension keys because the source has none to give: `fact_sensitivity`, `fact_carbon` and `fact_waterfall` carry no scenario or intervention, and the two validation tables (`fact_intervention_validation`, `fact_dynamic_reproduction`) are keyed by published case names that do not match the intervention names. Two views are new: `v_register_status` (register rows by section and status) and `v_intervention_quadrant` (annualised NPV against annualised avoided t CO2e, labelled by sign alone, with no threshold).
+
+```bash
+.venv/bin/python -m herd.export      # model -> data/processed/
+.venv/bin/python -m herd.warehouse   # data/processed/ and the register -> DuckDB -> data/marts/
+.venv/bin/python -m herd.powerbi     # rewrites the Power BI project (only after a column change)
+.venv/bin/pytest -q                  # includes the warehouse checks
+```
+
+What the checks prove (`tests/test_warehouse.py`, with the SQL in `sql/checks.sql`):
+
+- Every primary key and every fact's grain is unique, no foreign key is orphaned, and no key column is NULL.
+- Every fact has the row count of the CSV it came from, and every reporting view exported to `data/marts/` equals the CSV it replaces (same columns and rows, numbers within 1e-9). The model's numbers did not change when the data moved into the warehouse.
+- Every register ID cited by an intervention exists in the register table.
+
+The CI workflow ([tests.yml](.github/workflows/tests.yml)) runs the tests on every push, then reruns the export and the warehouse and fails if `data/processed` or `data/marts` differs from what is committed.
+
 ## Repository structure and how to run
 
 ```
-src/herd/        model, emissions, economics, year-by-year engine, interventions, benchmarks, CSV export, sensitivity
+src/herd/        model, emissions, economics, year-by-year engine, interventions, benchmarks, CSV export, sensitivity,
+                 DuckDB warehouse
 scripts/         synthetic muster record generator
 tests/           pytest checks
 data/processed/  generated CSVs of modelled data
+data/marts/      reporting views exported from the DuckDB warehouse (Power BI reads these)
+sql/             star schema, load, views and data checks (SQL)
 data/synthetic/  synthetic muster records
 docs/            decision memo, operations calendar, data capture plan,
                  assumptions register, model development notes, diagrams
@@ -352,6 +394,7 @@ cd northern-beef-herd-efficiency
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/pytest -q
 .venv/bin/python -m herd.export                      # regenerates data/processed/
+.venv/bin/python -m herd.warehouse                   # builds data/warehouse/herd.duckdb and regenerates data/marts/
 .venv/bin/python scripts/make_synthetic_records.py   # regenerates the synthetic records
 .venv/bin/python -m herd.sens                        # sensitivity table, console only
 .venv/bin/python -m herd.econ                        # NPV, break-even and emissions cap, console only
@@ -360,7 +403,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/python -m herd.workbook                    # rebuilds model/herd_efficiency_model.xlsx
 ```
 
-Then open `powerbi/northern_beef_herd_efficiency.pbip` in Power BI Desktop, set the **DataFolder** parameter to your `data/processed` folder and select **Refresh**. The six pages follow the order of this README. [`powerbi/README.md`](powerbi/README.md) gives the steps and the figures each page should show.
+Then open `powerbi/northern_beef_herd_efficiency.pbip` in Power BI Desktop, set the **DataFolder** parameter to your `data/marts` folder and select **Refresh**. The six pages follow the order of this README. [`powerbi/README.md`](powerbi/README.md) gives the steps and the figures each page should show.
 
 ## How this was built
 

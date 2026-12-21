@@ -15,6 +15,7 @@ All figures are modelled data for a representative Barkly breeding station, not 
 | Interventions | Version 1.4: I, J | Intervention library, abatement cost curve and the Katherine check. |
 | Katherine steers | Version 1.5: Y09, J13 | Katherine steer sales split into two age groups. |
 | Emissions basis | No register change | Headline emissions intensity, carbon value and sensitivity moved from enteric methane only to all on-farm sources (18 December 2026). |
+| Warehouse and CI | No register change (22 December 2026) | Stage 4. The processed CSVs load into a DuckDB star schema (`src/herd/warehouse.py`, SQL in `sql/`), SQL views are exported to `data/marts/`, and the Power BI project reads those marts. A GitHub Actions workflow runs the tests and checks that the committed CSVs match a fresh export. No model number changed: every mart equals the CSV it replaces. |
 
 ## Changes that moved a result
 
@@ -23,9 +24,21 @@ All figures are modelled data for a representative Barkly breeding station, not 
 - **Northern Forest set to cull no empty cows.** At median Northern Forest performance the herd cannot replace its own heifers when half of empties are culled (P2). The NF weaning rate moved from 47% to 48.2%.
 - **Headline emissions on all on-farm sources (18 Dec 2026).** The first version reported enteric methane only: S0 15.4 and S3 13.4 kg CO2e per kg liveweight, about 12,700 t CO2e a year on the illustrative intensity basis, worth about $0.48 million at $37.75. On all on-farm sources the figures are 16.2 and 14.1, about 13,400 t CO2e and $0.51 million. The 13% reduction and the sensitivity range (12.8% to 13.4%) did not change. `fact_carbon.csv` gained an `emissions_scope` column; `fact_scenario.csv` now gives all-source `t_co2e` and intensity, with the enteric-only values in two new columns at the end; `fact_waterfall.csv` splits the all-source intensity. The workbook's Summary, Scenarios and Stress test sheets read emissions from its Emissions sheet, which now also covers the four stress cases. The Power BI chart and card titles say all on-farm sources.
 
+## Warehouse design notes (stage 4)
+
+Choices that are not obvious from the SQL.
+
+- **Scenario keys.** Some CSVs name scenarios in full ("S0 Baseline (ND median)") and others use the two-letter code ("S1"). `dim_scenario` holds both, and each load joins on the form its CSV uses, so a mismatch fails the load instead of dropping rows.
+- **Benchmark key.** `fact_benchmark` is keyed by register ID and region, because V06 has two regions.
+- **Validation tables.** `fact_intervention_validation` and `fact_dynamic_reproduction` use published case names that do not match the intervention names, so they have no intervention key.
+- **Register status.** `dim_register.status_simple` is `sourced`, `derived`, `assumption` or `mixed` (the text before any colon names more than one), plus `not_applicable` for rows with no Status column (V01 to V10 and R07 to R12) and `test_anchor` for E08. Only the first word group is read, so an explanation after a colon cannot turn a row into `mixed`.
+- **Quadrant labels.** `v_intervention_quadrant` uses the sign of annualised NPV and annualised avoided t CO2e, with no threshold. Avoided t within 1e-9 of zero counts as zero, which only absorbs floating-point noise: the phosphorus no-response case avoids -8.6e-13 t, not exactly 0. This is not a model parameter.
+- **Row order.** Facts keep a `row_order` column so the views return rows in the CSV's order. Power BI numbers the abatement cost curve from row order.
+
 ## Known gaps in the outputs
 
 - **Power BI:** the six-page project (`powerbi/northern_beef_herd_efficiency.pbip`) is written by `src/herd/powerbi.py` without Power BI Desktop. Its files are checked by tests, but the queries and measures have only run once it is refreshed in Desktop. The earlier three-page `.pbix` stays in the folder until the project is saved over it.
+- **Power BI reads the marts:** the project now loads `data/marts/v_*.csv` (changed in stage 4). The marts are tested against the old CSVs, but the project has not been refreshed in Power BI Desktop since the change.
 
 ## Problems found and how they were handled
 
