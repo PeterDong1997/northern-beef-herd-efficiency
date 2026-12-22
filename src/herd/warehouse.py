@@ -12,6 +12,7 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
+from herd import ingest_mla, market
 from herd.econ import YEARS   # R02: dim_year runs from 1 to the evaluation period
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,6 +20,7 @@ PROCESSED = ROOT / "data" / "processed"
 MARTS = ROOT / "data" / "marts"
 DB = ROOT / "data" / "warehouse" / "herd.duckdb"
 SQL = ROOT / "sql"
+EXTERNAL = ROOT / "data" / "external"
 REGISTER = ROOT / "docs" / "assumptions_register.md"
 
 # One reporting view per table the Power BI project reads, plus two new ones.
@@ -31,7 +33,11 @@ REPORT_VIEWS = {  # view: the CSV in data/processed it replaces (None for a new 
     "v_fact_benchmark": "fact_benchmark", "v_fact_intervention_validation": "fact_intervention_validation",
     "v_fact_dynamic_reproduction": "fact_dynamic_reproduction", "v_fact_sensitivity": "fact_sensitivity",
     "v_fact_carbon": "fact_carbon", "v_register_status": None, "v_intervention_quadrant": None,
+    "v_barkly_benchmark": None,   # ABARES survey (CC BY 4.0) beside the model's S0 and S3
 }
+# Local MLA views: built only when raw MLA data is present, written to data/marts but gitignored (MLA terms:
+# personal use), and left out of the committed marts, the drift check and the REPORT_VIEWS tests.
+MLA_VIEWS = ("v_price_annual", "v_price_stress")
 CSV_TABLES = ["dim_class", "dim_scenario_parameters", "fact_benchmark", "fact_carbon", "fact_dynamic_appraisal",
               "fact_dynamic_path", "fact_dynamic_reproduction", "fact_economics", "fact_emissions_cap",
               "fact_emissions_scope", "fact_herd_class", "fact_intervention_validation",
@@ -101,7 +107,24 @@ def split_sql(text):
     return {name.strip(): query.strip().rstrip(";") for name, query in zip(parts[1::2], parts[2::2])}
 
 
-def build(db=DB, marts=MARTS):
+def build_mla(con, marts, raw=ingest_mla.RAW):
+    """Local MLA tables, views and marts, if raw MLA data is present. Returns True when they were built."""
+    df = ingest_mla.read_raw(raw) if raw.exists() else pd.DataFrame()
+    if df.empty:
+        print(f"MLA tables skipped: no raw MLA data in {raw}. Run python -m herd.ingest_mla (MLA terms: personal use).")
+        return False
+    con.register("src_mla_daily", staged(df))
+    for script in ("schema_mla", "load_mla", "views_mla"):
+        con.execute((SQL / f"{script}.sql").read_text(encoding="utf-8"))
+    stress = market.price_stress(con.execute("SELECT * FROM v_price_annual").df())
+    con.register("src_price_stress", stress)
+    con.execute("INSERT INTO fact_price_stress BY NAME SELECT * FROM src_price_stress")
+    for view in MLA_VIEWS:
+        con.execute(f"SELECT * FROM {view}").df().to_csv(marts / f"{view}.csv", index=False)
+    return True
+
+
+def build(db=DB, marts=MARTS, mla_raw=ingest_mla.RAW):
     """Rebuild the warehouse and the marts. Returns the open connection."""
     db.parent.mkdir(parents=True, exist_ok=True)
     marts.mkdir(parents=True, exist_ok=True)
@@ -111,10 +134,13 @@ def build(db=DB, marts=MARTS):
         con.register(f"src_{name}", staged(pd.read_csv(PROCESSED / f"{name}.csv")))
     con.register("src_register", staged(parse_register()))
     con.register("src_year", pd.DataFrame({"year": range(1, YEARS + 1)}))
+    con.register("src_abares", staged(pd.read_csv(EXTERNAL / "abares_regional_nt_qld.csv")))
+    con.register("src_cpi", staged(pd.read_csv(EXTERNAL / "abs_cpi_all_groups_quarterly.csv")))
     for script in ("schema", "load", "views"):
         con.execute((SQL / f"{script}.sql").read_text(encoding="utf-8"))
     for view in REPORT_VIEWS:
         con.execute(f"SELECT * FROM {view}").df().to_csv(marts / f"{view}.csv", index=False)
+    build_mla(con, marts, mla_raw)
     return con
 
 

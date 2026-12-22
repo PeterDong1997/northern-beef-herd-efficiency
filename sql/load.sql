@@ -128,3 +128,27 @@ SELECT _row + 1 AS carbon_key, _row AS row_order, * EXCLUDE (_row) FROM src_fact
 
 INSERT INTO fact_waterfall BY NAME
 SELECT _row + 1 AS waterfall_key, _row AS row_order, * EXCLUDE (_row) FROM src_fact_waterfall;
+
+-- ------------------------------------------------------------------ survey and CPI data
+-- src_abares and src_cpi are the CSVs in data/external, staged by warehouse.py with a _row column.
+INSERT INTO dim_abares_region BY NAME
+SELECT row_number() OVER (ORDER BY region) AS region_key, region AS region_name, split_part(region, ' ', 1) AS state
+FROM (SELECT DISTINCT region FROM src_abares);
+
+INSERT INTO dim_abares_variable BY NAME
+SELECT row_number() OVER (ORDER BY first_row) AS variable_key, variable AS variable_name,
+       regexp_extract(variable, '\(([^)]*)\)$', 1) AS unit
+FROM (SELECT variable, min(_row) AS first_row FROM src_abares WHERE variable <> 'Sample Contributing' GROUP BY variable);
+
+INSERT INTO fact_abares_region_year BY NAME
+SELECT row_number() OVER (ORDER BY a._row) AS abares_key, r.region_key, v.variable_key, a.year, a.value, a.rse,
+       s.value::INTEGER AS sample_size, a.retrieved::DATE AS retrieved,
+       row_number() OVER (ORDER BY a._row) - 1 AS row_order
+FROM src_abares a
+JOIN dim_abares_region r ON r.region_name = a.region
+JOIN dim_abares_variable v ON v.variable_name = a.variable
+LEFT JOIN src_abares s ON s.region = a.region AND s.year = a.year AND s.variable = 'Sample Contributing';
+
+INSERT INTO fact_cpi_annual BY NAME
+SELECT left(quarter, 4)::INTEGER AS year, avg(cpi_index) AS cpi_mean, count(*) AS quarters, count(*) = 4 AS full_year
+FROM src_cpi GROUP BY 1;

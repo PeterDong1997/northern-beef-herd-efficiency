@@ -103,3 +103,73 @@ SELECT i.intervention_name AS intervention, i.case_type, f.annualised_npv,
             ELSE 'costs and raises emissions' END AS quadrant
 FROM fact_intervention f JOIN dim_intervention i USING (intervention_key)
 ORDER BY f.row_order;
+
+-- ------------------------------------------------------------------ survey comparison (committed mart)
+-- Data quality setting, not a model parameter (register P11): the relative standard error bands used to flag a
+-- survey figure, on the absolute RSE (the file gives a negative RSE for a negative estimate). 25% or less is reliable, above 25% to 50% use with caution, above 50% unreliable.
+CREATE MACRO rse_flag(r) AS
+    CASE WHEN r IS NULL THEN 'no estimate' WHEN abs(r) <= 25 THEN 'reliable'
+         WHEN abs(r) <= 50 THEN 'use with caution' ELSE 'unreliable' END;
+
+-- NT Barkly Tablelands survey figures beside the model's S0 and S3, one row per year and measure.
+-- Each derived figure takes the worst RSE of its components: the survey publishes no covariance between them,
+-- so this is conservative (register P10). Survey values are per-farm means over a small sample of farms.
+-- Cost scopes differ: ABARES total cash costs include labour, fuel, repairs and interest; the model's direct
+-- costs do not. Gross margin is not farm profit. The model columns are modelled data for a representative
+-- station at 2026 prices; survey values are nominal, and survey_value_real is in dollars of the latest full CPI year.
+CREATE VIEW v_barkly_benchmark AS
+WITH survey AS (
+    SELECT f.year, max(f.sample_size) AS sample_size,
+           max(f.value) FILTER (WHERE v.variable_name = 'Beef cattle sold (no.)') AS sold,
+           max(f.rse)   FILTER (WHERE v.variable_name = 'Beef cattle sold (no.)') AS sold_rse,
+           max(f.value) FILTER (WHERE v.variable_name = 'Beef cattle transferred off farm (no.)') AS moved,
+           max(f.rse)   FILTER (WHERE v.variable_name = 'Beef cattle transferred off farm (no.)') AS moved_rse,
+           max(f.value) FILTER (WHERE v.variable_name = 'Beef herd at 30 June (no.)') AS herd,
+           max(f.rse)   FILTER (WHERE v.variable_name = 'Beef herd at 30 June (no.)') AS herd_rse,
+           max(f.value) FILTER (WHERE v.variable_name = 'Beef cattle receipts ($)') AS receipts,
+           max(f.rse)   FILTER (WHERE v.variable_name = 'Beef cattle receipts ($)') AS receipts_rse,
+           max(f.value) FILTER (WHERE v.variable_name = 'Total cash costs ($)') AS costs,
+           max(f.rse)   FILTER (WHERE v.variable_name = 'Total cash costs ($)') AS costs_rse
+    FROM fact_abares_region_year f
+    JOIN dim_abares_region r USING (region_key) JOIN dim_abares_variable v USING (variable_key)
+    WHERE r.region_name = 'NT Barkly Tablelands' AND f.year >= 2016   -- P03: comparison starts in 2016
+    GROUP BY f.year
+), model AS (
+    SELECT d.scenario_code,
+           (f.steers_sold + f.surplus_heifers_sold + f.cull_cows_sold) AS head_sold,
+           f.total_head, f.revenue, f.direct_costs
+    FROM fact_scenario_result f JOIN dim_scenario d USING (scenario_key) WHERE d.scenario_code IN ('S0', 'S3')
+), m AS (
+    SELECT max(head_sold / total_head) FILTER (WHERE scenario_code = 'S0') AS turnoff_s0,
+           max(head_sold / total_head) FILTER (WHERE scenario_code = 'S3') AS turnoff_s3,
+           max(revenue / head_sold)    FILTER (WHERE scenario_code = 'S0') AS receipts_s0,
+           max(revenue / head_sold)    FILTER (WHERE scenario_code = 'S3') AS receipts_s3,
+           max(direct_costs / total_head) FILTER (WHERE scenario_code = 'S0') AS costs_s0,
+           max(direct_costs / total_head) FILTER (WHERE scenario_code = 'S3') AS costs_s3
+    FROM model
+), cpi AS (
+    SELECT c.year, (SELECT cpi_mean FROM fact_cpi_annual WHERE year = (SELECT max(year) FROM fact_cpi_annual WHERE full_year))
+                   / c.cpi_mean AS to_latest
+    FROM fact_cpi_annual c
+), measures AS (
+    SELECT s.year, 1 AS measure_order, 'Turnoff: sold plus transferred off farm, share of herd at 30 June' AS measure,
+           'share' AS unit, (s.sold + s.moved) / s.herd AS survey_value, greatest(s.sold_rse, s.moved_rse, s.herd_rse) AS rse_pct,
+           s.sample_size, m.turnoff_s0 AS model_s0, m.turnoff_s3 AS model_s3, FALSE AS dollars
+    FROM survey s, m
+    UNION ALL
+    SELECT s.year, 2, 'Turnoff: sold only, share of herd at 30 June', 'share', s.sold / s.herd,
+           greatest(s.sold_rse, s.herd_rse), s.sample_size, m.turnoff_s0, m.turnoff_s3, FALSE FROM survey s, m
+    UNION ALL
+    SELECT s.year, 3, 'Beef cattle receipts per head sold', '$ per head', s.receipts / s.sold,
+           greatest(s.receipts_rse, s.sold_rse), s.sample_size, m.receipts_s0, m.receipts_s3, TRUE FROM survey s, m
+    UNION ALL
+    SELECT s.year, 4, 'Total cash costs per head of herd (model: direct costs only)', '$ per head', s.costs / s.herd,
+           greatest(s.costs_rse, s.herd_rse), s.sample_size, m.costs_s0, m.costs_s3, TRUE FROM survey s, m
+)
+SELECT me.year, me.measure_order, me.measure, me.unit, me.survey_value,
+       CASE WHEN me.dollars THEN me.survey_value * c.to_latest ELSE me.survey_value END AS survey_value_real,
+       me.rse_pct, rse_flag(me.rse_pct) AS rse_flag, me.sample_size,
+       me.model_s0, me.model_s3, me.model_s3 - me.model_s0 AS model_s3_minus_s0,
+       'Survey: NT Barkly Tablelands mean per farm (ABARES, CC BY 4.0). Model: modelled data for a representative station.' AS note
+FROM measures me JOIN cpi c USING (year)
+ORDER BY me.year, me.measure_order;

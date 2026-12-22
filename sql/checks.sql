@@ -131,3 +131,54 @@ HAVING min(year) <> 1 OR max(year) <> count(*);
 SELECT intervention, quadrant FROM v_intervention_quadrant
 WHERE quadrant IS NULL OR quadrant NOT IN ('pays and cuts emissions', 'pays, raises emissions',
       'costs, cuts emissions', 'costs and raises emissions', 'no emissions change');
+
+-- ------------------------------------------------------------------ survey and CPI checks
+-- The ranges below are data quality settings for catching bad loads, not model parameters (register P12).
+
+-- check: survey and CPI keys are unique
+SELECT 'dim_abares_region' AS tbl, region_key AS pk, count(*) AS n FROM dim_abares_region GROUP BY 2 HAVING n > 1
+UNION ALL SELECT 'dim_abares_variable', variable_key, count(*) FROM dim_abares_variable GROUP BY 2 HAVING count(*) > 1
+UNION ALL SELECT 'fact_abares_region_year', abares_key, count(*) FROM fact_abares_region_year GROUP BY 2 HAVING count(*) > 1
+UNION ALL SELECT 'fact_abares_region_year (region, variable, year)', region_key || '/' || variable_key || '/' || year, count(*)
+       FROM fact_abares_region_year GROUP BY 2 HAVING count(*) > 1
+UNION ALL SELECT 'fact_cpi_annual', year, count(*) FROM fact_cpi_annual GROUP BY 2 HAVING count(*) > 1;
+
+-- check: no orphan foreign keys in the survey fact
+SELECT 'fact_abares_region_year.region_key' AS fk, f.region_key AS val FROM fact_abares_region_year f
+       LEFT JOIN dim_abares_region d USING (region_key) WHERE d.region_key IS NULL
+UNION ALL SELECT 'fact_abares_region_year.variable_key', f.variable_key FROM fact_abares_region_year f
+       LEFT JOIN dim_abares_variable d USING (variable_key) WHERE d.variable_key IS NULL;
+
+-- check: survey values are in a plausible range (units from the variable name)
+SELECT r.region_name, v.variable_name, f.year, f.value, f.rse
+FROM fact_abares_region_year f JOIN dim_abares_region r USING (region_key) JOIN dim_abares_variable v USING (variable_key)
+WHERE f.year NOT BETWEEN 1990 AND 2100
+   -- RSE has the sign of the estimate in the ABARES file and can be very large near zero: no range test on it
+   OR (v.unit = 'no.' AND f.value < 0) OR (v.unit = 'ha' AND f.value <= 0)
+   OR (v.unit = '%' AND f.value NOT BETWEEN -100 AND 100)
+   OR (v.variable_name IN ('Beef cattle receipts ($)', 'Total cash costs ($)', 'Total cash receipts ($)') AND f.value < 0)
+   OR f.sample_size < 0;
+
+-- check: the Barkly has an estimate for every required variable in every year from 2016, and no gaps in the years
+SELECT y.year, v.variable_name
+FROM (SELECT unnest(range((SELECT min(year) FROM fact_abares_region_year WHERE year >= 2016),
+                          (SELECT max(year) FROM fact_abares_region_year) + 1)) AS year) y
+CROSS JOIN (SELECT variable_name FROM dim_abares_variable WHERE variable_name IN
+            ('Beef cattle receipts ($)', 'Beef cattle sold (no.)', 'Beef cattle transferred off farm (no.)',
+             'Beef herd at 30 June (no.)', 'Total cash costs ($)')) v
+LEFT JOIN (SELECT f.year, f.variable_key FROM fact_abares_region_year f JOIN dim_abares_region r USING (region_key)
+           WHERE r.region_name = 'NT Barkly Tablelands' AND f.value IS NOT NULL) have
+       ON have.year = y.year AND have.variable_key = (SELECT variable_key FROM dim_abares_variable WHERE variable_name = v.variable_name)
+WHERE have.year IS NULL;
+
+-- check: CPI has four quarters in every year except the latest, and the index is in a plausible range
+SELECT year, quarters FROM fact_cpi_annual WHERE quarters NOT BETWEEN 1 AND 4 OR (NOT full_year AND year < (SELECT max(year) FROM fact_cpi_annual))
+UNION ALL SELECT year, cpi_mean FROM fact_cpi_annual WHERE cpi_mean NOT BETWEEN 10 AND 500;
+
+-- check: the benchmark view has four measures per year and a flag for each row
+SELECT year, count(*) AS n FROM v_barkly_benchmark GROUP BY year HAVING count(*) <> 4
+UNION ALL SELECT year, 0 FROM v_barkly_benchmark WHERE rse_flag IS NULL OR model_s0 IS NULL OR model_s3 IS NULL
+UNION ALL SELECT year, 0 FROM v_barkly_benchmark WHERE rse_flag <> 'no estimate' AND survey_value IS NULL;
+
+-- check: the latest survey year is reported (returns a row only when the survey has no 2024 or later data)
+SELECT max(year) AS latest_survey_year FROM fact_abares_region_year HAVING max(year) < 2024;

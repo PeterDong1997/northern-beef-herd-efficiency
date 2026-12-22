@@ -220,3 +220,39 @@ CREATE TABLE fact_waterfall (
     row_order INTEGER NOT NULL,
     UNIQUE (metric_key, step_order)
 );
+
+-- ------------------------------------------------------------------ survey and CPI data (public, committed)
+-- ABARES Farm Data Portal regional estimates (CC BY 4.0) and the ABS CPI (CC BY 4.0), loaded from data/external.
+-- These are real published statistics, not modelled data. The MLA price tables are in schema_mla.sql and are
+-- built only when raw MLA data is present locally (MLA terms: personal use).
+CREATE TABLE dim_abares_region (
+    region_key  INTEGER PRIMARY KEY,
+    region_name VARCHAR NOT NULL UNIQUE,
+    state       VARCHAR NOT NULL                -- NT or QLD
+);
+
+CREATE TABLE dim_abares_variable (
+    variable_key  INTEGER PRIMARY KEY,
+    variable_name VARCHAR NOT NULL UNIQUE,      -- exactly as in the ABARES file
+    unit          VARCHAR NOT NULL              -- from the brackets in the name: $, no., ha or %
+);
+
+CREATE TABLE fact_abares_region_year (
+    abares_key   INTEGER PRIMARY KEY,
+    region_key   INTEGER NOT NULL REFERENCES dim_abares_region (region_key),
+    variable_key INTEGER NOT NULL REFERENCES dim_abares_variable (variable_key),
+    year         INTEGER NOT NULL,
+    value        DOUBLE,                        -- NULL where ABARES gives no estimate
+    rse          DOUBLE,                        -- relative standard error, %
+    sample_size  INTEGER,                       -- 'Sample Contributing' for the same region and year
+    retrieved    DATE NOT NULL,
+    row_order    INTEGER NOT NULL,
+    UNIQUE (region_key, variable_key, year)
+);
+
+CREATE TABLE fact_cpi_annual (                  -- ABS all groups CPI, mean of the quarterly index (P09)
+    year      INTEGER PRIMARY KEY,
+    cpi_mean  DOUBLE NOT NULL,
+    quarters  INTEGER NOT NULL,
+    full_year BOOLEAN NOT NULL                  -- four quarters present
+);

@@ -25,3 +25,6 @@ powerbi/**/.pbi/cache.abf
 # Downloaded source data (MLA terms allow personal use only) and local MLA outputs
 data/raw/
 data/local/
+
+# Local MLA views (MLA terms: personal use; see sql/views_mla.sql)
+data/marts/v_price_*.csv
