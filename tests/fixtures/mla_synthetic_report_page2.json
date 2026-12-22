@@ -1,0 +1,26 @@
+{
+ "SYNTHETIC": "SYNTHETIC TEST DATA: invented values with the field names and structure of the MLA Statistics API. Not MLA data.",
+ "message": "Data returned",
+ "total number rows": 5,
+ "data": [
+  {
+   "calendar_date": "2001-03-04",
+   "species_id": "Cattle",
+   "indicator_id": 2,
+   "indicator_desc": "National Restocker Yearling Steer Indicator",
+   "indicator_units": "c/kg lwt",
+   "head_count": 0.0,
+   "indicator_value": 130.0
+  },
+  {
+   "calendar_date": "2001-03-05",
+   "species_id": "Cattle",
+   "indicator_id": 2,
+   "indicator_desc": "National Restocker Yearling Steer Indicator",
+   "indicator_units": "c/kg lwt",
+   "head_count": 250.0,
+   "indicator_value": 140.0
+  }
+ ],
+ "Disclaimer": "Synthetic fixture. Not an MLA response."
+}

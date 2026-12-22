@@ -1,0 +1,43 @@
+{
+ "SYNTHETIC": "SYNTHETIC TEST DATA: invented values with the field names and structure of the MLA Statistics API. Not MLA data.",
+ "message": "Data returned",
+ "data": [
+  {
+   "indicator_id": 0,
+   "indicator_desc": "Eastern Young Cattle Indicator",
+   "species_id": "Cattle",
+   "indicator_units": "c/kg cwt"
+  },
+  {
+   "indicator_id": 2,
+   "indicator_desc": "National Restocker Yearling Steer Indicator",
+   "species_id": "Cattle",
+   "indicator_units": "c/kg lwt"
+  },
+  {
+   "indicator_id": 3,
+   "indicator_desc": "National Feeder Steer Indicator",
+   "species_id": "Cattle",
+   "indicator_units": "c/kg lwt"
+  },
+  {
+   "indicator_id": 12,
+   "indicator_desc": "National Restocker Yearling Heifer Indicator",
+   "species_id": "Cattle",
+   "indicator_units": "c/kg lwt"
+  },
+  {
+   "indicator_id": 13,
+   "indicator_desc": "National Processor Cow Indicator",
+   "species_id": "Cattle",
+   "indicator_units": "c/kg lwt"
+  },
+  {
+   "indicator_id": 14,
+   "indicator_desc": "National Young Cattle Indicator",
+   "species_id": "Cattle",
+   "indicator_units": "c/kg lwt"
+  }
+ ],
+ "Disclaimer": "Synthetic fixture. Not an MLA response."
+}

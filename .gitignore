@@ -21,3 +21,7 @@ excel_practice_zh.md
 # Power BI Desktop local files for the .pbip project
 powerbi/**/.pbi/localSettings.json
 powerbi/**/.pbi/cache.abf
+
+# Downloaded source data (MLA terms allow personal use only) and local MLA outputs
+data/raw/
+data/local/

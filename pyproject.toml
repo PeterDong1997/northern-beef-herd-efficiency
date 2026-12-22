@@ -12,6 +12,7 @@ dependencies = ["pandas", "openpyxl", "duckdb>=1.0"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
+ingest = ["certifi"]   # CA bundle for the ingest commands on Python builds without system certificates
 
 [tool.setuptools.packages.find]
 where = ["src"]
