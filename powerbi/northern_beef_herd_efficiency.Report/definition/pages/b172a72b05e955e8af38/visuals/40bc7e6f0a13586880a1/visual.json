@@ -43,7 +43,22 @@
               },
               "queryRef": "v_barkly_benchmark.survey_value",
               "nativeQueryRef": "survey_value",
-              "displayName": "Survey (NT Barkly Tablelands)"
+              "displayName": "Survey (NT Barkly Tablelands, nominal)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_barkly_benchmark"
+                    }
+                  },
+                  "Property": "survey_value_real"
+                }
+              },
+              "queryRef": "v_barkly_benchmark.survey_value_real",
+              "nativeQueryRef": "survey_value_real",
+              "displayName": "Survey (dollars of latest full CPI year)"
             },
             {
               "field": {

@@ -720,7 +720,8 @@ def pages():
     p.slicer("measure", (20, 610, 930, 60), C("v_barkly_benchmark", "measure"), measure)
     p.add("barkly", "tableEx", (20, 680, 1880, 280),
           roles={"Values": [(C("v_barkly_benchmark", "year"), "Year"),
-                            (C("v_barkly_benchmark", "survey_value"), "Survey (NT Barkly Tablelands)"),
+                            (C("v_barkly_benchmark", "survey_value"), "Survey (NT Barkly Tablelands, nominal)"),
+                            (C("v_barkly_benchmark", "survey_value_real"), "Survey (dollars of latest full CPI year)"),
                             (C("v_barkly_benchmark", "rse_pct"), "RSE (%, worst component)"),
                             (C("v_barkly_benchmark", "rse_flag"), "Reliability"),
                             (C("v_barkly_benchmark", "sample_size"), "Farms in sample"),

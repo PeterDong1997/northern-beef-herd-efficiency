@@ -11,6 +11,8 @@ Steady-state herd model plus enteric methane for a representative northern breed
 5. Report deltas between scenarios, not absolute profit.
 6. No MLA data, raw or summarised, and no figure derived from it, in anything committed (MLA terms: personal use). MLA tables, marts and results stay local and gitignored. ABARES and ABS CPI data (CC BY 4.0) may be committed with attribution.
 
+7. **.pbix and screenshots:** `powerbi/northern_beef_herd_efficiency.pbix` is tracked, and a refresh with local MLA marts embeds MLA data in it. Any .pbix or screenshot to be committed must come from a fresh clone with no `data/marts/v_price_*.csv`, and the two price visuals must be empty.
+
 ## Commands
 
 ```bash

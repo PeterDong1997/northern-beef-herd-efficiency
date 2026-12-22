@@ -279,22 +279,22 @@ No model parameter or result changed because of these checks. They are compariso
 
 **Method.** The MLA Statistics API gives daily national indicator prices from 2010 (restocker yearling steer, restocker yearling heifer, processor cow). For each full year the annual mean is calculated two ways: the plain mean of daily values and a head-count-weighted mean, which is the headline because some days trade very few head. The heifer-to-steer and cull cow-to-steer ratios from 2016 are compared with F02 (0.95) and F03 (0.60). For the stress test, the real (CPI-deflated) weighted steer price in each year from 2010, relative to the latest full year, scales the steer price F01 and the bull price F04 together (F02 and F03 follow as ratios, as R05 does), and the 30-year engine is rerun for S3 against S0.
 
-**Result, in words.** Since 2016 the national heifer price has sat below the model's F02 ratio in every year, so F02 looks high for these indicators. The cull cow ratio is above F03 in most years, so F03 looks slightly low. The S3 gain over S0 stays positive at every historical price level since 2010, and it rises and falls with the steer price. These indicators are national saleyard prices, mostly from eastern saleyards, and differ from Barkly live export prices, so they bound the question and do not settle it. The recommendation is to review F02 and F03 against a northern or live export price series before changing them.
+**Result, in words.** The ratios were checked locally against F02 and F03, and both were kept. The national indicators are mostly eastern saleyard prices and differ from Barkly live export prices, so they do not settle the question; F02 and F03 should be reviewed against a northern or live export price series before any change. The S3 gain over S0 stays positive at every historical price level since 2010, and it rises and falls with the steer price.
 
 **Figures are not published here.** MLA's terms allow personal use only, so no MLA data and no figure derived from it is committed. Figures will be added only with MLA's written consent. The tables are rebuilt locally (see [Data access](#data-access)) and appear on the Power BI page "Market and survey check". Source: MLA Statistics API, daily from 2010-01-04. Reproduced courtesy of Meat & Livestock Australia Limited - www.mla.com.au
 
 ### The ABARES Barkly survey beside the model
 
-Source: ABARES Farm Data Portal, regional historical estimates, NT Barkly Tablelands, 2016 to 2025 (real published statistics, CC BY 4.0). Sample: 7 to 10 farms a year. Each survey figure is flagged by its relative standard error (RSE: 25% or less reliable, above 25% to 50% use with caution, above 50% unreliable). A derived figure takes the worst RSE of its components, which is conservative because the survey publishes no covariance. The model columns are modelled data for a representative station at 2026 prices.
+Source: ABARES Farm Data Portal, regional historical estimates, NT Barkly Tablelands, 2016 to 2025 (real published statistics, CC BY 4.0). Sample: 7 to 10 farms a year. Each survey figure is flagged by its relative standard error (RSE: 25% or less reliable, above 25% to 50% use with caution, above 50% unreliable). A derived figure takes the worst RSE of its components, which is conservative because the survey publishes no covariance. The model columns are modelled data for a representative station at 2026 prices. Dollar measures are shown in 2025 dollars (the latest full CPI year, ABS all groups CPI) so they are comparable with the model's prices; the nominal median is beside them.
 
-| Measure | Survey, 2016 to 2025: median (range) | Reliable / use with caution | Model S0 | Model S3 |
-|---|---|---|---|---|
-| Turnoff, sold plus transferred off farm, share of herd at 30 June | 0.46 (0.38 to 1.23) | 5 / 5 years | 0.25 | 0.28 |
-| Turnoff, sold only | 0.16 (0.11 to 0.36) | 5 / 5 years | 0.25 | 0.28 |
-| Beef cattle receipts per head sold (nominal $) | 1,292 (1,134 to 1,835) | 5 / 5 years | 1,236 | 1,234 |
-| Total cash costs per head of herd (nominal $; model: direct costs only) | 372 (249 to 474) | 6 / 4 years | 75 | 74 |
+| Measure | Survey, 2016 to 2025: median (range) | Nominal median | Reliable / use with caution | Model S0 | Model S3 |
+|---|---|---|---|---|---|
+| Turnoff, sold plus transferred off farm, share of herd at 30 June | 0.46 (0.38 to 1.23) | 0.46 | 5 / 5 years | 0.25 | 0.28 |
+| Turnoff, sold only | 0.16 (0.11 to 0.36) | 0.16 | 5 / 5 years | 0.25 | 0.28 |
+| Beef cattle receipts per head sold (2025 $) | 1,561 (1,177 to 2,055) | 1,292 | 5 / 5 years | 1,236 | 1,234 |
+| Total cash costs per head of herd (2025 $; model: direct costs only) | 399 (325 to 587) | 372 | 6 / 4 years | 75 | 74 |
 
-**What it shows.** Receipts per head sold are of the same order as the model's, which is a plausibility check on the price and weight inputs. **What it does not show.** The model's turnoff sits between the survey's sold-only and sold-plus-transferred figures, and the survey year-to-year swings (for example 2019, a drought year with turnoff above 1) are not in a steady-state model. Cost scopes differ: ABARES total cash costs include labour, fuel, repairs and interest, while the model's direct costs do not, so the cost gap says nothing about the model's error, and gross margin is not farm profit. The survey is a regional mean over a handful of farms, not the representative station, and it does not test the S3 gain.
+**What it shows.** Receipts per head sold are the same order of magnitude in the survey and the model. The model's $1,236 sits 21% below the real survey median of $1,561, so its revenue per head looks conservative. That is a plausibility check on the price and weight inputs, not a calibration. **What it does not show.** The model's turnoff sits between the survey's sold-only and sold-plus-transferred figures, and the survey year-to-year swings (for example 2019, a drought year with turnoff above 1) are not in a steady-state model. Cost scopes differ: ABARES total cash costs include labour, fuel, repairs and interest, while the model's direct costs do not, so the cost gap says nothing about the model's error, and gross margin is not farm profit. The survey is a regional mean over a handful of farms, not the representative station, and it does not test the S3 gain.
 
 ## Sensitivity
 
