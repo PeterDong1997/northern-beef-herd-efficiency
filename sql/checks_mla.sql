@@ -19,12 +19,12 @@ SELECT d.date, i.indicator_id, f.indicator_value, f.head_count
 FROM fact_price_daily f JOIN dim_date d USING (date_key) JOIN dim_price_indicator i USING (indicator_key)
 WHERE f.indicator_value NOT BETWEEN 20 AND 3000 OR f.head_count < 0;
 
--- check: no gap of more than 10 days between consecutive dates for any indicator (the Christmas to New Year
--- close is 8 days)
+-- check: no gap of more than 14 days between consecutive dates for any indicator (the Christmas to New Year
+-- close is up to 12 days)
 SELECT indicator_id, prev_date, date, date - prev_date AS gap_days
 FROM (SELECT i.indicator_id, d.date, lag(d.date) OVER (PARTITION BY i.indicator_id ORDER BY d.date) AS prev_date
       FROM fact_price_daily f JOIN dim_date d USING (date_key) JOIN dim_price_indicator i USING (indicator_key))
-WHERE date - prev_date > 10;
+WHERE date - prev_date > 14;
 
 -- check: every indicator reaches the same latest date as indicator 2 within 7 days
 SELECT i.indicator_id, max(d.date) AS latest

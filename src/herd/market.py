@@ -24,7 +24,7 @@ STRESS_SCALED = ("p_steer", "bull_price")   # P07 F01 and F04 scale together, as
 RSE_RELIABLE = 25                # P11 survey RSE up to this is "reliable" (%, data quality setting)
 RSE_CAUTION = 50                 # P11 above this is "unreliable"; between the two is "use with caution"
 BARKLY_REGION = "NT Barkly Tablelands"   # P13 the ABARES region compared with the model
-DQ_MAX_GAP_DAYS = 10             # P12 longest gap between published dates for one indicator (data quality setting)
+DQ_MAX_GAP_DAYS = 14             # P12 longest gap between published dates for one indicator (data quality setting)
 DQ_PRICE_RANGE = (20, 3000)      # P12 plausible indicator values, c/kg (data quality setting)
 
 

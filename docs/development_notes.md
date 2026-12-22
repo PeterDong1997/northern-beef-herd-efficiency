@@ -16,6 +16,7 @@ All figures are modelled data for a representative Barkly breeding station, not 
 | Katherine steers | Version 1.5: Y09, J13 | Katherine steer sales split into two age groups. |
 | Emissions basis | No register change | Headline emissions intensity, carbon value and sensitivity moved from enteric methane only to all on-farm sources (18 December 2026). |
 | Warehouse and CI | No register change (22 December 2026) | Stage 4. The processed CSVs load into a DuckDB star schema (`src/herd/warehouse.py`, SQL in `sql/`), SQL views are exported to `data/marts/`, and the Power BI project reads those marts. A GitHub Actions workflow runs the tests and checks that the committed CSVs match a fresh export. No model number changed: every mart equals the CSV it replaces. |
+| Market and survey checks | Version 1.6: P01 to P13 (22 December 2026) | No model parameter changed. Ingest commands for MLA, ABARES and ABS data, ABARES and CPI tables and a Barkly benchmark view in the warehouse, local-only MLA price tables, ratio comparison and a price stress test, and a seventh Power BI page. |
 
 ## Changes that moved a result
 
@@ -23,6 +24,19 @@ All figures are modelled data for a representative Barkly breeding station, not 
 - **Katherine steers in two age groups (J13, version 1.5).** Earlier versions sold every steer at the oldest age, which put the fix-phosphorus case 44% above the published value. With the report's split it is 32% above, and steers sold match the published 903 and 1,209 a year to within one head.
 - **Northern Forest set to cull no empty cows.** At median Northern Forest performance the herd cannot replace its own heifers when half of empties are culled (P2). The NF weaning rate moved from 47% to 48.2%.
 - **Headline emissions on all on-farm sources (18 Dec 2026).** The first version reported enteric methane only: S0 15.4 and S3 13.4 kg CO2e per kg liveweight, about 12,700 t CO2e a year on the illustrative intensity basis, worth about $0.48 million at $37.75. On all on-farm sources the figures are 16.2 and 14.1, about 13,400 t CO2e and $0.51 million. The 13% reduction and the sensitivity range (12.8% to 13.4%) did not change. `fact_carbon.csv` gained an `emissions_scope` column; `fact_scenario.csv` now gives all-source `t_co2e` and intensity, with the enteric-only values in two new columns at the end; `fact_waterfall.csv` splits the all-source intensity. The workbook's Summary, Scenarios and Stress test sheets read emissions from its Emissions sheet, which now also covers the four stress cases. The Power BI chart and card titles say all on-farm sources.
+
+## Market data and survey comparison (22 December 2026)
+
+Naming: the register's P01 to P13 are inputs for these checks. The P1 to P7 in the problems table below are numbered findings, a separate list.
+
+- **MLA terms.** The MLA Market Reports, Data and Information Terms of Use limit the data to personal use and need MLA's written consent to publish it or information in it. The decision is the conservative one: no MLA data, raw or summarised, and no MLA-derived figure in the README, docs or committed marts. The tables, views and stress test are built locally (gitignored) and skipped, with a message, when raw data is absent. MLA test fixtures are synthetic. The README describes the method and a qualitative result.
+- **Annual mean.** Both the plain daily mean and the head-count-weighted mean are reported. The weighted mean is the headline and drives the stress test. The series has a row for most calendar days, and some days trade very few head at odd prices, which distorts a plain mean (P04). Low-volume days are counted in `v_price_annual`.
+- **Survey RSE.** Each derived figure takes the worst RSE of its components (P10). This is conservative: the survey gives no covariance between components.
+- **ABARES.** All required variables exist for the Barkly in every year from 1992 with an RSE. Blanks in the Barkly rows are in other variables only. The file gives a negative RSE for a negative estimate, so flags use the absolute value.
+- **ABS CPI.** The all groups index (ABS,CPI,2.0.0, key 1.10001.10.50.Q) is flagged `NonProductionDataflow` by the ABS API. Only ratios between years are used. `herd.ingest_abs` stops with a clear message if the key or the response layout changes.
+- **ABARES saleyard series.** The ABARES December quarter 2025 statistical tables hold no annual saleyard indicator series such as the EYCI. Table 6 gives a gross unit value for cattle and calves slaughtered (c/kg, financial years), which is not a saleyard price, and the "Saleyard cattle" row in the commodity tables covers three years and is an average of two MLA indicators. It has not been used.
+- **Attribution.** ABARES and ABS wording is in `data/external/README.md` and the README Data access section.
+- **Python certificates.** Some Python builds lack a CA bundle, so the ingest commands use `certifi` when the `ingest` extra is installed. Verification is never turned off.
 
 ## Warehouse design notes (stage 4)
 
@@ -37,7 +51,7 @@ Choices that are not obvious from the SQL.
 
 ## Known gaps in the outputs
 
-- **Power BI:** the six-page project (`powerbi/northern_beef_herd_efficiency.pbip`) is written by `src/herd/powerbi.py` without Power BI Desktop. Its files are checked by tests, but the queries and measures have only run once it is refreshed in Desktop. The earlier three-page `.pbix` stays in the folder until the project is saved over it.
+- **Power BI:** the seven-page project (`powerbi/northern_beef_herd_efficiency.pbip`) is written by `src/herd/powerbi.py` without Power BI Desktop. Its files are checked by tests, but the queries and measures have only run once it is refreshed in Desktop. The earlier three-page `.pbix` stays in the folder until the project is saved over it.
 - **Power BI reads the marts:** the project now loads `data/marts/v_*.csv` (changed in stage 4). The marts are tested against the old CSVs, but the project has not been refreshed in Power BI Desktop since the change.
 
 ## Problems found and how they were handled

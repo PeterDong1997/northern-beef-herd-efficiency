@@ -9,6 +9,7 @@ Steady-state herd model plus enteric methane for a representative northern breed
 3. No employer names (or their brands or property names) anywhere outside `private/`. This includes code, docs, data, file names and commit messages.
 4. Use Australian English.
 5. Report deltas between scenarios, not absolute profit.
+6. No MLA data, raw or summarised, and no figure derived from it, in anything committed (MLA terms: personal use). MLA tables, marts and results stay local and gitignored. ABARES and ABS CPI data (CC BY 4.0) may be committed with attribution.
 
 ## Commands
 
@@ -19,16 +20,22 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/python -m herd.warehouse # rebuilds data/warehouse/herd.duckdb and data/marts/*.csv from data/processed
 .venv/bin/python -m herd.powerbi   # rewrites the Power BI project (only after a column change)
 .venv/bin/python -m herd.sens     # one-at-a-time sensitivity, console only
+.venv/bin/python -m herd.ingest_abares  # ABARES regional survey subset -> data/external/ (network, CC BY 4.0)
+.venv/bin/python -m herd.ingest_abs     # ABS all groups CPI -> data/external/ (network, CC BY 4.0)
+.venv/bin/python -m herd.ingest_mla     # MLA price indicators -> data/raw/mla/ (network, local only, personal use)
+.venv/bin/python -m herd.market         # prints the local MLA comparison from the warehouse (not for publication)
 ```
 
 ## Layout
 
-- `src/herd/` model, CSV export, sensitivity, DuckDB warehouse (`warehouse.py`)
+- `src/herd/` model, CSV export, sensitivity, DuckDB warehouse (`warehouse.py`), ingest commands (`ingest_*.py`), market and survey checks (`market.py`)
 - `data/processed/` generated CSVs (do not edit by hand)
 - `data/marts/` reporting views exported by the warehouse; Power BI reads these (do not edit by hand)
 - `data/warehouse/` DuckDB file, rebuilt from source and not committed
-- `sql/` star schema, load, views and data checks
+- `data/external/` public survey and CPI data (ABARES, ABS; committed, real statistics, not modelled)
+- `data/raw/` downloaded source files (gitignored); `data/local/` local MLA outputs (gitignored)
+- `sql/` star schema, load, views and data checks; `*_mla.sql` files build the local-only MLA tables
 - `docs/` assumptions register and model development notes
-- `tests/` pytest
+- `tests/` pytest; `tests/fixtures/` recorded ABARES and ABS rows (real) and synthetic MLA files; no network calls in tests or CI
 - `powerbi/` dashboard
 - `private/` never committed

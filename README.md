@@ -271,6 +271,31 @@ The engine was also run on the Katherine region starting herd in Chudleigh, Oxle
 
 All twelve have the same sign, and the rank correlation is 0.98. The phosphorus case is 32% high. The engine splits steer sales into the report's two age groups (J13) and sells 902 and 1,209 steers a year against the published 903 and 1,209. The peak deficit is within 2% of the published figure, but payback comes in year 3 rather than year 2, because cumulative cash is still about $5,000 short at the end of year 2. The rest of the gap is not explained by the report: in the engine, lower deaths give about half of the yearly benefit, while the report says about a third (p.127), and the report does not give the case's year-by-year cash flow to compare. Female deaths run $8,000 to $12,000 a year high and gradual bull replacement 16% low. The direction and order of the cases are what the Barkly results rely on, not the exact amounts.
 
+## Checking the model against market prices and farm survey data
+
+No model parameter or result changed because of these checks. They are comparisons, and they are reported as changes from S0.
+
+### Price ratios and price stress (MLA data, local only)
+
+**Method.** The MLA Statistics API gives daily national indicator prices from 2010 (restocker yearling steer, restocker yearling heifer, processor cow). For each full year the annual mean is calculated two ways: the plain mean of daily values and a head-count-weighted mean, which is the headline because some days trade very few head. The heifer-to-steer and cull cow-to-steer ratios from 2016 are compared with F02 (0.95) and F03 (0.60). For the stress test, the real (CPI-deflated) weighted steer price in each year from 2010, relative to the latest full year, scales the steer price F01 and the bull price F04 together (F02 and F03 follow as ratios, as R05 does), and the 30-year engine is rerun for S3 against S0.
+
+**Result, in words.** Since 2016 the national heifer price has sat below the model's F02 ratio in every year, so F02 looks high for these indicators. The cull cow ratio is above F03 in most years, so F03 looks slightly low. The S3 gain over S0 stays positive at every historical price level since 2010, and it rises and falls with the steer price. These indicators are national saleyard prices, mostly from eastern saleyards, and differ from Barkly live export prices, so they bound the question and do not settle it. The recommendation is to review F02 and F03 against a northern or live export price series before changing them.
+
+**Figures are not published here.** MLA's terms allow personal use only, so no MLA data and no figure derived from it is committed. Figures will be added only with MLA's written consent. The tables are rebuilt locally (see [Data access](#data-access)) and appear on the Power BI page "Market and survey check". Source: MLA Statistics API, daily from 2010-01-04. Reproduced courtesy of Meat & Livestock Australia Limited - www.mla.com.au
+
+### The ABARES Barkly survey beside the model
+
+Source: ABARES Farm Data Portal, regional historical estimates, NT Barkly Tablelands, 2016 to 2025 (real published statistics, CC BY 4.0). Sample: 7 to 10 farms a year. Each survey figure is flagged by its relative standard error (RSE: 25% or less reliable, above 25% to 50% use with caution, above 50% unreliable). A derived figure takes the worst RSE of its components, which is conservative because the survey publishes no covariance. The model columns are modelled data for a representative station at 2026 prices.
+
+| Measure | Survey, 2016 to 2025: median (range) | Reliable / use with caution | Model S0 | Model S3 |
+|---|---|---|---|---|
+| Turnoff, sold plus transferred off farm, share of herd at 30 June | 0.46 (0.38 to 1.23) | 5 / 5 years | 0.25 | 0.28 |
+| Turnoff, sold only | 0.16 (0.11 to 0.36) | 5 / 5 years | 0.25 | 0.28 |
+| Beef cattle receipts per head sold (nominal $) | 1,292 (1,134 to 1,835) | 5 / 5 years | 1,236 | 1,234 |
+| Total cash costs per head of herd (nominal $; model: direct costs only) | 372 (249 to 474) | 6 / 4 years | 75 | 74 |
+
+**What it shows.** Receipts per head sold are of the same order as the model's, which is a plausibility check on the price and weight inputs. **What it does not show.** The model's turnoff sits between the survey's sold-only and sold-plus-transferred figures, and the survey year-to-year swings (for example 2019, a drought year with turnoff above 1) are not in a steady-state model. Cost scopes differ: ABARES total cash costs include labour, fuel, repairs and interest, while the model's direct costs do not, so the cost gap says nothing about the model's error, and gross margin is not farm profit. The survey is a regional mean over a handful of farms, not the representative station, and it does not test the S3 gain.
+
 ## Sensitivity
 
 Steer price, cull cow price, direct cost, young stock mortality, cull age, steer sale weight and bull ratio (3% vs 4%) were each varied one at a time. Comparing S3 with S0:
@@ -332,25 +357,54 @@ The parts that do not depend on cattle can be reused: the cohort engine (`dynami
 - **Sheep (wool or meat):** dry sheep equivalents (DSE) instead of AE, the DCCEEW sheep methane equations, marking and weaning rates instead of pregnancy and calf loss, and wool income by age.
 - **Aquaculture (prawns, barramundi):** a crop or batch replaces the breeding cow, survival and feed conversion ratio replace reproduction, and the emissions boundary shifts from enteric methane to feed and pond energy. Pond area or biomass replaces AE as the capacity limit.
 
+## Data access
+
+The model's own outputs are modelled data. The checks against markets and surveys use three outside sources, each with different terms.
+
+| Source | Licence or terms | Committed here | Not committed |
+|---|---|---|---|
+| Model outputs (`data/processed/`, `data/marts/`) | This project | Yes. Modelled data for a representative station | |
+| ABARES Farm Data Portal, regional historical estimates | CC BY 4.0 ([agriculture.gov.au/copyright](https://www.agriculture.gov.au/copyright)) | `data/external/abares_regional_nt_qld.csv`: the 12 NT and Queensland regions and ten variables, 1990 to 2025, and `tests/fixtures/abares_sample.csv` (25 real rows) | The full file, which is downloaded to `data/raw/abares/` |
+| ABS Consumer Price Index, all groups, quarterly | CC BY 4.0 ([abs.gov.au](https://www.abs.gov.au/website-privacy-copyright-and-disclaimer)) | `data/external/abs_cpi_all_groups_quarterly.csv` and six quarters in `tests/fixtures/` | |
+| MLA Statistics API, national cattle indicators | MLA's Market Reports, Data and Information Terms of Use: personal use only; publishing or passing on the data or information in it needs MLA's written consent | **Nothing.** No raw data, no summary, no figure derived from it. The MLA test fixtures are synthetic | Raw responses (`data/raw/mla/`), the local tables and marts (`v_price_annual.csv`, `v_price_stress.csv`) and every result built from them are gitignored |
+
+Attribution. ABARES: "Source: ABARES Farm Data Portal, regional historical estimates, Department of Agriculture, Fisheries and Forestry, licensed CC BY 4.0. Subset and calculations by this project." ABS: "Source: Australian Bureau of Statistics, Consumer Price Index, Australia, CC BY 4.0. Annual means and ratios calculated by this project." MLA: "Reproduced courtesy of Meat & Livestock Australia Limited - www.mla.com.au" appears wherever the Power BI page or a local output would show MLA-based figures. This project is not endorsed by ABARES, the ABS or MLA.
+
+**What a fresh clone does.** Every committed table and test works without MLA data. The warehouse build prints "MLA tables skipped" and leaves out the MLA tables and views, the tests use synthetic MLA data, and CI never calls MLA, ABARES or the ABS. The two MLA visuals on the Power BI page stay empty, and a text box says why.
+
+**How to rebuild the MLA tables with your own access.** You need to be entitled to use the data under MLA's terms for your own purposes.
+
+```bash
+.venv/bin/pip install -e '.[dev,ingest]'   # the ingest extra installs a certificate bundle for Python builds that lack one
+.venv/bin/python -m herd.ingest_mla         # one calendar year per request window from 2010, about 1 second between calls: expect over an hour
+.venv/bin/python -m herd.warehouse          # builds dim_date, dim_price_indicator, fact_price_daily, fact_price_stress and the two local views
+.venv/bin/python -m herd.market             # prints the ratio and price stress tables from the warehouse (local output, not for publication)
+```
+
+Then refresh the Power BI project. Figures from MLA data will be added to this README only with MLA's written consent.
+
 ## Data pipeline
 
-All data is modelled for a representative enterprise, not observed from any real business. The model writes CSVs, a DuckDB star schema holds them, SQL views shape the reporting tables, and Power BI reads the exported views.
+The model's data is modelled for a representative enterprise, not observed from any real business. Two public data sources (ABARES farm survey estimates and the ABS CPI) and, locally only, MLA price indicators are used to check it; they are real published statistics and are labelled as such. The model writes CSVs, a DuckDB star schema holds them, SQL views shape the reporting tables, and Power BI reads the exported views.
 
 ```
-Python model (src/herd)
-   |  python -m herd.export
+Python model (src/herd)                  Public data (real statistics, not modelled)
+   |  python -m herd.export                 ABARES Farm Data Portal (CC BY 4.0)  --python -m herd.ingest_abares-->  data/external/  (committed)
+   v                                        ABS CPI, all groups (CC BY 4.0)      --python -m herd.ingest_abs------->  data/external/  (committed)
+data/processed/*.csv                        MLA price indicators (personal use)  --python -m herd.ingest_mla------->  data/raw/mla/   (local only, gitignored)
+   |  python -m herd.warehouse                                                    |
+   v                                                                              v
+data/warehouse/herd.duckdb    star schema (not committed): modelled facts, the ABARES and CPI tables, and, only if raw MLA
+   |                          data is present, the MLA price tables (sql/schema.sql, load.sql, *_mla.sql)
+   |  sql/views.sql, views_mla.sql
    v
-data/processed/*.csv          modelled CSVs, one file per table
-   |  python -m herd.warehouse
-   v
-data/warehouse/herd.duckdb    star schema (not committed): 7 dimensions, 1 bridge table and 15 facts, built by sql/schema.sql and sql/load.sql
-   |  sql/views.sql
-   v
-SQL views  ->  data/marts/*.csv    17 reporting views, committed
+SQL views  ->  data/marts/*.csv    18 committed reporting views; v_price_annual.csv and v_price_stress.csv are built from
+   |                               MLA data only when present, and gitignored
    |  python -m herd.powerbi
    v
 Power BI project (powerbi/)   reads data/marts
 ```
+
 
 The star schema has dimensions for scenario, intervention, animal class, emission source, GWP set, year and the assumptions register (one row per register ID, with a simplified status), and facts that hold keys rather than names. Five fact tables have no dimension keys because the source has none to give: `fact_sensitivity`, `fact_carbon` and `fact_waterfall` carry no scenario or intervention, and the two validation tables (`fact_intervention_validation`, `fact_dynamic_reproduction`) are keyed by published case names that do not match the intervention names. Two views are new: `v_register_status` (register rows by section and status) and `v_intervention_quadrant` (annualised NPV against annualised avoided t CO2e, labelled by sign alone, with no threshold).
 
@@ -373,11 +427,12 @@ The CI workflow ([tests.yml](.github/workflows/tests.yml)) runs the tests on eve
 
 ```
 src/herd/        model, emissions, economics, year-by-year engine, interventions, benchmarks, CSV export, sensitivity,
-                 DuckDB warehouse
+                 DuckDB warehouse, ingest commands (MLA, ABARES, ABS), market and survey checks
 scripts/         synthetic muster record generator
 tests/           pytest checks
 data/processed/  generated CSVs of modelled data
 data/marts/      reporting views exported from the DuckDB warehouse (Power BI reads these)
+data/external/   public ABARES survey subset and ABS CPI (real statistics, CC BY 4.0, committed)
 sql/             star schema, load, views and data checks (SQL)
 data/synthetic/  synthetic muster records
 docs/            decision memo, operations calendar, data capture plan,
@@ -385,6 +440,8 @@ docs/            decision memo, operations calendar, data capture plan,
 powerbi/         Power BI dashboard (project built by src/herd/powerbi.py)
 model/           Excel workbook (built by src/herd/workbook.py)
 ```
+
+`data/raw/` (downloads) and `data/local/` are gitignored and hold nothing that may be committed.
 
 Requires Python 3.10 or later. The workbook tests recalculate the file with LibreOffice (`soffice`) and are skipped, with a message, if it is not installed (`brew install --cask libreoffice` on macOS).
 
@@ -403,7 +460,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/python -m herd.workbook                    # rebuilds model/herd_efficiency_model.xlsx
 ```
 
-Then open `powerbi/northern_beef_herd_efficiency.pbip` in Power BI Desktop, set the **DataFolder** parameter to your `data/marts` folder and select **Refresh**. The six pages follow the order of this README. [`powerbi/README.md`](powerbi/README.md) gives the steps and the figures each page should show.
+Then open `powerbi/northern_beef_herd_efficiency.pbip` in Power BI Desktop, set the **DataFolder** parameter to your `data/marts` folder and select **Refresh**. The seven pages follow the order of this README, with the market and survey check last. [`powerbi/README.md`](powerbi/README.md) gives the steps and the figures each page should show.
 
 ## How this was built
 

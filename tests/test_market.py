@@ -210,11 +210,11 @@ def test_mla_gap_check_catches_a_missing_fortnight(tmp_path):
     write_synthetic_raw(raw)
     path = raw / "indicator_12_2011.json"
     doc = json.loads(path.read_text())
-    doc["data"] = [r for r in doc["data"] if not "2011-05-01" <= r["calendar_date"] <= "2011-05-20"]
+    doc["data"] = [r for r in doc["data"] if not "2011-05-01" <= r["calendar_date"] <= "2011-05-25"]
     path.write_text(json.dumps(doc))
     con = wh.build(db=tmp_path / "h.duckdb", marts=tmp_path / "m", mla_raw=raw)
     checks = wh.split_sql((wh.SQL / "checks_mla.sql").read_text())
-    q = next(v for k, v in checks.items() if k.startswith("no gap of more than 10 days"))
+    q = next(v for k, v in checks.items() if k.startswith("no gap of more than 14 days"))
     assert len(con.execute(q).df()) == 1
     con.close()
 
