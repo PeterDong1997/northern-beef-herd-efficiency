@@ -1,0 +1,216 @@
+table v_price_annual
+	lineageTag: 8901e18f-fbf1-5fe8-a79c-03b2c5d47e05
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: dc038149-d715-5a6f-994b-8d9cba42206b
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_year
+		dataType: boolean
+		lineageTag: bb4ac011-dec1-568a-be72-6931f0788605
+		summarizeBy: none
+		sourceColumn: full_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column steer_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 1081f72b-8e10-58f3-a3c5-e7fd1517aced
+		summarizeBy: none
+		sourceColumn: steer_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column heifer_days
+		dataType: int64
+		formatString: 0
+		lineageTag: d6348562-0d69-5466-8942-23cda74add14
+		summarizeBy: none
+		sourceColumn: heifer_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column cow_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 8aa6f490-576d-5593-9160-e59e21251dd3
+		summarizeBy: none
+		sourceColumn: cow_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column low_volume_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b115762-a78f-5ae5-9976-17e762154a0c
+		summarizeBy: none
+		sourceColumn: low_volume_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column steer_plain
+		dataType: double
+		lineageTag: 50a349eb-0d7d-53ba-8789-cf197d628e11
+		summarizeBy: none
+		sourceColumn: steer_plain
+
+		annotation SummarizationSetBy = Automatic
+
+	column heifer_plain
+		dataType: double
+		lineageTag: dbb6637c-298a-50fd-9554-4a17bfe72b90
+		summarizeBy: none
+		sourceColumn: heifer_plain
+
+		annotation SummarizationSetBy = Automatic
+
+	column cow_plain
+		dataType: double
+		lineageTag: 21169a2b-492d-563d-b9da-5433ba7c9e13
+		summarizeBy: none
+		sourceColumn: cow_plain
+
+		annotation SummarizationSetBy = Automatic
+
+	column steer_weighted
+		dataType: double
+		lineageTag: 130b2cad-c3eb-53cd-9c43-789b4872efb9
+		summarizeBy: none
+		sourceColumn: steer_weighted
+
+		annotation SummarizationSetBy = Automatic
+
+	column heifer_weighted
+		dataType: double
+		lineageTag: ec6b3096-0ab9-526b-a55d-a1eeb56bfdda
+		summarizeBy: none
+		sourceColumn: heifer_weighted
+
+		annotation SummarizationSetBy = Automatic
+
+	column cow_weighted
+		dataType: double
+		lineageTag: 563b9a30-993b-566c-aae1-bcf5a59bbba4
+		summarizeBy: none
+		sourceColumn: cow_weighted
+
+		annotation SummarizationSetBy = Automatic
+
+	column heifer_over_steer_plain
+		dataType: double
+		formatString: 0.000
+		lineageTag: c73cf941-6fb6-58da-89c0-394e2b8ed134
+		summarizeBy: none
+		sourceColumn: heifer_over_steer_plain
+
+		annotation SummarizationSetBy = Automatic
+
+	column heifer_over_steer_weighted
+		dataType: double
+		formatString: 0.000
+		lineageTag: a2e7b428-265a-5b48-b339-a1bbf9ee7d4c
+		summarizeBy: none
+		sourceColumn: heifer_over_steer_weighted
+
+		annotation SummarizationSetBy = Automatic
+
+	column cow_over_steer_plain
+		dataType: double
+		formatString: 0.000
+		lineageTag: e7dff5d8-0e26-53b1-a648-098eb6574b78
+		summarizeBy: none
+		sourceColumn: cow_over_steer_plain
+
+		annotation SummarizationSetBy = Automatic
+
+	column cow_over_steer_weighted
+		dataType: double
+		formatString: 0.000
+		lineageTag: b9e5817c-db75-542b-8647-1fdb8b5ed405
+		summarizeBy: none
+		sourceColumn: cow_over_steer_weighted
+
+		annotation SummarizationSetBy = Automatic
+
+	column f02
+		dataType: double
+		formatString: 0.000
+		lineageTag: 98543a9e-fded-5d70-ab73-2e0aae1eeae9
+		summarizeBy: none
+		sourceColumn: f02
+
+		annotation SummarizationSetBy = Automatic
+
+	column f03
+		dataType: double
+		formatString: 0.000
+		lineageTag: b7212945-8910-5dbd-9137-86bc8fe46bd8
+		summarizeBy: none
+		sourceColumn: f03
+
+		annotation SummarizationSetBy = Automatic
+
+	column heifer_weighted_minus_f02
+		dataType: double
+		formatString: 0.000
+		lineageTag: 594693a5-9a15-5ed7-850d-bc4e7db767ba
+		summarizeBy: none
+		sourceColumn: heifer_weighted_minus_f02
+
+		annotation SummarizationSetBy = Automatic
+
+	column cow_weighted_minus_f03
+		dataType: double
+		formatString: 0.000
+		lineageTag: 6c56d5cc-58c9-5f9c-982d-dbeeba46c8d9
+		summarizeBy: none
+		sourceColumn: cow_weighted_minus_f03
+
+		annotation SummarizationSetBy = Automatic
+
+	column cpi_mean
+		dataType: double
+		lineageTag: 8f99602b-f72d-5e09-a6f3-be570d8a5372
+		summarizeBy: none
+		sourceColumn: cpi_mean
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_price_annual = m
+		mode: import
+		source =
+				let
+				    Source = try fnCsv("v_price_annual.csv") otherwise #table(type table [year = Int64.Type, full_year = logical, steer_days = Int64.Type, heifer_days = Int64.Type, cow_days = Int64.Type, low_volume_days = Int64.Type, steer_plain = number, heifer_plain = number, cow_plain = number, steer_weighted = number, heifer_weighted = number, cow_weighted = number, heifer_over_steer_plain = number, heifer_over_steer_weighted = number, cow_over_steer_plain = number, cow_over_steer_weighted = number, f02 = number, f03 = number, heifer_weighted_minus_f02 = number, cow_weighted_minus_f03 = number, cpi_mean = number], {}),
+				    Logical = Table.TransformColumns(Source, {{"full_year", each _ = "True", type logical}}),
+				    Typed = Table.TransformColumnTypes(Logical, {
+				        {"year", Int64.Type},
+				        {"steer_days", Int64.Type},
+				        {"heifer_days", Int64.Type},
+				        {"cow_days", Int64.Type},
+				        {"low_volume_days", Int64.Type},
+				        {"steer_plain", type number},
+				        {"heifer_plain", type number},
+				        {"cow_plain", type number},
+				        {"steer_weighted", type number},
+				        {"heifer_weighted", type number},
+				        {"cow_weighted", type number},
+				        {"heifer_over_steer_plain", type number},
+				        {"heifer_over_steer_weighted", type number},
+				        {"cow_over_steer_plain", type number},
+				        {"cow_over_steer_weighted", type number},
+				        {"f02", type number},
+				        {"f03", type number},
+				        {"heifer_weighted_minus_f02", type number},
+				        {"cow_weighted_minus_f03", type number},
+				        {"cpi_mean", type number}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

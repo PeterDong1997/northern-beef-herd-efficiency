@@ -27,7 +27,27 @@ NS = uuid.UUID("6f1d3c1e-9f6a-4a4e-8d7e-3b9f6b1e2a10")
 TABLES = ["fact_scenario", "fact_waterfall", "fact_interventions", "fact_macc", "fact_dynamic_path",
           "fact_dynamic_appraisal", "fact_intervention_years", "fact_emissions_scope", "fact_emissions_cap",
           "fact_benchmark", "fact_herd_class", "fact_intervention_validation", "fact_dynamic_reproduction",
-          "fact_sensitivity", "fact_carbon", "v_register_status", "v_intervention_quadrant"]
+          "fact_sensitivity", "fact_carbon", "v_register_status", "v_intervention_quadrant", "v_barkly_benchmark",
+          "v_price_annual", "v_price_stress"]
+
+# The two MLA tables are built only from local MLA data (MLA terms: personal use), so their CSVs are absent on a
+# fresh clone. Their columns are fixed here, and their queries fall back to an empty table of the same shape.
+MLA_COLUMNS = {
+    "v_price_annual": [("year", "int64"), ("full_year", "bool"), ("steer_days", "int64"), ("heifer_days", "int64"),
+                       ("cow_days", "int64"), ("low_volume_days", "int64"), ("steer_plain", "float64"),
+                       ("heifer_plain", "float64"), ("cow_plain", "float64"), ("steer_weighted", "float64"),
+                       ("heifer_weighted", "float64"), ("cow_weighted", "float64"),
+                       ("heifer_over_steer_plain", "float64"), ("heifer_over_steer_weighted", "float64"),
+                       ("cow_over_steer_plain", "float64"), ("cow_over_steer_weighted", "float64"),
+                       ("f02", "float64"), ("f03", "float64"), ("heifer_weighted_minus_f02", "float64"),
+                       ("cow_weighted_minus_f03", "float64"), ("cpi_mean", "float64")],
+    "v_price_stress": [("price_year", "int64"), ("steer_weighted_c_per_kg", "float64"), ("cpi_mean", "float64"),
+                       ("real_price_index", "float64"), ("price_factor", "float64"), ("p_steer_model", "float64"),
+                       ("bull_price_model", "float64"), ("s3_annualised_npv", "float64"), ("s3_npv", "float64"),
+                       ("s3_break_even_per_breeder_yr", "float64"), ("s3_annualised_npv_vs_reference", "float64"),
+                       ("gain_positive", "bool")],
+}
+M_FIELD = {"str": "text", "object": "text", "float64": "number", "int64": "Int64.Type", "bool": "logical"}
 
 
 def csv_name(table):
@@ -73,7 +93,7 @@ SORT_BY = {("fact_herd_class", "class_label"): "class_order", ("fact_macc", "int
 # Lookup-style tables: show values as they are in table visuals rather than summing them.
 NO_SUMMARY_TABLES = {"fact_interventions", "fact_intervention_validation", "fact_dynamic_reproduction",
                      "fact_benchmark", "fact_macc", "fact_dynamic_appraisal", "fact_emissions_cap",
-                     "v_intervention_quadrant"}
+                     "v_intervention_quadrant", "v_barkly_benchmark", "v_price_annual", "v_price_stress"}
 MONEY = "\\$#,0"
 COLUMN_FORMATS = {
     **{("fact_interventions", c): MONEY for c in ("annualised_npv", "npv", "peak_deficit", "break_even_per_female_yr", "cost_per_t")},
@@ -83,6 +103,14 @@ COLUMN_FORMATS = {
     ("fact_intervention_validation", "published_annualised_npv"): MONEY,
     **{("fact_dynamic_reproduction", c): MONEY for c in ("model_annualised_npv", "published_annualised_npv", "annualised_gap", "model_npv", "published_npv")},
     ("fact_carbon", "accu_price"): "\\$#,0.00",
+    **{("v_barkly_benchmark", c): "#,0.00" for c in ("survey_value", "survey_value_real", "model_s0", "model_s3",
+                                                     "model_s3_minus_s0")},
+    **{("v_barkly_benchmark", "rse_pct"): "0"},
+    **{("v_price_annual", c): "0.000" for c in ("heifer_over_steer_plain", "heifer_over_steer_weighted", "cow_over_steer_plain",
+                                                 "cow_over_steer_weighted", "f02", "f03", "heifer_weighted_minus_f02",
+                                                 "cow_weighted_minus_f03")},
+    **{("v_price_stress", c): MONEY for c in ("s3_annualised_npv", "s3_npv", "s3_annualised_npv_vs_reference")},
+    ("v_price_stress", "s3_break_even_per_breeder_yr"): "\\$#,0.00",
     ("fact_benchmark", "published"): "0.0", ("fact_benchmark", "model_s0"): "0.0", ("fact_benchmark", "model_s3"): "0.0",
 }
 M_TYPE = {"str": "type text", "object": "type text", "float64": "type number", "int64": "Int64.Type"}
@@ -158,6 +186,8 @@ MEASURES = [
     ("fact_intervention_years", "Intervention cumulative net cash",
      "SUM ( fact_intervention_years[cumulative_with_interest] )", MONEY),
     ("fact_intervention_years", "Intervention net cash change", "SUM ( fact_intervention_years[delta_net_cash] )", MONEY),
+    # Market and survey check (local MLA data)
+    ("v_price_stress", "S3 annualised NPV by price year", "SUM ( v_price_stress[s3_annualised_npv] )", MONEY),
     # Emissions
     ("fact_emissions_scope", "Emissions by source t CO2e", "SUM ( fact_emissions_scope[t_co2e] )", "#,0"),
     ("fact_emissions_scope", "Enteric share",
@@ -199,8 +229,15 @@ def q(name):
     return name if name.replace("_", "").isalnum() and not name[0].isdigit() else "'" + name.replace("'", "''") + "'"
 
 
+def load(name):
+    """The mart a table reads; for the local MLA tables an empty frame with the fixed columns."""
+    if name in MLA_COLUMNS:
+        return pd.DataFrame({c: pd.Series(dtype=t if t != "bool" else "bool") for c, t in MLA_COLUMNS[name]})
+    return pd.read_csv(DATA / csv_name(name))
+
+
 def table_columns(name):
-    df = pd.read_csv(DATA / csv_name(name))
+    df = load(name)
     cols = [(c, TMDL_TYPE[str(df[c].dtype)]) for c in df.columns]
     cols += [(c, t) for c, t, _ in ADDED.get(name, [])]
     return df, cols
@@ -209,7 +246,11 @@ def table_columns(name):
 def m_query(name, df):
     bools = [c for c in df.columns if str(df[c].dtype) == "bool"]
     pairs = ",\n        ".join(f'{{"{c}", {M_TYPE[str(df[c].dtype)]}}}' for c in df.columns if c not in bools)
-    steps = [("Source", f'fnCsv("{csv_name(name)}")')]
+    source = f'fnCsv("{csv_name(name)}")'
+    if name in MLA_COLUMNS:   # a missing local file gives an empty table, so the page shows its note instead of an error
+        shape = ", ".join(f"{c} = {M_FIELD[str(df[c].dtype)]}" for c in df.columns)
+        source = f"try {source} otherwise #table(type table [{shape}], {{}})"
+    steps = [("Source", source)]
     if bools:
         conv = ", ".join(f'{{"{c}", each _ = "True", type logical}}' for c in bools)
         steps.append(("Logical", f"Table.TransformColumns(Source, {{{conv}}})"))
@@ -648,6 +689,52 @@ def pages():
     p.text("note", (20, 970, 1880, 90), [
         "The base S3 gain is $64.67 per AE. On an absolute emissions basis the carbon value is zero, because total emissions "
         "do not fall.", (NOTE, {"fontStyle": "italic"})], size=14)
+    out.append(p)
+
+    # 7. Market and survey check
+    p = Page("market", "Market and survey check")
+    p.title("Market and survey check: the model against market prices and the ABARES farm survey")
+    p.text("mla_note", (20, 95, 1880, 80), [
+        ("The two price visuals (left and top right) need local MLA data. MLA's terms allow personal use only, so no MLA data "
+         "or MLA-derived figure is committed. Rebuild them with your own access: python -m herd.ingest_mla, then "
+         "python -m herd.warehouse (see Data access in the README), then refresh. On a fresh clone they stay empty. "
+         "Reproduced courtesy of Meat & Livestock Australia Limited - www.mla.com.au", {"fontStyle": "italic"}),
+        ("The Barkly survey table below works from the committed ABARES data.", {})], size=13)
+    p.add("stress", "lineChart", (20, 190, 930, 400),
+          roles={"Category": [C("v_price_stress", "price_year")],
+                 "Y": [(M("v_price_stress", "S3 annualised NPV by price year"),
+                        "S3 change in annualised NPV from S0 ($ a year)")]},
+          title="S3 gain at each year's real steer price level, 30-year engine (local MLA data; changes from S0)",
+          sort=(C("v_price_stress", "price_year"), "Ascending"))
+    p.add("ratios", "tableEx", (970, 190, 930, 400),
+          roles={"Values": [(C("v_price_annual", "year"), "Year"),
+                            (C("v_price_annual", "full_year"), "Full year"),
+                            (C("v_price_annual", "heifer_over_steer_weighted"), "Heifer / steer (weighted)"),
+                            (C("v_price_annual", "f02"), "Model F02"),
+                            (C("v_price_annual", "cow_over_steer_weighted"), "Cull cow / steer (weighted)"),
+                            (C("v_price_annual", "f03"), "Model F03"),
+                            (C("v_price_annual", "low_volume_days"), "Low-volume days")]},
+          title="Annual price ratios from MLA national indicators against the model's F02 and F03 (local MLA data)",
+          sort=(C("v_price_annual", "year"), "Ascending"))
+    measure = "Beef cattle receipts per head sold"
+    p.slicer("measure", (20, 610, 930, 60), C("v_barkly_benchmark", "measure"), measure)
+    p.add("barkly", "tableEx", (20, 680, 1880, 280),
+          roles={"Values": [(C("v_barkly_benchmark", "year"), "Year"),
+                            (C("v_barkly_benchmark", "survey_value"), "Survey (NT Barkly Tablelands)"),
+                            (C("v_barkly_benchmark", "rse_pct"), "RSE (%, worst component)"),
+                            (C("v_barkly_benchmark", "rse_flag"), "Reliability"),
+                            (C("v_barkly_benchmark", "sample_size"), "Farms in sample"),
+                            (C("v_barkly_benchmark", "model_s0"), "Model S0"),
+                            (C("v_barkly_benchmark", "model_s3"), "Model S3"),
+                            (C("v_barkly_benchmark", "model_s3_minus_s0"), "Model S3 minus S0")]},
+          title="ABARES Barkly survey beside the model, 2016 to latest (survey: real published statistics; model: modelled data)",
+          sort=(C("v_barkly_benchmark", "year"), "Ascending"))
+    p.text("note", (20, 970, 1880, 90), [
+        "Survey values are per-farm means over a small sample, flagged by relative standard error (25% or less reliable, "
+        "above 25% to 50% use with caution, above 50% unreliable). ABARES total cash costs include labour, fuel, repairs and "
+        "interest; the model's direct costs do not, and gross margin is not farm profit. National saleyard indicators are "
+        "mostly eastern saleyards and differ from Barkly live export prices. Source: ABARES Farm Data Portal, CC BY 4.0.",
+        (NOTE, {"fontStyle": "italic"})], size=13)
     out.append(p)
     return out
 

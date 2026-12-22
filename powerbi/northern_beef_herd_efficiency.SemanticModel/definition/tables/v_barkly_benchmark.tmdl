@@ -1,0 +1,140 @@
+table v_barkly_benchmark
+	lineageTag: a419ed18-92cc-52a3-bbcf-c4203f9e88ee
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: cac81b36-d71b-598d-898e-b95e45a6a098
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column measure_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 90f4e5e0-bd27-57c0-a492-5328b3634f95
+		summarizeBy: none
+		sourceColumn: measure_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column measure
+		dataType: string
+		lineageTag: 56a8b1c8-d592-5508-b461-588ad208ce53
+		summarizeBy: none
+		sourceColumn: measure
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit
+		dataType: string
+		lineageTag: 0ee21962-6028-5d63-9c21-dcd2b7bf0a89
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column survey_value
+		dataType: double
+		formatString: #,0.00
+		lineageTag: cc69e63d-fc03-5ccb-8966-bd8d9f64061b
+		summarizeBy: none
+		sourceColumn: survey_value
+
+		annotation SummarizationSetBy = Automatic
+
+	column survey_value_real
+		dataType: double
+		formatString: #,0.00
+		lineageTag: ee0bf1e6-e5a7-5ecd-933b-d35d1824617f
+		summarizeBy: none
+		sourceColumn: survey_value_real
+
+		annotation SummarizationSetBy = Automatic
+
+	column rse_pct
+		dataType: double
+		formatString: 0
+		lineageTag: b255a396-4559-5686-9c71-737d7aa1d276
+		summarizeBy: none
+		sourceColumn: rse_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column rse_flag
+		dataType: string
+		lineageTag: 28b17eb7-d2ee-58cb-bb90-961a965c55b1
+		summarizeBy: none
+		sourceColumn: rse_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column sample_size
+		dataType: int64
+		formatString: 0
+		lineageTag: 8fbc6b65-1d6d-5b9e-bc94-8d95857dd911
+		summarizeBy: none
+		sourceColumn: sample_size
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_s0
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 05c7c8af-976b-5488-8f92-40025555e7e6
+		summarizeBy: none
+		sourceColumn: model_s0
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_s3
+		dataType: double
+		formatString: #,0.00
+		lineageTag: de801fab-9b83-5e60-a44a-12d4e0783e95
+		summarizeBy: none
+		sourceColumn: model_s3
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_s3_minus_s0
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 674a6733-cd9f-5f38-b58f-1a0b1e91ce5f
+		summarizeBy: none
+		sourceColumn: model_s3_minus_s0
+
+		annotation SummarizationSetBy = Automatic
+
+	column note
+		dataType: string
+		lineageTag: 6e00ebc0-20d5-5372-9713-9aadc250c065
+		summarizeBy: none
+		sourceColumn: note
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_barkly_benchmark = m
+		mode: import
+		source =
+				let
+				    Source = fnCsv("v_barkly_benchmark.csv"),
+				    Typed = Table.TransformColumnTypes(Source, {
+				        {"year", Int64.Type},
+				        {"measure_order", Int64.Type},
+				        {"measure", type text},
+				        {"unit", type text},
+				        {"survey_value", type number},
+				        {"survey_value_real", type number},
+				        {"rse_pct", type number},
+				        {"rse_flag", type text},
+				        {"sample_size", Int64.Type},
+				        {"model_s0", type number},
+				        {"model_s3", type number},
+				        {"model_s3_minus_s0", type number},
+				        {"note", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

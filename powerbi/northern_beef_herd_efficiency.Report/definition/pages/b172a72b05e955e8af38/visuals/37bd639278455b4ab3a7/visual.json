@@ -1,0 +1,169 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "37bd639278455b4ab3a7",
+  "position": {
+    "x": 970,
+    "y": 190,
+    "z": 3,
+    "height": 400,
+    "width": 930,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_price_annual"
+                    }
+                  },
+                  "Property": "year"
+                }
+              },
+              "queryRef": "v_price_annual.year",
+              "nativeQueryRef": "year",
+              "displayName": "Year"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_price_annual"
+                    }
+                  },
+                  "Property": "full_year"
+                }
+              },
+              "queryRef": "v_price_annual.full_year",
+              "nativeQueryRef": "full_year",
+              "displayName": "Full year"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_price_annual"
+                    }
+                  },
+                  "Property": "heifer_over_steer_weighted"
+                }
+              },
+              "queryRef": "v_price_annual.heifer_over_steer_weighted",
+              "nativeQueryRef": "heifer_over_steer_weighted",
+              "displayName": "Heifer / steer (weighted)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_price_annual"
+                    }
+                  },
+                  "Property": "f02"
+                }
+              },
+              "queryRef": "v_price_annual.f02",
+              "nativeQueryRef": "f02",
+              "displayName": "Model F02"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_price_annual"
+                    }
+                  },
+                  "Property": "cow_over_steer_weighted"
+                }
+              },
+              "queryRef": "v_price_annual.cow_over_steer_weighted",
+              "nativeQueryRef": "cow_over_steer_weighted",
+              "displayName": "Cull cow / steer (weighted)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_price_annual"
+                    }
+                  },
+                  "Property": "f03"
+                }
+              },
+              "queryRef": "v_price_annual.f03",
+              "nativeQueryRef": "f03",
+              "displayName": "Model F03"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_price_annual"
+                    }
+                  },
+                  "Property": "low_volume_days"
+                }
+              },
+              "queryRef": "v_price_annual.low_volume_days",
+              "nativeQueryRef": "low_volume_days",
+              "displayName": "Low-volume days"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "v_price_annual"
+                  }
+                },
+                "Property": "year"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Annual price ratios from MLA national indicators against the model''s F02 and F03 (local MLA data)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

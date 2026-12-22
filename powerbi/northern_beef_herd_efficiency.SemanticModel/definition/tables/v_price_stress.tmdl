@@ -1,0 +1,131 @@
+table v_price_stress
+	lineageTag: ddf1ba07-ea3e-52f4-8758-dbe7c4de8506
+
+	measure 'S3 annualised NPV by price year' = SUM ( v_price_stress[s3_annualised_npv] )
+		formatString: \$#,0
+		lineageTag: abf7fd4a-d3fb-51db-abfa-251f9b7d8874
+
+	column price_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 2eff79b4-464b-5191-9c2b-f8991ccecdc7
+		summarizeBy: none
+		sourceColumn: price_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column steer_weighted_c_per_kg
+		dataType: double
+		lineageTag: 91770793-9c9e-57e4-a8ef-49e36f08756b
+		summarizeBy: none
+		sourceColumn: steer_weighted_c_per_kg
+
+		annotation SummarizationSetBy = Automatic
+
+	column cpi_mean
+		dataType: double
+		lineageTag: 0a5aaed0-5e82-537c-afe5-81c02585c2e1
+		summarizeBy: none
+		sourceColumn: cpi_mean
+
+		annotation SummarizationSetBy = Automatic
+
+	column real_price_index
+		dataType: double
+		lineageTag: 01d690dc-31db-5ade-b922-e758a754d991
+		summarizeBy: none
+		sourceColumn: real_price_index
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_factor
+		dataType: double
+		lineageTag: 0c758c50-0cdd-5eba-9875-2767fe366c19
+		summarizeBy: none
+		sourceColumn: price_factor
+
+		annotation SummarizationSetBy = Automatic
+
+	column p_steer_model
+		dataType: double
+		lineageTag: 00ab832f-13cf-552f-aa87-6ecca8e2d217
+		summarizeBy: none
+		sourceColumn: p_steer_model
+
+		annotation SummarizationSetBy = Automatic
+
+	column bull_price_model
+		dataType: double
+		lineageTag: 811fe31f-6436-57b4-b9fb-9fa291645eaa
+		summarizeBy: none
+		sourceColumn: bull_price_model
+
+		annotation SummarizationSetBy = Automatic
+
+	column s3_annualised_npv
+		dataType: double
+		formatString: \$#,0
+		lineageTag: bb737a1f-c93d-5a25-8a31-7670cf9afe2d
+		summarizeBy: none
+		sourceColumn: s3_annualised_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column s3_npv
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 3479a17e-b6a9-5fe3-b99e-a121e2cf63cc
+		summarizeBy: none
+		sourceColumn: s3_npv
+
+		annotation SummarizationSetBy = Automatic
+
+	column s3_break_even_per_breeder_yr
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 1624d7f3-890a-57d1-9dc1-d9fa0a52a800
+		summarizeBy: none
+		sourceColumn: s3_break_even_per_breeder_yr
+
+		annotation SummarizationSetBy = Automatic
+
+	column s3_annualised_npv_vs_reference
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 4151aaa9-c2d4-5f7c-831f-6483d5979451
+		summarizeBy: none
+		sourceColumn: s3_annualised_npv_vs_reference
+
+		annotation SummarizationSetBy = Automatic
+
+	column gain_positive
+		dataType: boolean
+		lineageTag: e19e476a-9378-5774-95d0-03081ca08f6d
+		summarizeBy: none
+		sourceColumn: gain_positive
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_price_stress = m
+		mode: import
+		source =
+				let
+				    Source = try fnCsv("v_price_stress.csv") otherwise #table(type table [price_year = Int64.Type, steer_weighted_c_per_kg = number, cpi_mean = number, real_price_index = number, price_factor = number, p_steer_model = number, bull_price_model = number, s3_annualised_npv = number, s3_npv = number, s3_break_even_per_breeder_yr = number, s3_annualised_npv_vs_reference = number, gain_positive = logical], {}),
+				    Logical = Table.TransformColumns(Source, {{"gain_positive", each _ = "True", type logical}}),
+				    Typed = Table.TransformColumnTypes(Logical, {
+				        {"price_year", Int64.Type},
+				        {"steer_weighted_c_per_kg", type number},
+				        {"cpi_mean", type number},
+				        {"real_price_index", type number},
+				        {"price_factor", type number},
+				        {"p_steer_model", type number},
+				        {"bull_price_model", type number},
+				        {"s3_annualised_npv", type number},
+				        {"s3_npv", type number},
+				        {"s3_break_even_per_breeder_yr", type number},
+				        {"s3_annualised_npv_vs_reference", type number}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

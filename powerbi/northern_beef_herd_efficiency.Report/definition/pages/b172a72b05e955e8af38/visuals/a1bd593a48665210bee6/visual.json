@@ -1,0 +1,98 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "a1bd593a48665210bee6",
+  "position": {
+    "x": 20,
+    "y": 190,
+    "z": 2,
+    "height": 400,
+    "width": 930,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_price_stress"
+                    }
+                  },
+                  "Property": "price_year"
+                }
+              },
+              "queryRef": "v_price_stress.price_year",
+              "nativeQueryRef": "price_year",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_price_stress"
+                    }
+                  },
+                  "Property": "S3 annualised NPV by price year"
+                }
+              },
+              "queryRef": "v_price_stress.S3 annualised NPV by price year",
+              "nativeQueryRef": "S3 annualised NPV by price year",
+              "displayName": "S3 change in annualised NPV from S0 ($ a year)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "v_price_stress"
+                  }
+                },
+                "Property": "price_year"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'S3 gain at each year''s real steer price level, 30-year engine (local MLA data; changes from S0)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

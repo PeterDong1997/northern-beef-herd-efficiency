@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "1decfd2ce88e5d11b6fb",
+  "position": {
+    "x": 20,
+    "y": 970,
+    "z": 6,
+    "height": 90,
+    "width": 1880,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Survey values are per-farm means over a small sample, flagged by relative standard error (25% or less reliable, above 25% to 50% use with caution, above 50% unreliable). ABARES total cash costs include labour, fuel, repairs and interest; the model's direct costs do not, and gross margin is not farm profit. National saleyard indicators are mostly eastern saleyards and differ from Barkly live export prices. Source: ABARES Farm Data Portal, CC BY 4.0.",
+                    "textStyle": {
+                      "fontSize": "13pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Representative enterprise, modelled data. Compare differences between scenarios, not absolute profit.",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "fontStyle": "italic"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

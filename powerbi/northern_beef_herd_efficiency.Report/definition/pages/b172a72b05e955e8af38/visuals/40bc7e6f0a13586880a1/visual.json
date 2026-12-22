@@ -1,0 +1,184 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "40bc7e6f0a13586880a1",
+  "position": {
+    "x": 20,
+    "y": 680,
+    "z": 5,
+    "height": 280,
+    "width": 1880,
+    "tabOrder": 5
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_barkly_benchmark"
+                    }
+                  },
+                  "Property": "year"
+                }
+              },
+              "queryRef": "v_barkly_benchmark.year",
+              "nativeQueryRef": "year",
+              "displayName": "Year"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_barkly_benchmark"
+                    }
+                  },
+                  "Property": "survey_value"
+                }
+              },
+              "queryRef": "v_barkly_benchmark.survey_value",
+              "nativeQueryRef": "survey_value",
+              "displayName": "Survey (NT Barkly Tablelands)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_barkly_benchmark"
+                    }
+                  },
+                  "Property": "rse_pct"
+                }
+              },
+              "queryRef": "v_barkly_benchmark.rse_pct",
+              "nativeQueryRef": "rse_pct",
+              "displayName": "RSE (%, worst component)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_barkly_benchmark"
+                    }
+                  },
+                  "Property": "rse_flag"
+                }
+              },
+              "queryRef": "v_barkly_benchmark.rse_flag",
+              "nativeQueryRef": "rse_flag",
+              "displayName": "Reliability"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_barkly_benchmark"
+                    }
+                  },
+                  "Property": "sample_size"
+                }
+              },
+              "queryRef": "v_barkly_benchmark.sample_size",
+              "nativeQueryRef": "sample_size",
+              "displayName": "Farms in sample"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_barkly_benchmark"
+                    }
+                  },
+                  "Property": "model_s0"
+                }
+              },
+              "queryRef": "v_barkly_benchmark.model_s0",
+              "nativeQueryRef": "model_s0",
+              "displayName": "Model S0"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_barkly_benchmark"
+                    }
+                  },
+                  "Property": "model_s3"
+                }
+              },
+              "queryRef": "v_barkly_benchmark.model_s3",
+              "nativeQueryRef": "model_s3",
+              "displayName": "Model S3"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_barkly_benchmark"
+                    }
+                  },
+                  "Property": "model_s3_minus_s0"
+                }
+              },
+              "queryRef": "v_barkly_benchmark.model_s3_minus_s0",
+              "nativeQueryRef": "model_s3_minus_s0",
+              "displayName": "Model S3 minus S0"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "v_barkly_benchmark"
+                  }
+                },
+                "Property": "year"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'ABARES Barkly survey beside the model, 2016 to latest (survey: real published statistics; model: modelled data)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

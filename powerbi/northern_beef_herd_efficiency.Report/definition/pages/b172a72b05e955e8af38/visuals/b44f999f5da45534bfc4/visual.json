@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "b44f999f5da45534bfc4",
+  "position": {
+    "x": 20,
+    "y": 95,
+    "z": 1,
+    "height": 80,
+    "width": 1880,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "The two price visuals (left and top right) need local MLA data. MLA's terms allow personal use only, so no MLA data or MLA-derived figure is committed. Rebuild them with your own access: python -m herd.ingest_mla, then python -m herd.warehouse (see Data access in the README), then refresh. On a fresh clone they stay empty. Reproduced courtesy of Meat & Livestock Australia Limited - www.mla.com.au",
+                    "textStyle": {
+                      "fontSize": "13pt",
+                      "fontStyle": "italic"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "The Barkly survey table below works from the committed ABARES data.",
+                    "textStyle": {
+                      "fontSize": "13pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

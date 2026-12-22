@@ -67,10 +67,10 @@ def _refs(obj):
             yield from _refs(v)
 
 
-def test_report_fields_exist_and_six_pages():
+def test_report_fields_exist_and_seven_pages():
     fields = pb.model_fields()
     pages = json.loads((pb.OUT / pb.RP / "definition/pages/pages.json").read_text())
-    assert len(pages["pageOrder"]) == 6
+    assert len(pages["pageOrder"]) == 7
     n = 0
     for f in (pb.OUT / pb.RP / "definition/pages").glob("*/visuals/*/visual.json"):
         for table, group, prop in _refs(json.loads(f.read_text())):
@@ -119,3 +119,35 @@ def test_figures_the_report_should_show():
     val = read("fact_intervention_validation")
     assert val.same_sign.sum() == len(val) == 12
     assert (val.model_rank == val.published_rank).sum() == 9
+
+
+def test_market_page_has_the_mla_notice_and_the_barkly_table():
+    """The MLA visuals are empty on a fresh clone, so the page says why; the Barkly table reads committed data."""
+    pages = json.loads((pb.OUT / pb.RP / "definition/pages/pages.json").read_text())
+    page = pages["pageOrder"][-1]
+    folder = pb.OUT / pb.RP / "definition/pages" / page
+    assert json.loads((folder / "page.json").read_text())["displayName"] == "Market and survey check"
+    visuals = [json.loads(f.read_text()) for f in (folder / "visuals").glob("*/visual.json")]
+    notes = [json.dumps(v) for v in visuals if v["visual"]["visualType"] == "textbox"]
+    assert any("personal use" in n and "fresh clone" in n and "ingest_mla" in n for n in notes)
+    assert any("Reproduced courtesy of Meat & Livestock Australia Limited - www.mla.com.au" in n for n in notes)
+    tables = {t for v in visuals for t, _, _ in _refs(v)}
+    assert tables == {"v_price_stress", "v_price_annual", "v_barkly_benchmark"}
+
+
+def test_mla_tables_fall_back_to_empty_when_the_file_is_missing():
+    """Two queries read local-only files: they must not break the refresh when the file is absent."""
+    for name in pb.MLA_COLUMNS:
+        tmdl = (pb.OUT / pb.SM / "definition/tables" / f"{name}.tmdl").read_text()
+        assert f'try fnCsv("{name}.csv") otherwise #table(type table [' in tmdl
+    assert not any((pb.OUT / pb.SM / "definition/tables" / f"{n}.tmdl").read_text().count("otherwise")
+                   for n in ("v_barkly_benchmark", "fact_scenario"))
+
+
+def test_barkly_figures_the_page_should_show():
+    b = read("v_barkly_benchmark")
+    assert len(b) == 40 and b.year.min() == 2016 and b.year.max() == 2025
+    t = b[(b.year == 2025) & (b.measure_order == 3)].iloc[0]
+    assert t.rse_flag == "use with caution" and t.sample_size == 9
+    assert round(t.model_s0) == 1236 and round(t.model_s3) == 1234
+    assert set(b.rse_flag) == {"reliable", "use with caution"}

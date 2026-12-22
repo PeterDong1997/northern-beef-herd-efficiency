@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "b172a72b05e955e8af38",
+  "displayName": "Market and survey check",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920
+}

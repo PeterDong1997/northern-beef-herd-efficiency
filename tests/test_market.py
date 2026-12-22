@@ -225,3 +225,13 @@ def test_mla_marts_are_written_and_gitignored(local):
         assert (marts / f"{v}.csv").exists()
     ignored = (wh.ROOT / ".gitignore").read_text()
     assert "data/raw/" in ignored and "data/marts/v_price_*.csv" in ignored and "data/local/" in ignored
+
+
+def test_power_bi_fixed_mla_columns_match_the_views(local):
+    """The Power BI project fixes the MLA columns so it can be generated without local MLA data."""
+    from herd import powerbi as pb
+    _, marts, _ = local
+    for view, cols in pb.MLA_COLUMNS.items():
+        df = pd.read_csv(marts / f"{view}.csv")
+        assert [c for c, _ in cols] == list(df.columns), view
+        assert [t for _, t in cols] == [str(d) for d in df.dtypes], view
