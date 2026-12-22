@@ -107,12 +107,13 @@ def test_register_status(built):
     con, _ = built
     by = dict(con.execute("SELECT status_simple, count(*) FROM dim_register GROUP BY 1").fetchall())
     assert by["test_anchor"] == 1 and by["not_applicable"] == 16 and by["mixed"] == 11
-    assert sum(by.values()) == 141
+    assert sum(by.values()) == 154   # 141 in the first warehouse build, plus P01 to P13
+    assert (by["sourced"], by["derived"], by["assumption"]) == (53, 38, 35)
     mixed = {r for (r,) in con.execute("SELECT register_id FROM dim_register WHERE status_simple = 'mixed'").fetchall()}
     assert mixed == {"D04", "R03", "G02", "I03", "I14", "I15", "J05", "J07", "J10", "J11", "J13"}
     assert dict(con.execute("SELECT register_id, status_simple FROM dim_register WHERE register_id IN ('E08', 'V04', 'R07')").fetchall()) \
         == {"E08": "test_anchor", "V04": "not_applicable", "R07": "not_applicable"}
-    assert con.execute("SELECT sum(register_rows) FROM v_register_status").fetchone()[0] == 141
+    assert con.execute("SELECT sum(register_rows) FROM v_register_status").fetchone()[0] == 154
 
 
 def test_simple_status_rule():

@@ -36,3 +36,6 @@ Katherine check (J),derived,2
 "Cost items (K), Excel workbook only",assumption,6
 "Workbook checks (X), Excel workbook only",assumption,1
 "Validation benchmarks (V), not model inputs",not_applicable,10
+Market data and survey comparison inputs (P),assumption,9
+Market data and survey comparison inputs (P),sourced,3
+Market data and survey comparison inputs (P),derived,1
