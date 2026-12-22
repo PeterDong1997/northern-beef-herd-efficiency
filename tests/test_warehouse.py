@@ -17,7 +17,8 @@ CHECKS = wh.split_sql((wh.SQL / "checks.sql").read_text(encoding="utf-8"))
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     out = tmp_path_factory.mktemp("warehouse")
-    con = wh.build(db=out / "herd.duckdb", marts=out / "marts")
+    # No MLA data here, so the result is the same with or without local MLA data (tests/test_market.py covers that path)
+    con = wh.build(db=out / "herd.duckdb", marts=out / "marts", mla_raw=out / "no_mla")
     yield con, out / "marts"
     con.close()
 
@@ -91,13 +92,15 @@ def test_mart_equals_the_csv_it_replaces(built, view, source):
 
 def test_committed_marts_match_a_fresh_build(built):
     _, marts = built
-    assert sorted(p.name for p in marts.glob("*.csv")) == sorted(p.name for p in wh.MARTS.glob("*.csv"))
+    local = {f"{v}.csv" for v in wh.MLA_VIEWS}   # gitignored, present only with local MLA data
+    committed = sorted(p.name for p in wh.MARTS.glob("*.csv") if p.name not in local)
+    assert sorted(p.name for p in marts.glob("*.csv")) == committed
     for p in marts.glob("*.csv"):
         assert p.read_text() == (wh.MARTS / p.name).read_text(), f"{p.name}: run python -m herd.warehouse"
 
 
 def test_every_view_has_a_mart():
-    assert {p.stem for p in wh.MARTS.glob("*.csv")} == set(wh.REPORT_VIEWS)
+    assert {p.stem for p in wh.MARTS.glob("*.csv")} - set(wh.MLA_VIEWS) == set(wh.REPORT_VIEWS)
 
 
 def test_register_status(built):
